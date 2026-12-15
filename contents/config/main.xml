@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+
+    <group name="General">
+
+        <!-- ================= Tipografia ================= -->
+        <entry name="useCustomFont" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="customFontFamily" type="String">
+            <default>Noto Sans</default>
+        </entry>
+        <entry name="fontSize" type="Int">
+            <default>14</default>
+        </entry>
+        <entry name="autoFit" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="bold" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="italic" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="letterSpacing" type="Double">
+            <default>0</default>
+        </entry>
+
+        <!-- ================= Formato ================= -->
+        <entry name="showSeconds" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="timeFormat" type="String">
+            <default></default>
+        </entry>
+        <entry name="showDate" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="hoverShowsDate" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="dateFitMode" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="dateFontSizeMode" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="dateFontScalePercent" type="Int">
+            <default>80</default>
+        </entry>
+        <entry name="dateFontSize" type="Int">
+            <default>12</default>
+        </entry>
+        <entry name="dateOwnFont" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="dateFontFamily" type="String">
+            <default>Noto Sans</default>
+        </entry>
+        <entry name="dateFontStyle" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="useNativeCalendar" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="externalCalendarUrls" type="String">
+            <default></default>
+        </entry>
+        <entry name="mostrarFasesLunares" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="usarCalendariosAutomaticos" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="marcarConKde" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="tiposEfemerides" type="String">
+            <default>festivos,celebraciones,lunares,estaciones,otras</default>
+        </entry>
+        <entry name="mostrarFaseCalculada" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="dateFormat" type="String">
+            <default></default>
+        </entry>
+        <entry name="localeName" type="String">
+            <default></default>
+        </entry>
+
+        <!-- ================= Estilo ================= -->
+        <entry name="useThemeTextColor" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="textColor" type="String">
+            <default>#ffffff</default>
+        </entry>
+        <entry name="outlineEnabled" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="outlineColor" type="String">
+            <default>#000000</default>
+        </entry>
+        <entry name="backgroundEnabled" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="backgroundColor" type="String">
+            <default>#000000</default>
+        </entry>
+        <entry name="backgroundOpacity" type="Double">
+            <default>0.35</default>
+        </entry>
+        <entry name="backgroundRadius" type="Int">
+            <default>4</default>
+        </entry>
+        <entry name="textAlignment" type="Int">
+            <default>1</default>
+        </entry>
+
+    </group>
+</kcfg>

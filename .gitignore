@@ -1,0 +1,20 @@
+# Cachés de Python y QML
+__pycache__/
+*.py[cod]
+*.qmlc
+*.jsc
+
+# Traducciones compiladas y locales generados
+*.mo
+contents/locale/
+
+# Empaquetado local (el script lo deja en ../dist, fuera del repo)
+dist/
+*.tar.gz
+
+# Editores y temporales
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

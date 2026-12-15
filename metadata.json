@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Daniel Miranda"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Digital clock for the Plasma panel with date, configurable typography and style, and a calendar with holidays and ephemerides",
+        "Description[es]": "Reloj digital para el panel de Plasma, con fecha, tipografía y estilo configurables, y un calendario con festivos y efemérides",
+        "Icon": "chronometer",
+        "Id": "org.daniel.relojplus",
+        "License": "GPL-3.0-or-later",
+        "Name": "Reloj Digital+",
+        "Name[es]": "Reloj Digital+",
+        "Version": "1.2.1",
+        "Copyright": "© 2026 Daniel Miranda"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

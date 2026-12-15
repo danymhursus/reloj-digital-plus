@@ -1,0 +1,486 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Reloj Digital+ package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Reloj Digital+\n"
+"Report-Msgid-Bugs-To: daniel@example.org\n"
+"POT-Creation-Date: 2026-12-15 13:21-0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: contents/config/config.qml:6
+msgid "Tipografía"
+msgstr ""
+
+#: contents/config/config.qml:11
+msgid "Hora y fecha"
+msgstr ""
+
+#: contents/config/config.qml:16
+msgid "Calendarios"
+msgstr ""
+
+#: contents/config/config.qml:21
+msgid "Estilo"
+msgstr ""
+
+#: contents/config/config.qml:26
+msgid "Donaciones"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:143
+msgid "Fase de la luna: %1"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:223
+msgid "Luna nueva"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:226
+msgid "Cuarto creciente"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:229
+msgid "Luna llena"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:232
+msgid "Cuarto menguante"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:249
+msgid "(día %1)"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:259
+msgid "Inicio de la primavera (equinoccio)"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:261
+msgid "Inicio del verano (solsticio)"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:263
+msgid "Inicio del otoño (equinoccio)"
+msgstr ""
+
+#: contents/ui/CalendarPopup.qml:265
+msgid "Inicio del invierno (solsticio)"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:84
+msgid "Usar el calendario nativo de KDE en lugar de la rejilla propia"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:89
+msgid "Marcar también los días con los plugins de festivos de KDE"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:98
+msgid ""
+"Por defecto se usa la rejilla propia: los días con efemérides llevan un "
+"banderín y se puede elegir cualquier día. El calendario nativo de KDE es más "
+"vistoso, pero solo admite sus propias marcas de color y su selección de día."
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:105
+msgid "Calendarios de efemérides (formato ICS)"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:110
+msgid "Usar los festivos del país del sistema (%1)"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:115
+msgid "Fases de la luna (Google Calendar)"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:121
+msgid "Añadir los festivos de otro país:"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:123
+msgid "(ninguno)"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:135
+msgid "Otros calendarios:"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:149
+msgid ""
+"Una URL por línea: se combinan tantos calendarios como quieras y se "
+"deduplican. Se descargan con curl (seis horas de caché). Cualquier "
+"calendario en formato ICS sirve: festivos de un país, efemérides "
+"astronómicas, tu calendario personal…"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:156
+msgid "Qué efemérides se despliegan en los detalles del día"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:161
+msgid "Festivos de los calendarios"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:168
+msgid "Celebraciones y conmemoraciones"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:175
+msgid "Fases lunares"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:182
+msgid "Estaciones: solsticios y equinoccios (calculadas)"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:189
+msgid "Otras efemérides de los calendarios añadidos"
+msgstr ""
+
+#: contents/ui/config/Calendarios.qml:196
+msgid "Añadir también la fase lunar calculada por el reloj"
+msgstr ""
+
+#: contents/ui/config/Donaciones.qml:36
+msgid ""
+"Si este reloj te resulta útil, puedes invitarme un café. Es opcional: el "
+"programa es libre y gratuito, y seguirá siéndolo."
+msgstr ""
+
+#: contents/ui/config/Donaciones.qml:42
+msgid "Invítame a un café"
+msgstr ""
+
+#: contents/ui/config/Donaciones.qml:54
+msgid ""
+"También ayuda una valoración o un comentario en la página del widget. La "
+"autoría y la licencia están en «Acerca de»."
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:33
+msgid "Usar el color de texto del tema"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:37
+msgid "Color de texto:"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:44
+msgid "Color del texto"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:57
+msgid ""
+"Contorno alrededor del texto (mejora la lectura sobre fondos claros u "
+"oscuros)"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:61
+msgid "Color del contorno:"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:68
+msgid "Color del contorno"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:80
+msgid "Alineación del texto:"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:82
+msgid "Izquierda"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:82
+msgid "Centro"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:82
+msgid "Derecha"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:91
+msgid "Dibujar un fondo detrás del reloj"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:95
+msgid "Color del fondo:"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:102
+msgid "Color del fondo"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:112
+msgid "Opacidad del fondo:"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:130
+msgid "Redondeo del fondo:"
+msgstr ""
+
+#: contents/ui/config/Estilo.qml:142
+msgid "px"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:23 contents/ui/config/Formato.qml:32
+msgid "Automático (idioma del sistema)"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:28 contents/ui/config/Formato.qml:38
+msgid "Personalizado…"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:66
+msgid "Mostrar segundos"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:71
+msgid "Formato de hora:"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:85
+msgid "Hora personalizada:"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:100
+msgid "Modo compacto: mostrar solo la hora y, al pasar el cursor, la fecha"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:110
+msgid ""
+"El reloj ocupa una sola línea: se muestra la hora y, al pasar el cursor por "
+"encima, únicamente la fecha. La fecha usa el formato de abajo. La casilla "
+"«Mostrar la fecha» no se aplica en este modo."
+msgstr ""
+
+#: contents/ui/config/Formato.qml:116
+msgid "Si la fecha no cabe:"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:118
+msgid "Desplazarla en horizontal"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:119
+msgid "Encogerla para que quepa"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:120
+msgid "Repartirla en dos líneas"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:131
+msgid ""
+"Con «Mostrar la fecha» activado y el desplazamiento elegido, se reserva el "
+"ancho de la línea más larga, porque la fecha está siempre a la vista. Si "
+"eliges encoger o repartir, el ancho lo fija la hora y la fecha se adapta a "
+"él."
+msgstr ""
+
+#: contents/ui/config/Formato.qml:137
+msgid "Mostrar la fecha"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:142
+msgid "Formato de fecha:"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:156
+msgid "Fecha personalizada:"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:161
+msgid "dddd d 'de' MMMM"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:170
+msgid "Idioma:"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:175
+msgid "(automático)"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:180
+msgid "p. ej. es_MX, en_US"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:191
+msgid ""
+"Códigos de formato: HH/hh hora, mm minuto, ss segundo, AP AM-PM, dddd día, "
+"MMMM mes, yyyy año. El texto entre comillas simples se escribe literal."
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:37
+msgid "Usar una tipografía distinta a la del tema"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:41
+msgid "Tipografía:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:60
+msgid "Ajustar el tamaño automáticamente al grosor del panel"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:64
+msgid "Tamaño:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:76 contents/ui/config/Tipografia.qml:126
+msgid "pt"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:86
+msgid ""
+"En un panel horizontal el alto útil es el grosor del panel: si el texto se "
+"corta, reduce el tamaño o aumenta el grosor del panel. La opción de ajuste "
+"automático hace justo eso por ti."
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:94
+msgid "Tamaño de la fecha:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:96 contents/ui/config/Tipografia.qml:166
+msgid "Igual que la hora"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:97
+msgid "Proporción de la hora"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:98
+msgid "Tamaño fijo"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:104
+msgid "Valor:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:126
+msgid "% de la hora"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:137
+msgid ""
+"Con «Igual que la hora», la fecha usa el mismo tamaño. La proporción escala "
+"con la hora (útil con el ajuste automático al panel); el tamaño fijo la deja "
+"al margen de ese ajuste."
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:144
+msgid "Tipografía propia para la fecha (distinta a la de la hora)"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:148
+msgid "Tipografía de la fecha:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:164
+msgid "Estilo de la fecha:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:167
+msgid "Normal"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:168 contents/ui/config/Tipografia.qml:182
+msgid "Negrita"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:169 contents/ui/config/Tipografia.qml:186
+msgid "Cursiva"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:170
+msgid "Negrita y cursiva"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:178
+msgid "Énfasis:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:192
+msgid "Espaciado entre letras:"
+msgstr ""
+
+#: contents/ui/config/Tipografia.qml:215
+msgid "0 = espaciado normal."
+msgstr ""
+
+#: contents/ui/lib/FontSelector.qml:19
+msgid "Cambiar tipografía (%1)"
+msgstr ""
+
+#: contents/ui/lib/FontSelector.qml:20
+msgid "Elegir tipografía…"
+msgstr ""
+
+#: contents/ui/lib/FontSelector.qml:26
+msgid "Seleccionar tipografía"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:147
+msgid "luna nueva"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:149
+msgid "luna creciente"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:151
+msgid "cuarto creciente"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:153
+msgid "creciente gibosa"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:155
+msgid "luna llena"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:157
+msgid "menguante gibosa"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:159
+msgid "cuarto menguante"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:160
+msgid "luna menguante"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:238 contents/ui/MonthGrid.qml:245
+msgid "Mes anterior"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:260
+msgid "Hoy"
+msgstr ""
+
+#: contents/ui/MonthGrid.qml:269 contents/ui/MonthGrid.qml:276
+msgid "Mes siguiente"
+msgstr ""
+
+#: contents/ui/TooltipInfo.qml:77
+msgid "Clic: calendario"
+msgstr ""
+
+#: contents/ui/TooltipInfo.qml:79
+msgid "Clic central: abrir %1"
+msgstr ""

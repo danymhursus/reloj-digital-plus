@@ -1,0 +1,37 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  qml:
+    name: Suites de QML
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Instalar dependencias
+        run: |
+          pacman -Syu --noconfirm --needed
+          pacman -S --noconfirm --needed \
+            git \
+            qt6-declarative \
+            libplasma \
+            plasma-workspace \
+            plasma5support \
+            kirigami \
+            kdeclarative \
+            qqc2-desktop-style \
+            ttf-dejavu \
+            noto-fonts
+
+      - uses: actions/checkout@v4
+
+      - name: Ejecutar las suites
+        run: |
+          for t in tests/tst_*.qml; do
+            echo "::group::$t"
+            QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input "$t"
+            echo "::endgroup::"
+          done

@@ -1,0 +1,345 @@
+# Traducción al inglés de Reloj Digital+.
+# Traducción inicial; agradece un repaso de alguien nativo.
+msgid ""
+msgstr ""
+"Project-Id-Version: Reloj Digital+ 1.2.1\n"
+"Report-Msgid-Bugs-To: daniel@example.org\n"
+"POT-Creation-Date: 2026-10-20 17:18-0600\n"
+"PO-Revision-Date: 2026-12-15 13:27-0600\n"
+"Last-Translator: Daniel Miranda\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Tipografía"
+msgstr "Typography"
+
+msgid "Hora y fecha"
+msgstr "Time and date"
+
+msgid "Calendarios"
+msgstr "Calendars"
+
+msgid "Estilo"
+msgstr "Style"
+
+msgid "Donaciones"
+msgstr "Donations"
+
+msgid "Fase de la luna: %1"
+msgstr "Moon phase: %1"
+
+msgid "Luna nueva"
+msgstr "New moon"
+
+msgid "Cuarto creciente"
+msgstr "First quarter"
+
+msgid "Luna llena"
+msgstr "Full moon"
+
+msgid "Cuarto menguante"
+msgstr "Last quarter"
+
+msgid "(día %1)"
+msgstr "(day %1)"
+
+msgid "Inicio de la primavera (equinoccio)"
+msgstr "Start of spring (equinox)"
+
+msgid "Inicio del verano (solsticio)"
+msgstr "Start of summer (solstice)"
+
+msgid "Inicio del otoño (equinoccio)"
+msgstr "Start of autumn (equinox)"
+
+msgid "Inicio del invierno (solsticio)"
+msgstr "Start of winter (solstice)"
+
+msgid "Usar el calendario nativo de KDE en lugar de la rejilla propia"
+msgstr "Use KDE's native calendar instead of the built-in grid"
+
+msgid "Marcar también los días con los plugins de festivos de KDE"
+msgstr "Also mark the days using KDE's holiday plugins"
+
+msgid "Por defecto se usa la rejilla propia: los días con efemérides llevan un banderín y se puede elegir cualquier día. El calendario nativo de KDE es más vistoso, pero solo admite sus propias marcas de color y su selección de día."
+msgstr "The built-in grid is used by default: days with ephemerides get a small flag and any day can be selected. KDE's native calendar looks nicer, but it only supports its own coloured marks and its own day selection."
+
+msgid "Calendarios de efemérides (formato ICS)"
+msgstr "Ephemeris calendars (ICS format)"
+
+msgid "Usar los festivos del país del sistema (%1)"
+msgstr "Use the holidays of the system's country (%1)"
+
+msgid "Fases de la luna (Google Calendar)"
+msgstr "Moon phases (Google Calendar)"
+
+msgid "Añadir los festivos de otro país:"
+msgstr "Add the holidays of another country:"
+
+msgid "(ninguno)"
+msgstr "(none)"
+
+msgid "Otros calendarios:"
+msgstr "Other calendars:"
+
+msgid "Una URL por línea: se combinan tantos calendarios como quieras y se deduplican. Se descargan con curl (seis horas de caché). Cualquier calendario en formato ICS sirve: festivos de un país, efemérides astronómicas, tu calendario personal…"
+msgstr "One URL per line: as many calendars as you like are combined and deduplicated. They are downloaded with curl (six hours of cache). Any calendar in ICS format works: a country's holidays, astronomical ephemerides, your personal calendar…"
+
+msgid "Qué efemérides se despliegan en los detalles del día"
+msgstr "Which ephemerides are shown in the day's details"
+
+msgid "Festivos de los calendarios"
+msgstr "Holidays from the calendars"
+
+msgid "Celebraciones y conmemoraciones"
+msgstr "Celebrations and commemorations"
+
+msgid "Fases lunares"
+msgstr "Moon phases"
+
+msgid "Estaciones: solsticios y equinoccios (calculadas)"
+msgstr "Seasons: solstices and equinoxes (calculated)"
+
+msgid "Otras efemérides de los calendarios añadidos"
+msgstr "Other ephemerides from the added calendars"
+
+msgid "Añadir también la fase lunar calculada por el reloj"
+msgstr "Also add the moon phase calculated by the clock"
+
+msgid "Si este reloj te resulta útil, puedes invitarme un café. Es opcional: el programa es libre y gratuito, y seguirá siéndolo."
+msgstr "If you find this clock useful, you can buy me a coffee. It is optional: the program is free software, and it will stay that way."
+
+msgid "Invítame a un café"
+msgstr "Buy me a coffee"
+
+msgid "También ayuda una valoración o un comentario en la página del widget. La autoría y la licencia están en «Acerca de»."
+msgstr "A rating or a comment on the widget's page also helps. The author and licence are in \"About\"."
+
+msgid "Usar el color de texto del tema"
+msgstr "Use the theme's text colour"
+
+msgid "Color de texto:"
+msgstr "Text colour:"
+
+msgid "Color del texto"
+msgstr "Text colour"
+
+msgid "Contorno alrededor del texto (mejora la lectura sobre fondos claros u oscuros)"
+msgstr "Outline around the text (improves reading on light or dark backgrounds)"
+
+msgid "Color del contorno:"
+msgstr "Outline colour:"
+
+msgid "Color del contorno"
+msgstr "Outline colour"
+
+msgid "Alineación del texto:"
+msgstr "Text alignment:"
+
+msgid "Izquierda"
+msgstr "Left"
+
+msgid "Centro"
+msgstr "Centre"
+
+msgid "Derecha"
+msgstr "Right"
+
+msgid "Dibujar un fondo detrás del reloj"
+msgstr "Draw a background behind the clock"
+
+msgid "Color del fondo:"
+msgstr "Background colour:"
+
+msgid "Color del fondo"
+msgstr "Background colour"
+
+msgid "Opacidad del fondo:"
+msgstr "Background opacity:"
+
+msgid "Redondeo del fondo:"
+msgstr "Background corner radius:"
+
+msgid "px"
+msgstr "px"
+
+msgid "Automático (idioma del sistema)"
+msgstr "Automatic (system language)"
+
+msgid "Personalizado…"
+msgstr "Custom…"
+
+msgid "Mostrar segundos"
+msgstr "Show seconds"
+
+msgid "Formato de hora:"
+msgstr "Time format:"
+
+msgid "Hora personalizada:"
+msgstr "Custom time:"
+
+msgid "Modo compacto: mostrar solo la hora y, al pasar el cursor, la fecha"
+msgstr "Compact mode: show only the time, and the date on hover"
+
+msgid "El reloj ocupa una sola línea: se muestra la hora y, al pasar el cursor por encima, únicamente la fecha. La fecha usa el formato de abajo. La casilla «Mostrar la fecha» no se aplica en este modo."
+msgstr "The clock takes a single line: it shows the time, and on hover only the date. The date uses the format below. The \"Show the date\" checkbox does not apply in this mode."
+
+msgid "Si la fecha no cabe:"
+msgstr "If the date does not fit:"
+
+msgid "Desplazarla en horizontal"
+msgstr "Scroll it horizontally"
+
+msgid "Encogerla para que quepa"
+msgstr "Shrink it to fit"
+
+msgid "Repartirla en dos líneas"
+msgstr "Split it into two lines"
+
+msgid "Con «Mostrar la fecha» activado y el desplazamiento elegido, se reserva el ancho de la línea más larga, porque la fecha está siempre a la vista. Si eliges encoger o repartir, el ancho lo fija la hora y la fecha se adapta a él."
+msgstr "With \"Show the date\" enabled and scrolling chosen, the width of the longest line is reserved, because the date is always visible. If you choose shrink or split, the clock's width is set by the time and the date adapts to it."
+
+msgid "Mostrar la fecha"
+msgstr "Show the date"
+
+msgid "Formato de fecha:"
+msgstr "Date format:"
+
+msgid "Fecha personalizada:"
+msgstr "Custom date:"
+
+msgid "dddd d 'de' MMMM"
+msgstr "dddd, MMMM d"
+
+msgid "Idioma:"
+msgstr "Language:"
+
+msgid "(automático)"
+msgstr "(automatic)"
+
+msgid "p. ej. es_MX, en_US"
+msgstr "e.g. es_MX, en_US"
+
+msgid "Códigos de formato: HH/hh hora, mm minuto, ss segundo, AP AM-PM, dddd día, MMMM mes, yyyy año. El texto entre comillas simples se escribe literal."
+msgstr "Format codes: HH/hh hour, mm minute, ss second, AP AM-PM, dddd day, MMMM month, yyyy year. Text in single quotes is written literally."
+
+msgid "Usar una tipografía distinta a la del tema"
+msgstr "Use a font different from the theme's"
+
+msgid "Tipografía:"
+msgstr "Font:"
+
+msgid "Ajustar el tamaño automáticamente al grosor del panel"
+msgstr "Fit the size to the panel's thickness automatically"
+
+msgid "Tamaño:"
+msgstr "Size:"
+
+msgid "pt"
+msgstr "pt"
+
+msgid "En un panel horizontal el alto útil es el grosor del panel: si el texto se corta, reduce el tamaño o aumenta el grosor del panel. La opción de ajuste automático hace justo eso por ti."
+msgstr "In a horizontal panel the usable height is the panel's thickness: if the text gets cut off, reduce the size or increase the panel's thickness. The automatic fit option does exactly that for you."
+
+msgid "Tamaño de la fecha:"
+msgstr "Date size:"
+
+msgid "Igual que la hora"
+msgstr "Same as the time"
+
+msgid "Proporción de la hora"
+msgstr "Proportion of the time"
+
+msgid "Tamaño fijo"
+msgstr "Fixed size"
+
+msgid "Valor:"
+msgstr "Value:"
+
+msgid "% de la hora"
+msgstr "% of the time"
+
+msgid "Con «Igual que la hora», la fecha usa el mismo tamaño. La proporción escala con la hora (útil con el ajuste automático al panel); el tamaño fijo la deja al margen de ese ajuste."
+msgstr "With \"Same as the time\" the date uses the same size. The proportion scales with the time (useful with the automatic panel fit); the fixed size keeps it out of that fit."
+
+msgid "Tipografía propia para la fecha (distinta a la de la hora)"
+msgstr "Own font for the date (different from the time's)"
+
+msgid "Tipografía de la fecha:"
+msgstr "Date font:"
+
+msgid "Estilo de la fecha:"
+msgstr "Date style:"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Negrita"
+msgstr "Bold"
+
+msgid "Cursiva"
+msgstr "Italic"
+
+msgid "Negrita y cursiva"
+msgstr "Bold and italic"
+
+msgid "Énfasis:"
+msgstr "Emphasis:"
+
+msgid "Espaciado entre letras:"
+msgstr "Letter spacing:"
+
+msgid "0 = espaciado normal."
+msgstr "0 = normal spacing."
+
+msgid "Cambiar tipografía (%1)"
+msgstr "Change font (%1)"
+
+msgid "Elegir tipografía…"
+msgstr "Choose font…"
+
+msgid "Seleccionar tipografía"
+msgstr "Select font"
+
+msgid "luna nueva"
+msgstr "new moon"
+
+msgid "luna creciente"
+msgstr "waxing crescent"
+
+msgid "cuarto creciente"
+msgstr "first quarter"
+
+msgid "creciente gibosa"
+msgstr "waxing gibbous"
+
+msgid "luna llena"
+msgstr "full moon"
+
+msgid "menguante gibosa"
+msgstr "waning gibbous"
+
+msgid "cuarto menguante"
+msgstr "last quarter"
+
+msgid "luna menguante"
+msgstr "waning crescent"
+
+msgid "Mes anterior"
+msgstr "Previous month"
+
+msgid "Hoy"
+msgstr "Today"
+
+msgid "Mes siguiente"
+msgstr "Next month"
+
+msgid "Clic: calendario"
+msgstr "Click: calendar"
+
+msgid "Clic central: abrir %1"
+msgstr "Middle-click: open %1"
