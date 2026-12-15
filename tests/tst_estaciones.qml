@@ -47,16 +47,27 @@ TestCase {
     }
 
     function test_03_que_dia_marcan() {
-        // El equinoccio de septiembre de 2026 es a las 00:05 UTC, así que en
-        // México (UTC-6) cae el día 22, no el 23.
-        compare(estaciones.estacionDe(new Date(2026, 8, 22)), "otono",
-                "en hora local el otoño empieza el 22");
-        compare(estaciones.estacionDe(new Date(2026, 8, 23)), "",
-                "y no el 23");
-
-        compare(estaciones.estacionDe(new Date(2026, 2, 20)), "primavera", "primavera");
-        compare(estaciones.estacionDe(new Date(2026, 5, 21)), "verano", "verano");
-        compare(estaciones.estacionDe(new Date(2026, 11, 21)), "invierno", "invierno");
+        // `estacionDe` trabaja con el día local. El equinoccio de septiembre de
+        // 2026 es a las 00:05 UTC, así que en México (UTC-6) cae el día 22 y en
+        // UTC el 23. Se usa el día local que corresponde a cada instante en la
+        // zona horaria de la máquina, para que la prueba no dependa de una.
+        const casos = [
+            [2026, "primavera"],
+            [2026, "verano"],
+            [2026, "otono"],
+            [2026, "invierno"]
+        ];
+        for (let i = 0; i < casos.length; ++i) {
+            const anio = casos[i][0];
+            const cual = casos[i][1];
+            const instante = estaciones.instante(anio, cual);
+            const dia = new Date(instante.getFullYear(), instante.getMonth(), instante.getDate());
+            compare(estaciones.estacionDe(dia), cual,
+                    "marca el día local del inicio de " + cual);
+            const siguiente = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() + 1);
+            compare(estaciones.estacionDe(siguiente), "",
+                    "y no el día siguiente (" + cual + ")");
+        }
 
         compare(estaciones.estacionDe(new Date(2026, 9, 15)), "", "un día normal");
         compare(estaciones.estacionDe(null), "", "sin fecha, nada");
