@@ -269,6 +269,9 @@ TestCase {
         // Con la opción de encoger, la fecha se reduce para caber en el ancho
         // reservado (el de la hora) en lugar de desplazarse.
         app.cfgActual = config({ hoverShowsDate: true, dateFitMode: 1,
+                                 // Formato de hora con ancho fijo y holgado: el
+                                 // encogido no debe depender del locale del equipo.
+                                 timeFormat: "HH:mm:ss 'hora local'",
                                  dateFormat: "dddd d 'de' MMMM 'de' yyyy" });
         wait(80);
         centrarCursor();
