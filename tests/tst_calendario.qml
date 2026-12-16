@@ -323,9 +323,15 @@ TestCase {
         compare(cal.fechaSeleccionada.getDate(), 20, "al pulsar el 20 queda elegido");
         compare(cal.fechaSeleccionada.getMonth(), 9, "y sigue siendo octubre");
 
-        // Y los días con efemérides van marcados (negrita), los demás no.
-        compare(cal.marcado(20), true, "el 20 va en negrita");
+        // Y los días con efemérides van marcados con su punto, los demás no.
+        compare(cal.marcado(20), true, "el 20 está marcado");
         compare(cal.marcado(15), false, "el 15 no");
+        const punto20 = buscar(cal, "punto-20");
+        verify(punto20 !== null && punto20.visible,
+               "el día marcado lleva su punto indicador Material 3");
+        const punto15 = buscar(cal, "punto-15");
+        verify(punto15 === null || !punto15.visible,
+               "el día sin efemérides no lleva punto");
 
         // Los días de los meses vecinos van atenuados y no se pueden pulsar.
         const celdas = cal.monthCells;

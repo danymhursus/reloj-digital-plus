@@ -81,7 +81,7 @@ Kirigami.FormLayout {
 
     QQC.CheckBox {
         id: useNativeCalendar
-        text: i18n("Usar el calendario nativo de KDE en lugar de la rejilla propia")
+        text: i18n("Usar el calendario nativo de KDE en lugar de la rejilla Material 3")
     }
 
     QQC.CheckBox {
@@ -95,7 +95,7 @@ Kirigami.FormLayout {
         wrapMode: Text.WordWrap
         opacity: 0.7
         font: Kirigami.Theme.smallFont
-        text: i18n("Por defecto se usa la rejilla propia: los días con efemérides llevan un banderín y se puede elegir cualquier día. El calendario nativo de KDE es más vistoso, pero solo admite sus propias marcas de color y su selección de día.")
+        text: i18n("Por defecto se usa la rejilla propia con aspecto Material 3: los días con efemérides llevan un punto indicador y se puede elegir cualquier día. El calendario nativo de KDE conserva su estilo propio y solo admite sus marcas de color y su selección de día.")
     }
 
     // -------------------------------------------------- calendarios externos --

@@ -10,6 +10,11 @@
  *
  * Se reservan siempre 6 semanas (42 celdas), de modo que el popup no cambia de
  * tamaño al pasar de un mes de 5 semanas a uno de 6.
+ *
+ * El aspecto sigue el selector de fechas de Material 3: superficies tonales,
+ * botones circulares, día elegido con relleno primario, día de hoy con anillo y
+ * punto indicador para los días con efemérides. Los colores salen del tema de
+ * KDE (ver lib/Material3.qml), no de una paleta fija.
  */
 
 import QtQuick
@@ -17,10 +22,15 @@ import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
+import "lib"
 
 Item {
     id: rejilla
     objectName: "monthGrid"
+
+    Material3 {
+        id: m3
+    }
 
     readonly property var loc: Qt.locale()
 
@@ -40,7 +50,7 @@ Item {
     // ------------------------------------------------------------ marcado ----
     // Días con efemérides (festivos, conmemoraciones, religiosos, fases,
     // estaciones…). Se reciben como claves «año-mes-día» (ver claveDia) y se
-    // distinguen con un banderín en la esquina. Los días sin nada no lo llevan.
+    // distinguen con un punto en la parte inferior. Los días sin nada no lo llevan.
     property var diasMarcados: []
 
     /** Día elegido; por defecto, hoy. */
@@ -182,7 +192,7 @@ Item {
         const celdas = [];
         for (let i = 0; i < 42; ++i) {
             // La fecha se calcula para todas las celdas: las de los meses vecinos
-            // se pintan atenuadas y sin banderín, como en el calendario de KDE.
+            // se pintan atenuadas y sin punto, como en un calendario Material 3.
             const fecha = new Date(rejilla.shownYear, rejilla.shownMonth, i - huecos + 1);
             celdas.push({
                 day: fecha.getDate(),
@@ -227,7 +237,7 @@ Item {
         // ------------------------------------------------------ cabecera ----
         RowLayout {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
+            spacing: 0
 
             // Nota: se usa QtQuick.Controls en lugar del ToolButton de
             // org.kde.plasma.components porque ese último cuelga al instanciarse
@@ -237,9 +247,21 @@ Item {
 
                 Accessible.name: i18n("Mes anterior")
                 icon.name: rejilla.rightToLeft ? "go-next" : "go-previous"
+                icon.color: m3.onSurfaceVariant
+                icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
+                icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
+                implicitWidth: Math.round(Kirigami.Units.gridUnit * 2.2)
+                implicitHeight: implicitWidth
+                hoverEnabled: true
                 flat: true
                 onClicked: rejilla.shiftMonth(-1)
+
+                background: Rectangle {
+                    radius: width / 2
+                    color: previousButton.down ? m3.statePressed
+                           : (previousButton.hovered ? m3.stateHover : "transparent")
+                }
 
                 QQC.ToolTip.visible: hovered
                 QQC.ToolTip.text: i18n("Mes anterior")
@@ -249,18 +271,43 @@ Item {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                font.bold: true
+                color: m3.onSurface
+                font.family: Kirigami.Theme.defaultFont.family
+                font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.45)
+                font.weight: Font.Medium
                 text: rejilla.monthLabel()
             }
 
-            // Como en el calendario de Plasma: el atajo a "hoy" es de solo texto.
+            // Botón de texto Material 3: pastilla al pasar el cursor y, si está
+            // deshabilitado, el 38 % de opacidad de los elementos inactivos.
             QQC.ToolButton {
                 id: todayButton
 
                 text: i18n("Hoy")
-                flat: true
                 enabled: !rejilla.showingCurrentMonth
+                flat: true
+                implicitHeight: Math.round(Kirigami.Units.gridUnit * 2)
+                padding: Kirigami.Units.smallSpacing * 2
+                hoverEnabled: true
                 onClicked: rejilla.goToToday()
+
+                contentItem: Text {
+                    text: todayButton.text
+                    font.family: Kirigami.Theme.defaultFont.family
+                    font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.1)
+                    font.weight: Font.Medium
+                    color: m3.primary
+                    opacity: todayButton.enabled ? 1.0 : m3.disabledOpacity
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                background: Rectangle {
+                    radius: height / 2
+                    color: todayButton.down ? m3.statePressed
+                           : (todayButton.hovered && todayButton.enabled
+                              ? m3.stateHover : "transparent")
+                }
             }
 
             QQC.ToolButton {
@@ -268,9 +315,21 @@ Item {
 
                 Accessible.name: i18n("Mes siguiente")
                 icon.name: rejilla.rightToLeft ? "go-previous" : "go-next"
+                icon.color: m3.onSurfaceVariant
+                icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
+                icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
+                implicitWidth: Math.round(Kirigami.Units.gridUnit * 2.2)
+                implicitHeight: implicitWidth
+                hoverEnabled: true
                 flat: true
                 onClicked: rejilla.shiftMonth(1)
+
+                background: Rectangle {
+                    radius: width / 2
+                    color: nextButton.down ? m3.statePressed
+                           : (nextButton.hovered ? m3.stateHover : "transparent")
+                }
 
                 QQC.ToolTip.visible: hovered
                 QQC.ToolTip.text: i18n("Mes siguiente")
@@ -291,10 +350,14 @@ Item {
 
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    opacity: 0.6
-                    font: Kirigami.Theme.smallFont
+                    color: m3.onSurfaceVariant
+                    font.family: Kirigami.Theme.smallFont.family
+                    font.pixelSize: Kirigami.Theme.smallFont.pixelSize
+                    font.weight: Font.Medium
+                    font.letterSpacing: 0.5
                     // index 0 = primer día de la semana local, en numeración de Qt (1-7)
-                    text: rejilla.loc.dayName(((index + rejilla.weekStart) % 7) + 1, Locale.ShortFormat)
+                    text: rejilla.loc.dayName(((index + rejilla.weekStart) % 7) + 1,
+                                              Locale.ShortFormat).toUpperCase()
                 }
             }
         }
@@ -316,7 +379,7 @@ Item {
 
                     objectName: "celda-" + modelData.day
                     // Solo los días del mes que se ve pueden tener efemérides
-                    // (los de los meses vecinos van atenuados y sin banderín).
+                    // (los de los meses vecinos van atenuados y sin punto).
                     readonly property bool conEfemerides: modelData.enMes !== false
                                                           && rejilla.marcado(modelData.day)
                     readonly property bool elegido: modelData.enMes !== false
@@ -326,79 +389,75 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: rejilla.altoCelda
 
+                    // Capa de estado al pasar el cursor: un círculo del 8 % de
+                    // onSurface, como en el selector de fechas de Material 3.
+                    Rectangle {
+                        id: fondoHover
+
+                        anchors.centerIn: parent
+                        width: circuloDia.width
+                        height: width
+                        radius: width / 2
+                        color: m3.stateHover
+                        visible: zonaDia.containsMouse
+                                 && modelData.enMes !== false && !elegido
+                    }
+
                     Rectangle {
                         id: circuloDia
 
                         anchors.centerIn: parent
-                        // El círculo del día no llena toda la celda: como en KDE,
-                        // queda un margen alrededor.
+                        // El círculo no llena toda la celda: queda un margen
+                        // alrededor, como en el selector de Material 3.
                         width: Math.min(parent.width, parent.height,
                                         Math.round(Kirigami.Units.gridUnit * 2.2))
                         height: width
                         radius: width / 2
-                        color: elegido ? Kirigami.Theme.highlightColor : "transparent"
+                        color: elegido ? m3.primary : "transparent"
                         // El día de hoy se distingue con un anillo aunque se haya
                         // elegido otro día; si es el elegido, ya lleva el relleno.
                         border.width: esHoy && !elegido
                                       ? Math.max(1, Math.round(Kirigami.Units.smallSpacing / 2)) : 0
-                        border.color: Kirigami.Theme.highlightColor
+                        border.color: m3.primary
 
                         PlasmaComponents.Label {
                             id: etiquetaDia
 
                             anchors.centerIn: parent
                             text: String(modelData.day)
-                            // El mismo tamaño que usa KDE para el número del día
-                            // (DayDelegate): un 35 % más que la fuente del tema, y
-                            // nunca menos de un tercio del alto de la celda.
+                            // Un 35 % más que la fuente del tema, con un mínimo
+                            // para que no se quede pequeña en celdas altas.
                             font.pixelSize: Math.max(
                                 Kirigami.Theme.defaultFont.pixelSize * 1.35,
                                 rejilla.altoCelda / 3)
-                            // Como en KDE: los días de los meses vecinos se ven
-                            // atenuados.
-                            opacity: modelData.enMes !== false ? 1.0 : 0.5
-                            color: elegido ? Kirigami.Theme.highlightedTextColor
-                                           : Kirigami.Theme.textColor
+                            font.weight: Font.Medium
+                            // Los días de los meses vecinos se ven atenuados.
+                            opacity: modelData.enMes !== false ? 1.0 : m3.disabledOpacity
+                            color: elegido ? m3.onPrimary
+                                           : (esHoy ? m3.primary : m3.onSurface)
                         }
                     }
 
-                    // Banderín: ese día tiene efemérides. Es un triangulito en la
-                    // esquina del día, con el color de acento del tema. Se dibuja
-                    // con un cuadrado girado 45° recortado por la esquina; con
-                    // Shape no sale en las capturas, así que no se usa.
-                    Item {
-                        objectName: "banderin-" + modelData.day
+                    // Punto indicador: ese día tiene efemérides. Material 3 usa
+                    // un punto pequeño bajo el número, no un banderín de esquina.
+                    Rectangle {
+                        objectName: "punto-" + modelData.day
                         visible: conEfemerides
-                        // Pegado a la esquina del círculo del día (que es su
-                        // hermano: anclar al número, que va dentro del círculo, no
-                        // vale porque no comparten padre).
-                        anchors.top: circuloDia.top
-                        anchors.right: circuloDia.right
-                        anchors.topMargin: -Math.round(height * 0.25)
-                        anchors.rightMargin: -Math.round(width * 0.25)
-                        // Del alto de un gridUnit, como el número del día: más
-                        // pequeño apenas se veía.
-                        width: Math.round(Kirigami.Units.gridUnit)
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Math.max(
+                            1, Math.round(Kirigami.Units.smallSpacing * 0.4))
+                        width: Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.22))
                         height: width
-                        clip: true
-
-                        Rectangle {
-                            width: Math.round(parent.width * 0.7)
-                            height: width
-                            x: Math.round(parent.width - width * 0.5)
-                            y: Math.round(-height * 0.5)
-                            rotation: 45
-                            // Siempre el color de acento del tema. (Ponerlo del
-                            // color del texto del resalte en el día elegido lo
-                            // dejaba blanco sobre blanco, porque el banderín cae
-                            // fuera del círculo.)
-                            color: Kirigami.Theme.highlightColor
-                        }
+                        radius: width / 2
+                        color: m3.primary
                     }
 
                     MouseArea {
+                        id: zonaDia
                         objectName: "pulsa-" + modelData.day
                         anchors.fill: parent
+                        hoverEnabled: true
                         enabled: modelData.enMes !== false
                         onClicked: rejilla.seleccionar(modelData.day)
                     }

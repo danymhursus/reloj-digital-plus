@@ -12,6 +12,10 @@ contents/locale/
 dist/
 *.tar.gz
 
+# Salidas de las herramientas de render locales
+/calendario.png
+/preview_*.png
+
 # Editores y temporales
 .vscode/
 .idea/

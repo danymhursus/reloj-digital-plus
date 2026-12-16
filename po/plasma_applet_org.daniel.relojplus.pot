@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-15 13:21-0600\n"
+"POT-Creation-Date: 2026-12-15 18:42-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -78,7 +78,7 @@ msgid "Inicio del invierno (solsticio)"
 msgstr ""
 
 #: contents/ui/config/Calendarios.qml:84
-msgid "Usar el calendario nativo de KDE en lugar de la rejilla propia"
+msgid "Usar el calendario nativo de KDE en lugar de la rejilla Material 3"
 msgstr ""
 
 #: contents/ui/config/Calendarios.qml:89
@@ -87,9 +87,10 @@ msgstr ""
 
 #: contents/ui/config/Calendarios.qml:98
 msgid ""
-"Por defecto se usa la rejilla propia: los días con efemérides llevan un "
-"banderín y se puede elegir cualquier día. El calendario nativo de KDE es más "
-"vistoso, pero solo admite sus propias marcas de color y su selección de día."
+"Por defecto se usa la rejilla propia con aspecto Material 3: los días con "
+"efemérides llevan un punto indicador y se puede elegir cualquier día. El "
+"calendario nativo de KDE conserva su estilo propio y solo admite sus marcas "
+"de color y su selección de día."
 msgstr ""
 
 #: contents/ui/config/Calendarios.qml:105
@@ -433,47 +434,47 @@ msgstr ""
 msgid "Seleccionar tipografía"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:147
+#: contents/ui/MonthGrid.qml:157
 msgid "luna nueva"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:149
+#: contents/ui/MonthGrid.qml:159
 msgid "luna creciente"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:151
+#: contents/ui/MonthGrid.qml:161
 msgid "cuarto creciente"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:153
+#: contents/ui/MonthGrid.qml:163
 msgid "creciente gibosa"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:155
+#: contents/ui/MonthGrid.qml:165
 msgid "luna llena"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:157
+#: contents/ui/MonthGrid.qml:167
 msgid "menguante gibosa"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:159
+#: contents/ui/MonthGrid.qml:169
 msgid "cuarto menguante"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:160
+#: contents/ui/MonthGrid.qml:170
 msgid "luna menguante"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:238 contents/ui/MonthGrid.qml:245
+#: contents/ui/MonthGrid.qml:248 contents/ui/MonthGrid.qml:267
 msgid "Mes anterior"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:260
+#: contents/ui/MonthGrid.qml:286
 msgid "Hoy"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:269 contents/ui/MonthGrid.qml:276
+#: contents/ui/MonthGrid.qml:316 contents/ui/MonthGrid.qml:335
 msgid "Mes siguiente"
 msgstr ""
 

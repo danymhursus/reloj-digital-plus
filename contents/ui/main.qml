@@ -34,7 +34,7 @@ PlasmoidItem {
     // Al hacer clic en el reloj se despliega este popup (el calendario del mes).
     fullRepresentation: CalendarPopup {
         // Por defecto se usa la rejilla propia: es la que puede poner los días
-        // con efemérides (banderín) y dejar elegir un día. El calendario nativo
+        // con efemérides (punto indicador) y dejar elegir un día. El calendario nativo
         // de KDE solo marca con sus propios puntos.
         preferirNativo: Plasmoid.configuration.useNativeCalendar === true
 

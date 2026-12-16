@@ -9,7 +9,8 @@ del propio widget.
 Es QML puro: no hay C++, no hay que compilar y no hace falta `cmake`.
 
 - **Modo compacto**: solo la hora, y la fecha al pasar el cursor por encima.
-- **Calendario**: al hacer clic en el reloj se despliega el mes completo.
+- **Calendario**: al hacer clic en el reloj se despliega el mes completo con
+  aspecto Material 3.
 
 - **Repositorio**: <https://github.com/danymhursus/reloj-digital-plus>
 - **Verificado en**: Plasma 6.8.4, Qt 6.12.1, CachyOS (Arch), sesión Wayland.
@@ -18,6 +19,21 @@ Es QML puro: no hay C++, no hay que compilar y no hace falta `cmake`.
 ---
 
 ## Cambios recientes
+
+### 1.3.0 — calendario Material 3
+
+- La rejilla propia adopta el **aspecto del selector de fechas de Material 3**:
+  botones circulares, títulos con más énfasis, días de la semana en mayúsculas,
+  día elegido con relleno primario, día de hoy con anillo y capa de estado al
+  pasar el cursor.
+- Los colores se adaptan al **tema claro u oscuro de KDE** mediante los roles de
+  `contents/ui/lib/Material3.qml`; no se impone una paleta fija de Google.
+- El **panel de detalles** es ahora una tarjeta tonal con esquinas redondeadas,
+  título con más énfasis y puntos de color primario en cada efeméride.
+- El antiguo banderín de esquina se sustituye por un **punto indicador** bajo el
+  número del día, como en Material 3.
+- La opción del calendario nativo de KDE se mantiene, pero conserva el estilo
+  propio de KDE; la rejilla propia es la que usa Material 3.
 
 ### 1.2.1 — revisión para Plasma 6.8
 
@@ -188,8 +204,9 @@ El clic izquierdo **se acepta siempre** (el widget lo consume y alterna `expande
 el botón derecho no se consume nunca, de modo que el menú contextual (y con él la
 configuración) sigue funcionando.
 
-Por defecto el popup usa la **rejilla propia** (`MonthGrid.qml`), que permite
-marcar los días con efemérides y elegir cualquier día. Si se activa «Usar el
+Por defecto el popup usa la **rejilla propia** (`MonthGrid.qml`), con aspecto
+Material 3, que permite marcar los días con efemérides y elegir cualquier día.
+Si se activa «Usar el
 calendario nativo de KDE» en la pestaña *Calendarios*, se usa el **calendario
 nativo de KDE** (`MonthView` de `org.kde.plasma.workspace.calendar`, el mismo
 del reloj original) y, si su motor no arranca, cae de nuevo en la rejilla propia.
@@ -305,14 +322,36 @@ y, si la fase cae en otro día local, se indica entre paréntesis. Lo hace
 fases, saca la hora del título, la convierte y da el icono (los glifos de luna de
 Unicode, que se ven con Noto Color Emoji).
 
-### Banderín en los días con efemérides
+### Aspecto Material 3
+
+La rejilla propia sigue el **selector de fechas de Material 3** y toma los
+colores del tema de KDE (`contents/ui/lib/Material3.qml`):
+
+- **Primary** = color de acento (`Kirigami.Theme.highlightColor`), con
+  **onPrimary** para el texto del día elegido.
+- **Surface / onSurface** = fondo y texto del tema.
+- **onSurfaceVariant** para etiquetas y días de otro mes;
+  **surfaceContainerLow** para la tarjeta de detalles; **outlineVariant** para su
+  borde.
+- Capas de estado del 8 % al pasar el cursor y del 12 % al pulsar.
+
+La cabecera tiene botones circulares para mes anterior y siguiente, un botón de
+texto «Hoy» (deshabilitado al 38 % cuando ya estás en el mes actual) y el mes con
+más énfasis. Los días de la semana van en mayúsculas, con seminegrita y
+espaciado. El día elegido llena el círculo con el color primario; el de hoy lleva
+un anillo primario; los días de los meses vecinos se atenúan al 38 %; y al pasar
+el cursor aparece un círculo de estado. Se mantienen las 6 semanas fijas para que
+el popup no cambie de altura.
+
+El panel de detalles es una **tarjeta tonal** con esquinas redondeadas
+(`CalendarDetails.qml`): título con más énfasis y una lista con un punto primario
+por efeméride. El texto y las efemérides los sigue calculando `CalendarPopup`.
+
+### Punto indicador en los días con efemérides
 
 Los días que tienen algo —festivos, conmemoraciones, religiosos, fases lunares,
-estaciones…— llevan un **banderín**: un triangulito en la esquina del día, con el
-**color de acento del tema** (`Kirigami.Theme.highlightColor`, que sale del color
-«Selección» del esquema de colores; el propio calendario de KDE usa ese mismo para
-el día de hoy). Mide un *gridUnit* de lado, como el alto del número del día. Los
-días sin nada no lo llevan.
+estaciones…— llevan un **punto** pequeño bajo el número, con el color primario,
+como en Material 3. Los días sin nada no lo llevan.
 
 **¿Por qué salen dos días de la Revolución?** Porque son dos cosas distintas, y
 las dos vienen del fichero de KDE: el **20 de noviembre** es la fecha histórica
@@ -322,23 +361,6 @@ festivos se trasladan al lunes (`"Descanso por el día de la Revolución
 Mexicana" public school on third monday in november`). Pasa igual con la
 Constitución (5 de febrero y el primer lunes) y con Juárez (21 de marzo y el tercer
 lunes).
-
-Los **tamaños de letra también son los de KDE**, copiados de su código: el número
-del día usa su misma fórmula (`max(fuente del tema × 1.35, alto de celda / 3)`,
-que aquí sale 18 px), y el mes y los días de la semana son encabezados de Kirigami
-de nivel 1 y 2, como su `MonthViewHeader` y su `DaysCalendar`.
-
-El mes se dibuja con **la medida y el reparto del calendario de KDE**: 21
-gridUnits de ancho (7 columnas de 3 gridUnits, o sea **celdas cuadradas**) por
-20 de alto, la cabecera con el mes y las flechas, el día de hoy con el círculo del
-color de resalte y los días de los meses vecinos **atenuados**. La diferencia es que aquí los días se pueden elegir
-con un clic y sus efemérides salen en los detalles, cosa que el calendario nativo
-no permite con datos ajenos.
-
-Un detalle que costó un rato: el banderín se dibujó primero con `Shape`, pero
-aunque la escena lo daba por visible, **no aparecía en las capturas**
-(`grabToImage` no lo pinta), así que se cambió a un cuadrado girado 45° recortado
-por la esquina, que sí se puede comprobar en una imagen.
 
 ### Los festivos de KDE, como una fuente más
 
@@ -627,6 +649,7 @@ org.daniel.relojplus/
         ├── ClockView.qml             # reloj: refresco, tamaños, composición
         ├── ClockLabel.qml            # un Text con todo el estilo aplicado
         ├── CalendarPopup.qml         # popup: rejilla propia o MonthView de KDE
+        ├── CalendarDetails.qml       # tarjeta Material 3 de detalles del día
         ├── MonthGrid.qml             # rejilla de mes propia
         ├── CalendarioExterno.qml     # descarga y análisis de calendarios ICS
         ├── CalendariosPais.qml       # calendarios que corresponden a cada país
@@ -636,6 +659,7 @@ org.daniel.relojplus/
         ├── TooltipInfo.qml           # textos del tooltip (hora+zona, fecha, pistas)
         ├── TooltipBox.qml            # contenido visual del tooltip
         ├── lib/FontSelector.qml      # botón + FontDialog
+        ├── lib/Material3.qml         # roles de color Material 3 del tema
         └── config/
             ├── Tipografia.qml
             ├── Formato.qml
@@ -688,7 +712,7 @@ QT_FORCE_STDERR_LOGGING=1 qml6 tests/check_calendario.qml
 ## Qué se verificó en las pruebas
 
 - Carga del widget en una ventana real de Plasma (`plasmawindowed`) durante 12 s
-  (revisión 1.2.1, Plasma 6.8.4):
+  (revisión 1.3.0, Plasma 6.8.4):
   **cero errores de QML** y cero bucles de binding.
 - Las 5 páginas de configuración + el selector de fuentes: instancian sin error.
 - `qmllint` de Qt6 sin errores; quedan avisos de acceso no cualificado y de
@@ -708,7 +732,8 @@ QT_FORCE_STDERR_LOGGING=1 qml6 tests/check_calendario.qml
 - **El tooltip se comprobó ejecutándolo**: `12:20:41 p.m. hora estándar central`
   y `jueves, 15 de octubre de 2026 · Clic: calendario`.
 - **El calendario se renderizó a PNG** (`grabToImage`) y se revisó a ojo:
-  octubre de 2026 con el día 1 bajo «jue» y el 15 resaltado.
+  octubre de 2026 con el 22 elegido con relleno primario, el 15 con anillo de
+  hoy y puntos indicadores en los días marcados.
 - **Consistencia del esquema**: las 36 claves de `main.xml` son exactamente las
   36 que lee el QML y las 36 que tienen control en la interfaz (sin claves
   huérfanas ni controles muertos).
@@ -727,9 +752,10 @@ altura implícita entraba en un ciclo de bindings con la altura del applet
 fuente se calcula desde el grosor del panel y el panel dimensiona el applet con
 esa misma altura implícita.
 
-**Pendiente de confirmación visual**: los cambios de 1.2.1 en el panel real
-(alineación, anillo del día actual y refresco de la reserva de ancho). El resto
-se validó con las suites, con ratón sintetizado y en una ventana aislada.
+**Pendiente de confirmación visual**: el aspecto Material 3 y los cambios de
+1.2.1 en el panel real (alineación, anillo del día actual y refresco de la
+reserva de ancho). El resto se validó con las suites, con ratón sintetizado, en
+una ventana aislada y con el render del calendario.
 
 ---
 
@@ -740,7 +766,7 @@ se validó con las suites, con ratón sintetizado y en una ventana aislada.
 1. **La URL de donaciones**: en `contents/ui/config/Donaciones.qml`, la constante
    `urlDonacion` tiene un valor de ejemplo (`TUUSUARIO`). Cámbialo por tu página
    de Buy Me a Coffee, Ko-fi, Liberapay o PayPal.
-2. **Las capturas**: el Store pide imágenes del widget. La del popup está en
+2. **Las capturas**: el Store pide imágenes del widget. La del calendario está en
    `vista_calendario.png`; falta una captura real del **panel** (una captura de
    pantalla del reloj en tu barra), que no se puede generar desde aquí.
 3. **El correo de contacto**: en la ficha del Store, no en el paquete.
@@ -753,7 +779,7 @@ se validó con las suites, con ratón sintetizado y en una ventana aislada.
 |---|---|
 | `Id` | `org.daniel.relojplus` |
 | `Name` | Reloj Digital+ |
-| `Version` | 1.2.1 |
+| `Version` | 1.3.0 |
 | `License` | `GPL-3.0-or-later` |
 | `Authors` | Daniel Miranda |
 | `Category` | Date and Time |

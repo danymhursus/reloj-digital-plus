@@ -2,10 +2,10 @@
 # Traducción inicial; agradece un repaso de alguien nativo.
 msgid ""
 msgstr ""
-"Project-Id-Version: Reloj Digital+ 1.2.1\n"
+"Project-Id-Version: Reloj Digital+ 1.3.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
 "POT-Creation-Date: 2026-10-20 17:18-0600\n"
-"PO-Revision-Date: 2026-12-15 13:27-0600\n"
+"PO-Revision-Date: 2026-12-15 18:41-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -59,14 +59,14 @@ msgstr "Start of autumn (equinox)"
 msgid "Inicio del invierno (solsticio)"
 msgstr "Start of winter (solstice)"
 
-msgid "Usar el calendario nativo de KDE en lugar de la rejilla propia"
-msgstr "Use KDE's native calendar instead of the built-in grid"
+msgid "Usar el calendario nativo de KDE en lugar de la rejilla Material 3"
+msgstr "Use KDE's native calendar instead of the Material 3 grid"
 
 msgid "Marcar también los días con los plugins de festivos de KDE"
 msgstr "Also mark the days using KDE's holiday plugins"
 
-msgid "Por defecto se usa la rejilla propia: los días con efemérides llevan un banderín y se puede elegir cualquier día. El calendario nativo de KDE es más vistoso, pero solo admite sus propias marcas de color y su selección de día."
-msgstr "The built-in grid is used by default: days with ephemerides get a small flag and any day can be selected. KDE's native calendar looks nicer, but it only supports its own coloured marks and its own day selection."
+msgid "Por defecto se usa la rejilla propia con aspecto Material 3: los días con efemérides llevan un punto indicador y se puede elegir cualquier día. El calendario nativo de KDE conserva su estilo propio y solo admite sus marcas de color y su selección de día."
+msgstr "The built-in grid is used by default with a Material 3 look: days with ephemerides get an indicator dot and any day can be selected. KDE's native calendar keeps its own style and only supports its own coloured marks and day selection."
 
 msgid "Calendarios de efemérides (formato ICS)"
 msgstr "Ephemeris calendars (ICS format)"

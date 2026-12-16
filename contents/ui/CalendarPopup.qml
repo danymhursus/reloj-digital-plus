@@ -310,7 +310,7 @@ Item {
     }
 
     // ------------------------------------------- panel de detalles ----------
-    Column {
+    CalendarDetails {
         id: panelDetalles
 
         objectName: "panelDetalles"
@@ -318,31 +318,9 @@ Item {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: popup.anchoDetalles
-        spacing: Kirigami.Units.gridUnit * 0.7
+        titulo: popup.tituloDetalles
+        hechos: popup.hechosDia
         visible: popup.hayDetalles
-
-        Text {
-            objectName: "tituloDetalles"
-
-            width: panelDetalles.width
-            text: popup.tituloDetalles
-            color: Kirigami.Theme.textColor
-            font.bold: true
-            wrapMode: Text.WordWrap
-        }
-
-        Repeater {
-            model: popup.hechosDia
-
-            delegate: Text {
-                required property string modelData
-
-                width: panelDetalles.width
-                text: "• " + modelData
-                color: Kirigami.Theme.textColor
-                wrapMode: Text.WordWrap
-            }
-        }
     }
 
     // ------------------------------------------------ calendario de KDE -----
