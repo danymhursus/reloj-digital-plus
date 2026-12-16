@@ -2,10 +2,10 @@
 # Traducción inicial; agradece un repaso de alguien nativo.
 msgid ""
 msgstr ""
-"Project-Id-Version: Reloj Digital+ 1.3.0\n"
+"Project-Id-Version: Reloj Digital+ 1.3.1\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
 "POT-Creation-Date: 2026-10-20 17:18-0600\n"
-"PO-Revision-Date: 2026-12-15 18:41-0600\n"
+"PO-Revision-Date: 2026-12-15 18:56-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
 "Language: en\n"

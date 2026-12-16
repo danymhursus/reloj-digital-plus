@@ -39,7 +39,7 @@ Rectangle {
 
             width: contenido.width
             text: tarjeta.titulo
-            color: m3.onSurface
+            color: m3.surfaceText
             font.family: Kirigami.Theme.defaultFont.family
             font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.15)
             font.weight: Font.Medium
@@ -61,13 +61,13 @@ Rectangle {
                     implicitWidth: Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.22))
                     implicitHeight: implicitWidth
                     radius: implicitWidth / 2
-                    color: m3.primary
+                    color: m3.accentText
                 }
 
                 Text {
                     Layout.fillWidth: true
                     text: modelData
-                    color: m3.onSurfaceVariant
+                    color: m3.surfaceVariantText
                     font: Kirigami.Theme.defaultFont
                     wrapMode: Text.WordWrap
                 }

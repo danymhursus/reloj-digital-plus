@@ -20,6 +20,17 @@ Es QML puro: no hay C++, no hay que compilar y no hace falta `cmake`.
 
 ## Cambios recientes
 
+### 1.3.1 — colores del calendario según el tema
+
+- Corregido el conflicto de nombres con `onSurface` y `onPrimary` en
+  `Material3.qml`: esos roles no seguían los cambios del tema y se quedaban en
+  negro, así que el mes, los números de los días y el texto del día elegido se
+  veían oscuros sobre fondos oscuros. Ahora los roles se llaman `surfaceText`,
+  `primaryText` y `surfaceVariantText` y se actualizan con Kirigami.
+- En temas oscuros, el acento de los textos, el anillo de hoy y los puntos
+  (`accentText`) se aclara a partir del color de acento del tema para conservar
+  el contraste, como hace Material 3 en modo oscuro.
+
 ### 1.3.0 — calendario Material 3
 
 - La rejilla propia adopta el **aspecto del selector de fechas de Material 3**:
@@ -328,9 +339,11 @@ La rejilla propia sigue el **selector de fechas de Material 3** y toma los
 colores del tema de KDE (`contents/ui/lib/Material3.qml`):
 
 - **Primary** = color de acento (`Kirigami.Theme.highlightColor`), con
-  **onPrimary** para el texto del día elegido.
-- **Surface / onSurface** = fondo y texto del tema.
-- **onSurfaceVariant** para etiquetas y días de otro mes;
+  **primaryText** para el texto del día elegido.
+- **accentText** = acento legible sobre la superficie; en temas oscuros se aclara
+  un poco para conservar el contraste (texto de «Hoy», anillo de hoy y puntos).
+- **Surface / surfaceText** = fondo y texto del tema.
+- **surfaceVariantText** para etiquetas y días de otro mes;
   **surfaceContainerLow** para la tarjeta de detalles; **outlineVariant** para su
   borde.
 - Capas de estado del 8 % al pasar el cursor y del 12 % al pulsar.
@@ -565,6 +578,10 @@ emite `activated`, el botón derecho no, y en modo edición el clic **no** se
 consume). En la revisión 1.2.1 se añadieron la alineación izquierda/centro/derecha
 y la comprobación de que la reserva de ancho se recalcula al cambiar el estilo.
 
+La suite de tema comprueba que los roles de Material 3 (texto, superficie y
+acento) siguen los cambios del tema activo. Es la regresión del fallo de los
+textos negros en temas oscuros de la versión 1.3.1.
+
 La suite del calendario comprueba la aritmética de fechas sin depender del
 idioma: 6 semanas siempre (42 celdas), 31 días en octubre de 2026 con el día 1
 en jueves, ausencia de huecos intermedios, años bisiestos (2024, 2000) y no
@@ -627,6 +644,7 @@ org.daniel.relojplus/
 │   ├── tst_calendarios_pais.qml      # calendarios que corresponden a cada país
 │   ├── tst_festivos_kde.qml          # reglas de los festivos de KDE
 │   ├── tst_config.qml                # carga de verdad las 5 páginas de configuración
+│   ├── tst_tema.qml                  # los roles de Material 3 siguen el tema
 │   ├── tst_estaciones.qml            # equinoccios y solsticios
 │   ├── tst_luna.qml                  # fases lunares del calendario de Google
 │   ├── tst_calendario_externo.qml    # análisis de iCalendar (ICS)
@@ -712,7 +730,7 @@ QT_FORCE_STDERR_LOGGING=1 qml6 tests/check_calendario.qml
 ## Qué se verificó en las pruebas
 
 - Carga del widget en una ventana real de Plasma (`plasmawindowed`) durante 12 s
-  (revisión 1.3.0, Plasma 6.8.4):
+  (revisión 1.3.1, Plasma 6.8.4):
   **cero errores de QML** y cero bucles de binding.
 - Las 5 páginas de configuración + el selector de fuentes: instancian sin error.
 - `qmllint` de Qt6 sin errores; quedan avisos de acceso no cualificado y de
@@ -720,13 +738,14 @@ QT_FORCE_STDERR_LOGGING=1 qml6 tests/check_calendario.qml
   configuración de Plasma.
 - Formato automático en `es_MX`: hora con `:`, fecha con nombre de día/mes en
   español, y formatos personalizados válidos.
-- **Suites de comportamiento: 80/80 pruebas en verde** (24 del reloj, modo
+- **Suites de comportamiento: 83/83 pruebas en verde** (24 del reloj, modo
   compacto, anchos, desplazamiento, encogido, reparto en dos líneas, centrado,
   tamaños y tipografías independientes, alineación, reserva de ancho, clics y
   zona horaria; 16 del calendario, incluida la conversión a fecha lunar; 7 de
   los calendarios por país (idioma → región → calendarios); 3 de configuración;
-  6 de las estaciones, comprobadas contra el Observatorio Naval de EE. UU.; 7 de
-  los festivos de KDE; 7 de las fases lunares; y 10 del análisis de iCalendar,
+  3 del tema Material 3 (roles que siguen al tema activo); 6 de las estaciones,
+  comprobadas contra el Observatorio Naval de EE. UU.; 7 de los festivos de KDE;
+  7 de las fases lunares; y 10 del análisis de iCalendar,
   probado contra dos feeds reales —369 eventos combinados— y con líneas vacías),
   con ratón sintetizado en las de hover y clics.
 - **El tooltip se comprobó ejecutándolo**: `12:20:41 p.m. hora estándar central`
@@ -779,7 +798,7 @@ una ventana aislada y con el render del calendario.
 |---|---|
 | `Id` | `org.daniel.relojplus` |
 | `Name` | Reloj Digital+ |
-| `Version` | 1.3.0 |
+| `Version` | 1.3.1 |
 | `License` | `GPL-3.0-or-later` |
 | `Authors` | Daniel Miranda |
 | `Category` | Date and Time |

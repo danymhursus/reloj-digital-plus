@@ -13,7 +13,7 @@
         "License": "GPL-3.0-or-later",
         "Name": "Reloj Digital+",
         "Name[es]": "Reloj Digital+",
-        "Version": "1.3.0",
+        "Version": "1.3.1",
         "Copyright": "© 2026 Daniel Miranda"
     },
     "KPackageStructure": "Plasma/Applet",

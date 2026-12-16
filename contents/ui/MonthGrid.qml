@@ -247,7 +247,7 @@ Item {
 
                 Accessible.name: i18n("Mes anterior")
                 icon.name: rejilla.rightToLeft ? "go-next" : "go-previous"
-                icon.color: m3.onSurfaceVariant
+                icon.color: m3.surfaceVariantText
                 icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
                 icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
@@ -271,7 +271,7 @@ Item {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
-                color: m3.onSurface
+                color: m3.surfaceText
                 font.family: Kirigami.Theme.defaultFont.family
                 font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.45)
                 font.weight: Font.Medium
@@ -296,7 +296,7 @@ Item {
                     font.family: Kirigami.Theme.defaultFont.family
                     font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.1)
                     font.weight: Font.Medium
-                    color: m3.primary
+                    color: m3.accentText
                     opacity: todayButton.enabled ? 1.0 : m3.disabledOpacity
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -315,7 +315,7 @@ Item {
 
                 Accessible.name: i18n("Mes siguiente")
                 icon.name: rejilla.rightToLeft ? "go-previous" : "go-next"
-                icon.color: m3.onSurfaceVariant
+                icon.color: m3.surfaceVariantText
                 icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
                 icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
@@ -350,7 +350,7 @@ Item {
 
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    color: m3.onSurfaceVariant
+                    color: m3.surfaceVariantText
                     font.family: Kirigami.Theme.smallFont.family
                     font.pixelSize: Kirigami.Theme.smallFont.pixelSize
                     font.weight: Font.Medium
@@ -390,7 +390,7 @@ Item {
                     Layout.preferredHeight: rejilla.altoCelda
 
                     // Capa de estado al pasar el cursor: un círculo del 8 % de
-                    // onSurface, como en el selector de fechas de Material 3.
+                    // surfaceText, como en el selector de fechas de Material 3.
                     Rectangle {
                         id: fondoHover
 
@@ -418,7 +418,7 @@ Item {
                         // elegido otro día; si es el elegido, ya lleva el relleno.
                         border.width: esHoy && !elegido
                                       ? Math.max(1, Math.round(Kirigami.Units.smallSpacing / 2)) : 0
-                        border.color: m3.primary
+                        border.color: m3.accentText
 
                         PlasmaComponents.Label {
                             id: etiquetaDia
@@ -433,8 +433,8 @@ Item {
                             font.weight: Font.Medium
                             // Los días de los meses vecinos se ven atenuados.
                             opacity: modelData.enMes !== false ? 1.0 : m3.disabledOpacity
-                            color: elegido ? m3.onPrimary
-                                           : (esHoy ? m3.primary : m3.onSurface)
+                            color: elegido ? m3.primaryText
+                                           : (esHoy ? m3.accentText : m3.surfaceText)
                         }
                     }
 
@@ -450,7 +450,7 @@ Item {
                         width: Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.22))
                         height: width
                         radius: width / 2
-                        color: m3.primary
+                        color: m3.accentText
                     }
 
                     MouseArea {
