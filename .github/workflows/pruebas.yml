@@ -19,7 +19,6 @@ jobs:
             qt6-declarative \
             libplasma \
             plasma-workspace \
-            plasma5support \
             kirigami \
             kdeclarative \
             qqc2-desktop-style \

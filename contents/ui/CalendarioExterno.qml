@@ -7,20 +7,19 @@
  * regiones, fases lunares y amanecer/atardecer). Por eso el reloj lee calendarios
  * externos: así se tienen TODAS las efemérides de un día, sean festivos o no.
  *
- * Admite varios calendarios a la vez (se combinan y se deduplican). La descarga
- * se hace con curl a través del motor de datos `executable` de Plasma, que es la
- * forma habitual en los widgets (y curl viene con pacman).
+ * Cada fuente se descarga de forma asíncrona con XMLHttpRequest, sin shell y sin
+ * curl, en FuenteCalendario.qml. Este componente las coordina, guarda una caché
+ * local por fuente y vuelve a analizar los ICS cuando cambia su contenido.
  *
  * El análisis del ICS está en funciones puras (analizar y analizarVarios) para
  * poder probarlas sin red.
  */
 
 import QtQuick
-import org.kde.plasma.plasma5support as Plasma5Support
+import "../js/urlCalendario.js" as UrlCal
 
-// Item y no QtObject: un QtObject no tiene propiedad por defecto, así que no
-// admite el DataSource como hijo (es un error de instanciación que qmllint no
-// detecta). No se ve: es un objeto de servicio.
+// Item y no QtObject: las fuentes son objetos hijos y las pruebas pueden
+// sustituirlas con un Component.
 Item {
     id: externo
 
@@ -49,89 +48,201 @@ Item {
     /** Seis horas de caché: el popup se abre muchas veces. */
     readonly property double caducidad: 6 * 60 * 60 * 1000
 
+    /** Límites comunes que se pasan a cada fuente. */
+    property int maxBytes: 2 * 1024 * 1024
+    property int timeoutMs: 20000
+    property double reintentoMs: 10 * 60 * 1000
+
     /**
-     * URLs sin las líneas vacías. Se usa para que el origen de cada comando
-     * descargado siga cuadrando: `ordenes` omite las vacías, así que indexar con
-     * `urls` directamente desalineaba los orígenes en cuanto había una línea en
-     * blanco en la configuración.
+     * Caché persistente. Por defecto es CacheCalendarios; las pruebas pueden
+     * sustituirla por un objeto con leer()/guardar().
+     */
+    property var cache: cacheInterno
+
+    /**
+     * Transporte opcional para pruebas. Si es null, cada fuente usa XHR.
+     * Debe implementar descargar(url, opciones, callback).
+     */
+    property var descargador: null
+
+    /** Fuentes activas, cada una con su propio estado y su propio XHR. */
+    property var fuentes: []
+
+    /**
+     * URLs trimmeadas, sin duplicados exactos ni equivalentes según la
+     * normalización de URL. Las líneas vacías se descartan.
      */
     readonly property var urlsValidas: {
         const lista = [];
+        const vistos = {};
         for (let i = 0; i < externo.urls.length; ++i) {
-            const url = String(externo.urls[i]).trim();
-            if (url.length > 0)
-                lista.push(url);
+            const original = String(externo.urls[i]).trim();
+            if (original.length === 0)
+                continue;
+
+            const validada = UrlCal.validar(original);
+            const clave = validada.ok ? validada.url : original;
+            if (vistos[clave])
+                continue;
+            vistos[clave] = true;
+            lista.push(original);
         }
         return lista;
     }
 
-    /** Un comando curl por calendario. */
-    readonly property var ordenes: {
-        const lista = [];
-        for (let i = 0; i < externo.urlsValidas.length; ++i)
-            lista.push("curl -sSL --max-time 25 \"" + externo.urlsValidas[i] + "\"");
-        return lista;
+    property bool _listo: false
+
+    CacheCalendarios {
+        id: cacheInterno
+        nombre: "relojplus-calendarios"
+    }
+
+    Component {
+        id: componenteFuente
+        FuenteCalendario {}
+    }
+
+    Timer {
+        id: reconstruccion
+        interval: 0
+        repeat: false
+        onTriggered: externo._reconstruirFuentes()
+    }
+
+    Timer {
+        id: temporizadorAnalisis
+        interval: 0
+        repeat: false
+        onTriggered: externo._analizarFuentes()
+    }
+
+    Component.onCompleted: {
+        externo._listo = true;
+        externo._reconstruirFuentes();
     }
 
     onUrlsChanged: {
+        if (externo._listo)
+            reconstruccion.restart();
+    }
+
+    onDescargadorChanged: {
+        if (externo._listo)
+            reconstruccion.restart();
+    }
+
+    onCacheChanged: {
+        if (externo._listo)
+            reconstruccion.restart();
+    }
+
+    onMaxBytesChanged: {
+        if (externo._listo)
+            reconstruccion.restart();
+    }
+
+    onTimeoutMsChanged: {
+        if (externo._listo)
+            reconstruccion.restart();
+    }
+
+    /** Reconstruye las fuentes cuando cambia la lista de URLs. */
+    function _reconstruirFuentes() {
+        for (let i = 0; i < externo.fuentes.length; ++i) {
+            const fuente = externo.fuentes[i];
+            fuente.abortar();
+            fuente.destroy();
+        }
+        externo.fuentes = [];
         externo.eventos = [];
         externo.ultimaCarga = 0;
-        // Y se vuelve a descargar: antes solo se pedían al crear el popup, así
-        // que al cambiar los calendarios en la configuración no aparecía nada
-        // hasta reiniciar plasmashell.
-        Qt.callLater(externo.cargarSiHaceFalta);
-    }
 
-    Plasma5Support.DataSource {
-        id: fuente
-
-        engine: "executable"
-        interval: 0
-        connectedSources: externo.ordenes
-    }
-
-    Connections {
-        target: fuente
-
-        function onNewData(source, data) {
-            externo.recolectar();
+        const lista = [];
+        for (let i = 0; i < externo.urlsValidas.length; ++i) {
+            const url = externo.urlsValidas[i];
+            const fuente = componenteFuente.createObject(externo, {
+                url: url,
+                origen: url,
+                cache: externo.cache,
+                descargador: externo.descargador,
+                maxBytes: externo.maxBytes,
+                timeoutMs: externo.timeoutMs,
+                reintentoMs: externo.reintentoMs,
+                alCambiarTexto: externo._programarAnalisis
+            });
+            if (!fuente)
+                continue;
+            lista.push(fuente);
         }
-        function onDataUpdated(source, data) {
-            externo.recolectar();
-        }
+        externo.fuentes = lista;
+
+        for (let i = 0; i < externo.fuentes.length; ++i)
+            externo.fuentes[i].iniciar();
     }
 
-    /** Junta lo descargado de todos los calendarios y lo analiza. */
-    function recolectar() {
+    function _programarAnalisis() {
+        if (externo._listo)
+            temporizadorAnalisis.restart();
+    }
+
+    /** Vuelve a construir el modelo combinado a partir de todas las fuentes. */
+    function _analizarFuentes() {
         const textos = [];
         const origenes = [];
-        for (let i = 0; i < externo.ordenes.length; ++i) {
-            const datos = fuente.data[externo.ordenes[i]];
-            const salida = datos ? String(datos["stdout"] || "") : "";
-            if (salida.indexOf("BEGIN:VCALENDAR") >= 0) {
-                textos.push(salida);
-                origenes.push(externo.urlsValidas[i]);
-            }
+        let ultima = 0;
+        for (let i = 0; i < externo.fuentes.length; ++i) {
+            const fuente = externo.fuentes[i];
+            if (!fuente || fuente.texto.length === 0)
+                continue;
+            textos.push(fuente.texto);
+            origenes.push(fuente.origen);
+            ultima = Math.max(ultima, Number(fuente.ultimaActualizacionCorrecta || 0));
         }
 
-        if (textos.length === 0)
-            return;
-
-        externo.eventos = externo.analizarVarios(textos, origenes);
-        externo.ultimaCarga = Date.now();
+        externo.eventos = textos.length > 0
+                          ? externo.analizarVarios(textos, origenes)
+                          : [];
+        externo.ultimaCarga = ultima;
     }
 
-    /** Descarga solo si cambió la lista o si los datos han caducado. */
+    /** Comprueba si alguna fuente necesita actualizarse. */
     function cargarSiHaceFalta() {
-        if (externo.ordenes.length === 0)
+        if (!externo._listo)
             return;
-        if (externo.eventos.length > 0 && (Date.now() - externo.ultimaCarga) < externo.caducidad)
-            return;
+        for (let i = 0; i < externo.fuentes.length; ++i)
+            externo.fuentes[i].cargarSiHaceFalta();
+    }
 
-        for (let i = 0; i < externo.ordenes.length; ++i) {
-            fuente.disconnectSource(externo.ordenes[i]);
-            fuente.connectSource(externo.ordenes[i]);
+    /** Fuerza la actualización de todas las fuentes (acción manual futura). */
+    function forzarActualizacion() {
+        if (!externo._listo)
+            return;
+        for (let i = 0; i < externo.fuentes.length; ++i)
+            externo.fuentes[i].forzarActualizacion();
+    }
+
+    /** Devuelve una instantánea del estado de cada fuente. */
+    function estadoFuentes() {
+        const lista = [];
+        for (let i = 0; i < externo.fuentes.length; ++i) {
+            const fuente = externo.fuentes[i];
+            lista.push({
+                url: fuente.url,
+                origen: fuente.origen,
+                estado: fuente.estado,
+                estadoConexion: fuente.estadoConexion,
+                estadoSincronizacion: fuente.estadoSincronizacion,
+                codigoError: fuente.codigoError,
+                ultimoError: fuente.ultimoError,
+                estadoHttp: fuente.estadoHttp,
+                ultimaActualizacion: fuente.ultimaActualizacion,
+                ultimaActualizacionCorrecta: fuente.ultimaActualizacionCorrecta,
+                proximaActualizacion: fuente.proximaActualizacion,
+                tieneDatos: fuente.tieneDatos,
+                datosDesdeCache: fuente.datosDesdeCache
+            });
         }
+        return lista;
     }
 
     // ------------------------------------------------ análisis del ICS -------

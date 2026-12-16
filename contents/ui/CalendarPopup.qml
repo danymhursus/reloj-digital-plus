@@ -66,8 +66,12 @@ Item {
     property bool abierto: false
 
     onAbiertoChanged: {
-        if (abierto)
+        if (abierto) {
             popup.irAHoy();
+            // Solo descarga si alguna fuente caducó o pasó el reintento; no
+            // vuelve a pedir los calendarios cada vez que se abre el popup.
+            externo.cargarSiHaceFalta();
+        }
     }
 
     /** ¿Ha arrancado el backend del calendario de KDE con una fecha válida? */

@@ -9,6 +9,7 @@
 import QtQuick
 import QtTest
 import "../contents/ui"
+import "../contents/js/urlCalendario.js" as UrlCal
 
 TestCase {
     id: caso
@@ -18,6 +19,94 @@ TestCase {
     CalendarioExterno {
         id: externo
     }
+
+    property var transporteFalso: transporte
+    property var cacheFalso: cache
+
+    QtObject {
+        id: transporte
+
+        property var respuestas: ({})
+        property int llamadas: 0
+        property var historial: []
+
+        function descargar(url, opciones, callback) {
+            llamadas += 1;
+            historial.push(url);
+            if (!Object.prototype.hasOwnProperty.call(respuestas, url)) {
+                callback({ ok: false, error: "network", estadoHttp: 0 });
+                return;
+            }
+            const respuesta = respuestas[url];
+            if (respuesta.error) {
+                callback({
+                    ok: false,
+                    error: respuesta.error,
+                    estadoHttp: respuesta.estadoHttp || 0
+                });
+                return;
+            }
+            callback({
+                ok: true,
+                texto: respuesta.texto,
+                estadoHttp: respuesta.estadoHttp || 200,
+                urlFinal: respuesta.urlFinal || url
+            });
+        }
+    }
+
+    QtObject {
+        id: cache
+
+        property var datos: ({})
+
+        function leer(url) {
+            return datos[url] || null;
+        }
+
+        function guardar(url, texto, actualizado) {
+            const copia = Object.assign({}, datos);
+            copia[url] = { texto: texto, actualizado: actualizado };
+            datos = copia;
+            return true;
+        }
+    }
+
+    function init() {
+        externo.urls = [];
+        externo.descargador = transporte;
+        externo.cache = cache;
+        externo.maxBytes = 2 * 1024 * 1024;
+        transporte.respuestas = {};
+        transporte.llamadas = 0;
+        transporte.historial = [];
+        cache.datos = {};
+        wait(0);
+    }
+
+    readonly property string icsA: [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        "DTSTART;VALUE=DATE:20261101",
+        "SUMMARY:Fiesta del calendario A",
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ].join("\r\n")
+
+    readonly property string icsB: [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        "DTSTART;VALUE=DATE:20261101",
+        "SUMMARY:Fiesta del calendario B",
+        "END:VEVENT",
+        "BEGIN:VEVENT",
+        "DTSTART;VALUE=DATE:20261102",
+        "SUMMARY:Otra fiesta del calendario B",
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ].join("\r\n")
 
     // ICS de ejemplo con lo que traen los feeds reales: líneas plegadas, texto
     // escapado, eventos de todo el día y con hora, y una alarma dentro.
@@ -162,38 +251,188 @@ TestCase {
     readonly property int cuantosEventos: externo.cuantosEventos
 
     function test_07_al_cambiar_de_calendario_se_vuelve_a_descargar() {
-        // Dos ficheros ICS locales, servidos con curl y file://: así se prueba la
-        // descarga entera sin depender de la red.
-        externo.urls = [Qt.resolvedUrl("datos/calendario_a.ics")];
-        tryCompare(caso, "cuantosEventos", 1, 10000, "carga el calendario A");
+        const urlA = UrlCal.validar("https://example.test/calendario_a.ics").url;
+        const urlB = UrlCal.validar("https://example.test/calendario_b.ics").url;
+        const respuestas = {};
+        respuestas[urlA] = { texto: icsA };
+        transporte.respuestas = respuestas;
 
-        // Y al cambiar de calendario se vuelve a descargar, sin reiniciar nada.
-        // Esto es lo que fallaba: solo se pedían al crear el popup.
-        externo.urls = [Qt.resolvedUrl("datos/calendario_b.ics")];
-        tryCompare(caso, "cuantosEventos", 2, 10000, "recarga con el calendario B");
+        externo.urls = [urlA];
+        tryCompare(caso, "cuantosEventos", 1, 5000, "carga el calendario A");
+
+        // Al cambiar de calendario se descarga el que no está en caché.
+        const respuestasB = {};
+        respuestasB[urlB] = { texto: icsB };
+        transporte.respuestas = respuestasB;
+        externo.urls = [urlB];
+        tryCompare(caso, "cuantosEventos", 2, 5000, "recarga con el calendario B");
+        compare(transporte.llamadas, 2, "se pidió el calendario nuevo");
 
         const fiesta = externo.eventosDelDia(new Date(2026, 10, 2));
         compare(fiesta.length, 1, "el evento del calendario nuevo está");
         compare(fiesta[0].titulo, "Otra fiesta del calendario B", "con su título");
 
         // Y los calendarios se combinan sin repetir.
-        externo.urls = [Qt.resolvedUrl("datos/calendario_a.ics"),
-                        Qt.resolvedUrl("datos/calendario_b.ics")];
-        tryCompare(caso, "cuantosEventos", 3, 10000, "los dos calendarios a la vez");
+        transporte.respuestas = {};
+        externo.urls = [urlA, urlB];
+        tryCompare(caso, "cuantosEventos", 3, 5000, "los dos calendarios a la vez");
+        compare(transporte.llamadas, 2, "los dos ya estaban en la caché");
     }
 
     function test_08_las_lineas_vacias_no_desalinean_los_origenes() {
-        // Una línea vacía en la configuración se omite al crear los comandos; si
-        // el origen se buscara por el índice de `urls`, quedaría desplazado.
-        const urlA = Qt.resolvedUrl("datos/calendario_a.ics");
+        const urlA = UrlCal.validar("https://example.test/calendario_a.ics").url;
+        const respuestas = {};
+        respuestas[urlA] = { texto: icsA };
+        transporte.respuestas = respuestas;
+
         externo.urls = ["", "   ", urlA];
-        tryCompare(caso, "cuantosEventos", 1, 10000, "carga el único calendario real");
+        tryCompare(caso, "cuantosEventos", 1, 5000, "carga el único calendario real");
 
         compare(externo.urlsValidas.length, 1, "se descartan las líneas vacías");
         compare(externo.urlsValidas[0], urlA, "y queda la URL real");
-        compare(externo.ordenes.length, 1, "hay un solo comando");
+        compare(externo.fuentes.length, 1, "hay una sola fuente");
         compare(externo.eventos[0].origen, urlA,
                 "el origen del evento es la URL real, no una línea vacía");
+    }
+
+    function test_09_urls_permisos_y_duplicados() {
+        compare(UrlCal.validar("").ok, false, "vacía");
+        compare(UrlCal.validar("file:///etc/passwd").ok, false, "file no permitido");
+        compare(UrlCal.validar("ftp://example.test/x.ics").ok, false, "ftp no permitido");
+        compare(UrlCal.validar("javascript:alert(1)").ok, false, "javascript no permitido");
+        compare(UrlCal.validar("https://user:pass@example.test/x.ics").ok, false,
+                "sin credenciales embebidas");
+        compare(UrlCal.validar("https://example.test/x.ics").ok, true, "HTTPS válido");
+        compare(UrlCal.validar("http://example.test/x.ics").ok, true, "HTTP válido");
+
+        const repetida = "https://example.test/calendario_a.ics";
+        externo.urls = [repetida, repetida, ""];
+        tryVerify(function () {
+            return externo.fuentes.length === 1
+                   && externo.fuentes[0].estado === "error"
+                   && externo.fuentes[0].codigoError === "network";
+        }, 3000, "una sola fuente para la URL repetida");
+        compare(externo.urlsValidas.length, 1, "se eliminan duplicados");
+        compare(transporte.llamadas, 1, "solo se intenta una descarga");
+        compare(externo.cuantosEventos, 0, "sin respuesta no hay eventos");
+    }
+
+    function test_10_errores_conservan_el_ultimo_ics_valido() {
+        const url = "https://example.test/calendario_a.ics";
+        externo.urls = [url];
+        tryVerify(function () {
+            return externo.fuentes.length === 1
+                   && externo.fuentes[0].estado === "error";
+        }, 3000, "el fallo de red queda registrado");
+
+        const fuente = externo.fuentes[0];
+        compare(fuente.codigoError, "network", "código de error");
+        compare(fuente.estadoConexion, "offline", "sin conexión");
+        compare(fuente.estadoSincronizacion, "error", "sincronización fallida");
+        verify(!fuente.tieneDatos, "no hay datos todavía");
+
+        transporte.respuestas = {};
+        transporte.respuestas[url] = { texto: icsA };
+        fuente.forzarActualizacion();
+        tryCompare(caso, "cuantosEventos", 1, 5000, "la actualización forzada recupera");
+        compare(fuente.estado, "ok", "estado correcto");
+        compare(fuente.estadoConexion, "online", "conexión correcta");
+        compare(fuente.estadoSincronizacion, "synced", "datos sincronizados");
+
+        // Una descarga fallida posterior no borra el último texto válido.
+        transporte.respuestas = {};
+        fuente.forzarActualizacion();
+        tryVerify(function () {
+            return fuente.estado === "error";
+        }, 3000, "el segundo fallo queda registrado");
+        compare(fuente.tieneDatos, true, "se conservan los últimos datos");
+        verify(caso.cuantosEventos > 0, "el calendario sigue mostrando el ICS anterior");
+        compare(fuente.codigoError, "network", "código del segundo fallo");
+    }
+
+    function test_11_cache_vigente_no_vuelve_a_descargar() {
+        const url = "https://example.test/calendario_a.ics";
+        cache.datos = {};
+        cache.datos[url] = { texto: icsA, actualizado: Date.now() };
+        transporte.respuestas = {};
+
+        externo.urls = [url];
+        tryCompare(caso, "cuantosEventos", 1, 5000, "se usan los datos de la caché");
+        verify(externo.fuentes[0].datosDesdeCache, "los datos vienen de la caché");
+        compare(externo.fuentes[0].estadoSincronizacion, "synced", "caché vigente");
+        compare(transporte.llamadas, 0, "no se hace una consulta de red");
+    }
+
+    function test_12_cache_caducada_y_fallo_conservan_datos() {
+        const url = "https://example.test/calendario_a.ics";
+        cache.datos = {};
+        cache.datos[url] = {
+            texto: icsA,
+            actualizado: Date.now() - 7 * 60 * 60 * 1000
+        };
+        transporte.respuestas = {};
+
+        externo.urls = [url];
+        tryVerify(function () {
+            return externo.fuentes.length === 1
+                   && externo.fuentes[0].estado === "error"
+                   && transporte.llamadas === 1;
+        }, 3000, "se intenta actualizar la caché caducada");
+        compare(externo.fuentes[0].tieneDatos, true, "se conserva el texto de la caché");
+        tryCompare(caso, "cuantosEventos", 1, 5000,
+                   "el modelo sigue usando los datos anteriores");
+    }
+
+    function test_13_contenido_invalido_y_tamano() {
+        const url = "https://example.test/malo.ics";
+        transporte.respuestas = {};
+        transporte.respuestas[url] = { texto: "<html>No es un calendario</html>" };
+        externo.urls = [url];
+        tryVerify(function () {
+            return externo.fuentes.length === 1
+                   && externo.fuentes[0].estado === "error";
+        }, 3000, "el contenido no ICS se rechaza");
+        compare(externo.fuentes[0].codigoError, "invalid", "código de contenido inválido");
+        compare(caso.cuantosEventos, 0, "no se publican eventos");
+
+        const urlGrande = "https://example.test/grande.ics";
+        externo.maxBytes = 20;
+        transporte.respuestas = {};
+        transporte.respuestas[urlGrande] = { texto: icsA };
+        externo.urls = [urlGrande];
+        tryVerify(function () {
+            return externo.fuentes.length === 1
+                   && externo.fuentes[0].estado === "error"
+                   && externo.fuentes[0].codigoError === "size";
+        }, 3000, "el documento demasiado grande se rechaza");
+    }
+
+    function test_14_http_y_redireccion_insegura() {
+        const url = "https://example.test/calendario_a.ics";
+        transporte.respuestas = {};
+        transporte.respuestas[url] = {
+            error: "http",
+            estadoHttp: 404
+        };
+        externo.urls = [url];
+        tryVerify(function () {
+            return externo.fuentes.length === 1
+                   && externo.fuentes[0].estado === "error";
+        }, 3000, "el error HTTP se registra");
+        compare(externo.fuentes[0].codigoError, "http", "código HTTP");
+        compare(externo.fuentes[0].estadoHttp, 404, "estado HTTP conservado");
+        compare(externo.fuentes[0].estadoConexion, "online", "el servidor respondió");
+
+        transporte.respuestas[url] = {
+            texto: icsA,
+            estadoHttp: 200,
+            urlFinal: "http://example.test/calendario_a.ics"
+        };
+        externo.fuentes[0].forzarActualizacion();
+        tryVerify(function () {
+            return externo.fuentes[0].estado === "error"
+                   && externo.fuentes[0].codigoError === "redirect";
+        }, 3000, "se rechaza la caída de HTTPS a HTTP");
     }
 
 }

@@ -405,9 +405,12 @@ línea:
 | Los tuyos | Una URL por línea en la configuración | Cualquier ICS: otro país, efemérides astronómicas, tu calendario |
 
 Los festivos del país y las fases de la luna vienen **activados por defecto**. Se
-descargan con `curl` (viene con pacman) a través del motor `executable` de Plasma,
-con **seis horas de caché** y sin bloquear el popup; sin conexión se sigue teniendo
-lo calculado.
+descargan de forma asíncrona por HTTP/HTTPS, sin comandos de shell, con validación
+de URL y de contenido y con **seis horas de caché local por fuente**. Si una
+fuente falla se conserva su último ICS válido y las demás siguen funcionando; sin
+conexión se sigue teniendo lo calculado y lo que ya estaba en la caché.
+Por seguridad, de momento solo se admiten URLs `http://` y `https://`; los
+archivos ICS locales se incorporarán más adelante con un lector específico.
 
 ### Qué efemérides se despliegan
 
@@ -687,7 +690,7 @@ org.daniel.relojplus/
 │   ├── tst_tema.qml                  # los roles de Material 3 siguen el tema
 │   ├── tst_estaciones.qml            # equinoccios y solsticios
 │   ├── tst_luna.qml                  # fases lunares del calendario de Google
-│   ├── tst_calendario_externo.qml    # análisis de iCalendar (ICS)
+│   ├── tst_calendario_externo.qml    # análisis ICS, estados de fuente y caché
 │   ├── check_autoajuste.qml          # comprueba que no hay ciclos de bindings
 │   ├── check_tooltip.qml             # muestra los textos exactos del tooltip
 │   ├── check_calendario.qml          # dice qué calendario usa el popup (nativo o propio)
@@ -702,7 +705,8 @@ org.daniel.relojplus/
     │   └── config.qml                # declara las 6 pestañas del diálogo
     ├── js/
     │   ├── clima.js                  # clasificación de códigos WMO
-    │   └── festivosKde.js            # plantilla vacía; el instalador la rellena por región
+    │   ├── festivosKde.js            # plantilla vacía; el instalador la rellena por región
+    │   └── urlCalendario.js          # validación y normalización de URLs de calendarios
     └── ui/
         ├── main.qml                  # PlasmoidItem: representaciones panel/popup
         ├── MainView.qml              # composición reloj + clima y giro del panel
@@ -714,7 +718,9 @@ org.daniel.relojplus/
         ├── CalendarPopup.qml         # popup: rejilla propia o MonthView de KDE
         ├── CalendarDetails.qml       # tarjeta Material 3 de detalles del día
         ├── MonthGrid.qml             # rejilla de mes propia
-        ├── CalendarioExterno.qml     # descarga y análisis de calendarios ICS
+        ├── CalendarioExterno.qml     # coordinación de fuentes y análisis de calendarios ICS
+        ├── FuenteCalendario.qml      # descarga asíncrona, estado y caché de una fuente
+        ├── CacheCalendarios.qml      # caché local de los últimos ICS válidos
         ├── CalendariosPais.qml       # calendarios que corresponden a cada país
         ├── FestivosKde.qml           # interpreta las reglas de festivos
         ├── Luna.qml                  # fases lunares del calendario de Google

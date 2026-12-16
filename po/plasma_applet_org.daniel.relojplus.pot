@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-16 13:23-0600\n"
+"POT-Creation-Date: 2026-12-16 17:39-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,43 +41,43 @@ msgstr ""
 msgid "Donaciones"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:155
+#: contents/ui/CalendarPopup.qml:159
 msgid "Fase de la luna: %1"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:235
+#: contents/ui/CalendarPopup.qml:239
 msgid "Luna nueva"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:238
+#: contents/ui/CalendarPopup.qml:242
 msgid "Cuarto creciente"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:241
+#: contents/ui/CalendarPopup.qml:245
 msgid "Luna llena"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:244
+#: contents/ui/CalendarPopup.qml:248
 msgid "Cuarto menguante"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:261
+#: contents/ui/CalendarPopup.qml:265
 msgid "(día %1)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:271
+#: contents/ui/CalendarPopup.qml:275
 msgid "Inicio de la primavera (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:273
+#: contents/ui/CalendarPopup.qml:277
 msgid "Inicio del verano (solsticio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:275
+#: contents/ui/CalendarPopup.qml:279
 msgid "Inicio del otoño (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:277
+#: contents/ui/CalendarPopup.qml:281
 msgid "Inicio del invierno (solsticio)"
 msgstr ""
 
@@ -369,10 +369,10 @@ msgstr ""
 
 #: contents/ui/config/Avanzado.qml:168
 msgid ""
-"Una URL por línea: se combinan tantos calendarios como quieras y se "
-"deduplican. Se descargan con curl (seis horas de caché). Cualquier "
-"calendario en formato ICS sirve: festivos de un país, efemérides "
-"astronómicas, tu calendario personal…"
+"Una URL por línea (solo http:// o https://): se combinan tantos calendarios "
+"como quieras y se deduplican. Se descargan de forma segura, se validan y se "
+"guardan en caché seis horas. Cualquier calendario en formato ICS sirve: "
+"festivos de un país, efemérides astronómicas, tu calendario personal…"
 msgstr ""
 
 #: contents/ui/config/Avanzado.qml:177

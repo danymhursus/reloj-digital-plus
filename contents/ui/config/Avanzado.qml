@@ -165,7 +165,7 @@ ConfigPageScroll {
             wrapMode: Text.WordWrap
             opacity: 0.8
             font: Kirigami.Theme.smallFont
-            text: i18n("Una URL por línea: se combinan tantos calendarios como quieras y se deduplican. Se descargan con curl (seis horas de caché). Cualquier calendario en formato ICS sirve: festivos de un país, efemérides astronómicas, tu calendario personal…")
+            text: i18n("Una URL por línea (solo http:// o https://): se combinan tantos calendarios como quieras y se deduplican. Se descargan de forma segura, se validan y se guardan en caché seis horas. Cualquier calendario en formato ICS sirve: festivos de un país, efemérides astronómicas, tu calendario personal…")
         }
 
         // ------------------------------------------------- tipos de efemérides ---
