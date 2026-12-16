@@ -245,9 +245,10 @@ Item {
             QQC.ToolButton {
                 id: previousButton
 
+                objectName: "botonMesAnterior"
                 Accessible.name: i18n("Mes anterior")
                 icon.name: rejilla.rightToLeft ? "go-next" : "go-previous"
-                icon.color: m3.surfaceVariantText
+                icon.color: m3.surfaceText
                 icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
                 icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
@@ -261,6 +262,13 @@ Item {
                     radius: width / 2
                     color: previousButton.down ? m3.statePressed
                            : (previousButton.hovered ? m3.stateHover : "transparent")
+
+                    M3Ripple {
+                        objectName: "rippleMesAnterior"
+                        anchors.fill: parent
+                        active: previousButton.pressed
+                        color: m3.surfaceText
+                    }
                 }
 
                 QQC.ToolTip.visible: hovered
@@ -281,6 +289,7 @@ Item {
             QQC.ToolButton {
                 id: todayButton
 
+                objectName: "botonHoy"
                 text: i18n("Hoy")
                 enabled: !rejilla.showingCurrentMonth
                 flat: true
@@ -295,7 +304,7 @@ Item {
                 contentItem: Text {
                     text: todayButton.text
                     font: m3.labelLarge
-                    color: m3.accentText
+                    color: m3.surfaceText
                     opacity: todayButton.enabled ? 1.0 : m3.disabledOpacity
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
@@ -306,15 +315,23 @@ Item {
                     color: todayButton.down ? m3.statePressed
                            : (todayButton.hovered && todayButton.enabled
                               ? m3.stateHover : "transparent")
+
+                    M3Ripple {
+                        objectName: "rippleHoy"
+                        anchors.fill: parent
+                        active: todayButton.pressed
+                        color: m3.surfaceText
+                    }
                 }
             }
 
             QQC.ToolButton {
                 id: nextButton
 
+                objectName: "botonMesSiguiente"
                 Accessible.name: i18n("Mes siguiente")
                 icon.name: rejilla.rightToLeft ? "go-previous" : "go-next"
-                icon.color: m3.surfaceVariantText
+                icon.color: m3.surfaceText
                 icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
                 icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
@@ -328,6 +345,13 @@ Item {
                     radius: width / 2
                     color: nextButton.down ? m3.statePressed
                            : (nextButton.hovered ? m3.stateHover : "transparent")
+
+                    M3Ripple {
+                        objectName: "rippleMesSiguiente"
+                        anchors.fill: parent
+                        active: nextButton.pressed
+                        color: m3.surfaceText
+                    }
                 }
 
                 QQC.ToolTip.visible: hovered
@@ -415,6 +439,14 @@ Item {
                         border.width: esHoy && !elegido
                                       ? Math.max(1, Math.round(Kirigami.Units.smallSpacing / 2)) : 0
                         border.color: m3.accentText
+
+                        M3Ripple {
+                            objectName: "rippleDia"
+                            anchors.fill: parent
+                            active: zonaDia.pressed
+                            color: elegido ? m3.primaryText
+                                           : (esHoy ? m3.accentText : m3.surfaceText)
+                        }
 
                         PlasmaComponents.Label {
                             id: etiquetaDia

@@ -4,9 +4,22 @@ Plasmoid de panel para **KDE Plasma**: hora y fecha digitales.
 
 - **Repositorio**: <https://github.com/danymhursus/reloj-digital-plus>
 - **Verificado en**: Plasma 6.8.4, Qt 6.12.1, CachyOS (Arch), sesión Wayland.
+
 ---
 
 ## Cambios recientes
+
+### 1.5.0 — ripple animado y ajustes de lectura
+
+- **Ripple animado** (`lib/M3Ripple.qml`) en los botones de navegación, «Hoy» y
+  las celdas de día: el círculo crece desde el centro al pulsar y se desvanece
+  al soltar.
+- El color de los botones de la cabecera es ahora el mismo que el de los números
+  del calendario (`surfaceText`), para mejorar su lectura. El acento queda para
+  el día de hoy, el anillo y los puntos.
+- El título de la fecha completa en la tarjeta de detalles baja de Headline a
+  **Title**, un nivel menos, para no competir con el contenido.
+- Nueva prueba del ripple de día y botón en `tst_calendario.qml`.
 
 ### 1.4.0 — jerarquía, tipografía y cuadrícula de Material 3
 
@@ -292,7 +305,7 @@ colores del tema de KDE (`contents/ui/lib/Material3.qml`):
 - **Primary** = color de acento (`Kirigami.Theme.highlightColor`), con
   **primaryText** para el texto del día elegido.
 - **accentText** = acento legible sobre la superficie; en temas oscuros se aclara
-  un poco para conservar el contraste (texto de «Hoy», anillo de hoy y puntos).
+  un poco para conservar el contraste (número y anillo de hoy, y puntos).
 - **Surface / surfaceText** = fondo y texto del tema.
 - **surfaceVariantText** para etiquetas y días de otro mes;
 - **surfaceContainerLow / High / Highest** para la jerarquía tonal. El fondo del
@@ -303,9 +316,9 @@ colores del tema de KDE (`contents/ui/lib/Material3.qml`):
 **Escala tipográfica**: `Material3.qml` define los roles Display, Headline,
 Title, Body y Label (con `labelLarge` como variante de Label para números de día
 y botones). Los tamaños se derivan de la fuente del tema para respetar el
-escalado de KDE. El mes usa Title, la fecha elegida Headline, las efemérides
-Body y la cabecera de días Label. Display queda reservado para títulos grandes
-y no se usa en un popup compacto.
+escalado de KDE. El mes y la fecha del día usan Title, las efemérides Body y la
+cabecera de días Label. Display y Headline quedan reservados para títulos
+grandes y no se usan en un popup compacto.
 
 **Cuadrícula de 8 dp**: los tokens `space4`, `space8`, `space16`, `space24` y
 `space32` se usan en rellenos, separaciones y márgenes: 16 dp en la tarjeta de
@@ -316,13 +329,18 @@ La cabecera tiene botones circulares para mes anterior y siguiente, un botón de
 texto «Hoy» (deshabilitado al 38 % cuando ya estás en el mes actual) y el mes con
 más énfasis. Los días de la semana van en mayúsculas, con seminegrita y
 espaciado. El día elegido llena el círculo con el color primario; el de hoy lleva
-un anillo primario; los días de los meses vecinos se atenúan al 38 %; y al pasar
+un anillo de acento; los días de los meses vecinos se atenúan al 38 %; y al pasar
 el cursor aparece un círculo de estado. Se mantienen las 6 semanas fijas para que
 el popup no cambie de altura.
 
+Los botones de la cabecera usan `surfaceText`, el mismo color que los números
+normales del calendario. Tanto esos botones como las celdas de día tienen un
+**ripple animado** (`lib/M3Ripple.qml`) que crece desde el centro al pulsar y se
+desvanece al soltar; el color de la onda es el del contenido del control.
+
 El panel de detalles es una **tarjeta tonal** con esquinas redondeadas
-(`CalendarDetails.qml`): superficie `surfaceContainerHigh`, título Headline y una
-lista Body con un punto primario por efeméride. El texto y las efemérides los
+(`CalendarDetails.qml`): superficie `surfaceContainerHigh`, título Title y una
+lista Body con un punto de acento por efeméride. El texto y las efemérides los
 sigue calculando `CalendarPopup`.
 
 Este es un popup de calendario, no una aplicación con destinos: por eso no se
@@ -549,6 +567,7 @@ org.daniel.relojplus/
         ├── TooltipBox.qml            # contenido visual del tooltip
         ├── lib/FontSelector.qml      # botón + FontDialog
         ├── lib/Material3.qml         # roles de color Material 3 del tema
+        ├── lib/M3Ripple.qml          # onda animada para botones y celdas
         └── config/
             ├── Tipografia.qml
             ├── Formato.qml
@@ -556,4 +575,3 @@ org.daniel.relojplus/
             ├── Estilo.qml
             └── Donaciones.qml
 ```
-

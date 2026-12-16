@@ -345,4 +345,39 @@ TestCase {
 
         cal.diasMarcados = [];
     }
+
+    function test_15_el_ripple_se_activa_al_pulsar() {
+        cal.shownYear = 2026;
+        cal.shownMonth = 9;
+        wait(80);
+
+        const celda = buscar(cal, "celda-20");
+        const zona = buscar(celda, "pulsa-20");
+        const rippleDia = buscar(celda, "rippleDia");
+        const ondaDia = buscar(rippleDia, "onda");
+        verify(zona !== null && rippleDia !== null && ondaDia !== null,
+               "la celda tiene su ripple");
+
+        mousePress(zona, zona.width / 2, zona.height / 2);
+        wait(120);
+        verify(rippleDia.active, "el ripple del día se activa al pulsar");
+        verify(ondaDia.width > 0, "la onda del día crece");
+        mouseRelease(zona, zona.width / 2, zona.height / 2);
+        wait(350);
+        verify(!rippleDia.active, "el ripple del día se apaga al soltar");
+
+        const boton = buscar(cal, "botonMesSiguiente");
+        const rippleBoton = buscar(boton, "rippleMesSiguiente");
+        const ondaBoton = buscar(rippleBoton, "onda");
+        verify(boton !== null && rippleBoton !== null && ondaBoton !== null,
+               "el botón tiene su ripple");
+
+        mousePress(boton, boton.width / 2, boton.height / 2);
+        wait(120);
+        verify(rippleBoton.active, "el ripple del botón se activa al pulsar");
+        verify(ondaBoton.width > 0, "la onda del botón crece");
+        mouseRelease(boton, boton.width / 2, boton.height / 2);
+        wait(60);
+        verify(!rippleBoton.active, "el ripple del botón se apaga al soltar");
+    }
 }

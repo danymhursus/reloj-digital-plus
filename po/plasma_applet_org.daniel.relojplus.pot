@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-16 08:59-0600\n"
+"POT-Creation-Date: 2026-12-16 09:20-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -466,15 +466,15 @@ msgstr ""
 msgid "luna menguante"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:248 contents/ui/MonthGrid.qml:267
+#: contents/ui/MonthGrid.qml:249 contents/ui/MonthGrid.qml:275
 msgid "Mes anterior"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:284
+#: contents/ui/MonthGrid.qml:293
 msgid "Hoy"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:315 contents/ui/MonthGrid.qml:334
+#: contents/ui/MonthGrid.qml:332 contents/ui/MonthGrid.qml:358
 msgid "Mes siguiente"
 msgstr ""
 

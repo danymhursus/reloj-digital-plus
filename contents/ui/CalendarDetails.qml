@@ -40,7 +40,7 @@ Rectangle {
             width: contenido.width
             text: tarjeta.titulo
             color: m3.surfaceText
-            font: m3.headline
+            font: m3.title
             wrapMode: Text.WordWrap
         }
 
