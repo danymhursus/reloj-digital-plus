@@ -44,6 +44,16 @@ TestCase {
         compare(hex(m3.primary), "#315bef", "primario");
         verify(hex(m3.accentText) !== "#315bef",
                "en tema oscuro el acento se aclara para mantener contraste");
+        verify(m3.display.pixelSize > m3.headline.pixelSize
+               && m3.headline.pixelSize > m3.title.pixelSize
+               && m3.title.pixelSize > m3.body.pixelSize
+               && m3.body.pixelSize >= m3.label.pixelSize,
+               "la escala tipográfica mantiene la jerarquía M3");
+        compare(m3.space4, 4, "ajuste fino");
+        compare(m3.space8, 8, "múltiplo de 8");
+        compare(m3.space16, 16, "múltiplo de 8");
+        compare(m3.space24, 24, "múltiplo de 8");
+        compare(m3.space32, 32, "múltiplo de 8");
 
         padre.Kirigami.Theme.textColor = "#ff0000";
         padre.Kirigami.Theme.highlightedTextColor = "#00ff00";

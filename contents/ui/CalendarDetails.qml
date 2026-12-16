@@ -21,18 +21,18 @@ Rectangle {
         id: m3
     }
 
-    radius: Kirigami.Units.gridUnit * 0.9
-    color: m3.surfaceContainerLow
-    border.width: 1
-    border.color: m3.outlineVariant
+    // Elevación tonal: la tarjeta se separa de la superficie del popup sin
+    // divisores ni sombras.
+    radius: m3.space16
+    color: m3.surfaceContainerHigh
     clip: true
 
     Column {
         id: contenido
 
         anchors.fill: parent
-        anchors.margins: Math.round(Kirigami.Units.gridUnit * 0.75)
-        spacing: Math.round(Kirigami.Units.gridUnit * 0.55)
+        anchors.margins: m3.space16
+        spacing: m3.space8
 
         Text {
             objectName: "tituloDetalles"
@@ -40,9 +40,7 @@ Rectangle {
             width: contenido.width
             text: tarjeta.titulo
             color: m3.surfaceText
-            font.family: Kirigami.Theme.defaultFont.family
-            font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.15)
-            font.weight: Font.Medium
+            font: m3.headline
             wrapMode: Text.WordWrap
         }
 
@@ -53,12 +51,12 @@ Rectangle {
                 required property string modelData
 
                 width: contenido.width
-                spacing: Kirigami.Units.smallSpacing
+                spacing: m3.space8
 
                 Rectangle {
                     Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.35)
-                    implicitWidth: Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.22))
+                    Layout.topMargin: m3.space4
+                    implicitWidth: m3.space4
                     implicitHeight: implicitWidth
                     radius: implicitWidth / 2
                     color: m3.accentText
@@ -68,7 +66,7 @@ Rectangle {
                     Layout.fillWidth: true
                     text: modelData
                     color: m3.surfaceVariantText
-                    font: Kirigami.Theme.defaultFont
+                    font: m3.body
                     wrapMode: Text.WordWrap
                 }
             }

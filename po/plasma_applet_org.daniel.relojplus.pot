@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-15 18:55-0600\n"
+"POT-Creation-Date: 2026-12-16 08:59-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,43 +37,43 @@ msgstr ""
 msgid "Donaciones"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:143
+#: contents/ui/CalendarPopup.qml:148
 msgid "Fase de la luna: %1"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:223
+#: contents/ui/CalendarPopup.qml:228
 msgid "Luna nueva"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:226
+#: contents/ui/CalendarPopup.qml:231
 msgid "Cuarto creciente"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:229
+#: contents/ui/CalendarPopup.qml:234
 msgid "Luna llena"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:232
+#: contents/ui/CalendarPopup.qml:237
 msgid "Cuarto menguante"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:249
+#: contents/ui/CalendarPopup.qml:254
 msgid "(día %1)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:259
+#: contents/ui/CalendarPopup.qml:264
 msgid "Inicio de la primavera (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:261
+#: contents/ui/CalendarPopup.qml:266
 msgid "Inicio del verano (solsticio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:263
+#: contents/ui/CalendarPopup.qml:268
 msgid "Inicio del otoño (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:265
+#: contents/ui/CalendarPopup.qml:270
 msgid "Inicio del invierno (solsticio)"
 msgstr ""
 
@@ -470,11 +470,11 @@ msgstr ""
 msgid "Mes anterior"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:286
+#: contents/ui/MonthGrid.qml:284
 msgid "Hoy"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:316 contents/ui/MonthGrid.qml:335
+#: contents/ui/MonthGrid.qml:315 contents/ui/MonthGrid.qml:334
 msgid "Mes siguiente"
 msgstr ""
 

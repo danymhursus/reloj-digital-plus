@@ -22,9 +22,14 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
+import "lib"
 
 Item {
     id: popup
+
+    Material3 {
+        id: m3
+    }
 
     /** Preferir el calendario nativo de KDE cuando su motor arranque. */
     property bool preferirNativo: true
@@ -272,7 +277,7 @@ Item {
 
     /** Hueco que hay que dejarle al panel de detalles. */
     readonly property real margenIzquierdo: popup.hayDetalles
-                                            ? popup.anchoDetalles + Kirigami.Units.smallSpacing
+                                            ? popup.anchoDetalles + m3.space8
                                             : 0
 
     implicitWidth: (popup.usaKde ? Kirigami.Units.gridUnit * 21 : rejillaPropia.implicitWidth)

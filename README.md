@@ -20,6 +20,21 @@ Es QML puro: no hay C++, no hay que compilar y no hace falta `cmake`.
 
 ## Cambios recientes
 
+### 1.4.0 — jerarquía, tipografía y cuadrícula de Material 3
+
+- **Jerarquía con contenedores**: la tarjeta de detalles usa
+  `surfaceContainerHigh` y se separa de la superficie base por tono, sin borde ni
+  sombra. Se definen los niveles Low, High y Highest.
+- **Escala tipográfica M3**: Display, Headline, Title, Body y Label (con
+  `labelLarge` para números y botones) se derivan de la fuente del tema; el mes
+  usa Title, la fecha elegida Headline y las efemérides Body.
+- **Cuadrícula de 8 dp**: márgenes, rellenos y separaciones usan los tokens
+  `space8`, `space16`, `space24` y `space32`; `space4` queda solo para ajustes
+  finos. Los botones de cabecera miden 40 dp (5 × 8).
+- Se documenta por qué no aplica una Navigation Bar/Rail: el calendario no tiene
+  destinos de navegación. Se usan los controles nativos de QtQuick/Plasma, no las
+  librerías oficiales de Material 3 para Android, Flutter o Web.
+
 ### 1.3.1 — colores del calendario según el tema
 
 - Corregido el conflicto de nombres con `onSurface` y `onPrimary` en
@@ -344,9 +359,22 @@ colores del tema de KDE (`contents/ui/lib/Material3.qml`):
   un poco para conservar el contraste (texto de «Hoy», anillo de hoy y puntos).
 - **Surface / surfaceText** = fondo y texto del tema.
 - **surfaceVariantText** para etiquetas y días de otro mes;
-  **surfaceContainerLow** para la tarjeta de detalles; **outlineVariant** para su
-  borde.
+- **surfaceContainerLow / High / Highest** para la jerarquía tonal. El fondo del
+  popup es la superficie base y la tarjeta de detalles usa **surfaceContainerHigh**;
+  no lleva borde ni sombra.
 - Capas de estado del 8 % al pasar el cursor y del 12 % al pulsar.
+
+**Escala tipográfica**: `Material3.qml` define los roles Display, Headline,
+Title, Body y Label (con `labelLarge` como variante de Label para números de día
+y botones). Los tamaños se derivan de la fuente del tema para respetar el
+escalado de KDE. El mes usa Title, la fecha elegida Headline, las efemérides
+Body y la cabecera de días Label. Display queda reservado para títulos grandes
+y no se usa en un popup compacto.
+
+**Cuadrícula de 8 dp**: los tokens `space4`, `space8`, `space16`, `space24` y
+`space32` se usan en rellenos, separaciones y márgenes: 16 dp en la tarjeta de
+detalles, 8 dp entre secciones y 40 dp (5 × 8) en los botones de la cabecera.
+Los 4 dp quedan solo para ajustes finos, como el punto indicador.
 
 La cabecera tiene botones circulares para mes anterior y siguiente, un botón de
 texto «Hoy» (deshabilitado al 38 % cuando ya estás en el mes actual) y el mes con
@@ -357,8 +385,16 @@ el cursor aparece un círculo de estado. Se mantienen las 6 semanas fijas para q
 el popup no cambie de altura.
 
 El panel de detalles es una **tarjeta tonal** con esquinas redondeadas
-(`CalendarDetails.qml`): título con más énfasis y una lista con un punto primario
-por efeméride. El texto y las efemérides los sigue calculando `CalendarPopup`.
+(`CalendarDetails.qml`): superficie `surfaceContainerHigh`, título Headline y una
+lista Body con un punto primario por efeméride. El texto y las efemérides los
+sigue calculando `CalendarPopup`.
+
+Este es un popup de calendario, no una aplicación con destinos: por eso no se
+añade una Navigation Bar/Rail. La adaptación se resuelve con el panel lateral de
+detalles y contenedores tonales. Tampoco se pueden usar las librerías oficiales
+de Material 3 para Compose, Flutter, Android Views o Web en un plasmoid QML de
+Plasma; se usan los controles nativos de QtQuick/Plasma y los estados de
+Material 3 se implementan con capas de estado.
 
 ### Punto indicador en los días con efemérides
 
@@ -730,7 +766,7 @@ QT_FORCE_STDERR_LOGGING=1 qml6 tests/check_calendario.qml
 ## Qué se verificó en las pruebas
 
 - Carga del widget en una ventana real de Plasma (`plasmawindowed`) durante 12 s
-  (revisión 1.3.1, Plasma 6.8.4):
+  (revisión 1.4.0, Plasma 6.8.4):
   **cero errores de QML** y cero bucles de binding.
 - Las 5 páginas de configuración + el selector de fuentes: instancian sin error.
 - `qmllint` de Qt6 sin errores; quedan avisos de acceso no cualificado y de
@@ -798,7 +834,7 @@ una ventana aislada y con el render del calendario.
 |---|---|
 | `Id` | `org.daniel.relojplus` |
 | `Name` | Reloj Digital+ |
-| `Version` | 1.3.1 |
+| `Version` | 1.4.0 |
 | `License` | `GPL-3.0-or-later` |
 | `Authors` | Daniel Miranda |
 | `Category` | Date and Time |

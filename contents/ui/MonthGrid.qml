@@ -232,12 +232,12 @@ Item {
         id: layout
 
         anchors.fill: parent
-        spacing: Kirigami.Units.smallSpacing
+        spacing: m3.space8
 
         // ------------------------------------------------------ cabecera ----
         RowLayout {
             Layout.fillWidth: true
-            spacing: 0
+            spacing: m3.space8
 
             // Nota: se usa QtQuick.Controls en lugar del ToolButton de
             // org.kde.plasma.components porque ese último cuelga al instanciarse
@@ -251,7 +251,7 @@ Item {
                 icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
                 icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
-                implicitWidth: Math.round(Kirigami.Units.gridUnit * 2.2)
+                implicitWidth: m3.controlHeight
                 implicitHeight: implicitWidth
                 hoverEnabled: true
                 flat: true
@@ -272,9 +272,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 color: m3.surfaceText
-                font.family: Kirigami.Theme.defaultFont.family
-                font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.45)
-                font.weight: Font.Medium
+                font: m3.title
                 text: rejilla.monthLabel()
             }
 
@@ -286,16 +284,17 @@ Item {
                 text: i18n("Hoy")
                 enabled: !rejilla.showingCurrentMonth
                 flat: true
-                implicitHeight: Math.round(Kirigami.Units.gridUnit * 2)
-                padding: Kirigami.Units.smallSpacing * 2
+                implicitHeight: m3.controlHeight
+                leftPadding: m3.space16
+                rightPadding: m3.space16
+                topPadding: m3.space8
+                bottomPadding: m3.space8
                 hoverEnabled: true
                 onClicked: rejilla.goToToday()
 
                 contentItem: Text {
                     text: todayButton.text
-                    font.family: Kirigami.Theme.defaultFont.family
-                    font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.1)
-                    font.weight: Font.Medium
+                    font: m3.labelLarge
                     color: m3.accentText
                     opacity: todayButton.enabled ? 1.0 : m3.disabledOpacity
                     horizontalAlignment: Text.AlignHCenter
@@ -319,7 +318,7 @@ Item {
                 icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
                 icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
                 display: QQC.AbstractButton.IconOnly
-                implicitWidth: Math.round(Kirigami.Units.gridUnit * 2.2)
+                implicitWidth: m3.controlHeight
                 implicitHeight: implicitWidth
                 hoverEnabled: true
                 flat: true
@@ -351,10 +350,7 @@ Item {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     color: m3.surfaceVariantText
-                    font.family: Kirigami.Theme.smallFont.family
-                    font.pixelSize: Kirigami.Theme.smallFont.pixelSize
-                    font.weight: Font.Medium
-                    font.letterSpacing: 0.5
+                    font: m3.label
                     // index 0 = primer día de la semana local, en numeración de Qt (1-7)
                     text: rejilla.loc.dayName(((index + rejilla.weekStart) % 7) + 1,
                                               Locale.ShortFormat).toUpperCase()
@@ -425,12 +421,7 @@ Item {
 
                             anchors.centerIn: parent
                             text: String(modelData.day)
-                            // Un 35 % más que la fuente del tema, con un mínimo
-                            // para que no se quede pequeña en celdas altas.
-                            font.pixelSize: Math.max(
-                                Kirigami.Theme.defaultFont.pixelSize * 1.35,
-                                rejilla.altoCelda / 3)
-                            font.weight: Font.Medium
+                            font: m3.labelLarge
                             // Los días de los meses vecinos se ven atenuados.
                             opacity: modelData.enMes !== false ? 1.0 : m3.disabledOpacity
                             color: elegido ? m3.primaryText
@@ -447,7 +438,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Math.max(
                             1, Math.round(Kirigami.Units.smallSpacing * 0.4))
-                        width: Math.max(4, Math.round(Kirigami.Units.gridUnit * 0.22))
+                        width: m3.space4
                         height: width
                         radius: width / 2
                         color: m3.accentText
