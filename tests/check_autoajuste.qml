@@ -39,6 +39,7 @@ Window {
         hoverShowsDate: true,
         dateFormat: "dddd d 'de' MMMM 'de' yyyy",
         localeName: "",
+        useSystemLocale: true,
         useThemeTextColor: true,
         textColor: "#ffffff",
         outlineEnabled: false,

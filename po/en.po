@@ -2,10 +2,10 @@
 # Traducción inicial; agradece un repaso de alguien nativo.
 msgid ""
 msgstr ""
-"Project-Id-Version: Reloj Digital+ 1.5.0\n"
+"Project-Id-Version: Reloj Digital+ 1.6.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
 "POT-Creation-Date: 2026-10-20 17:18-0600\n"
-"PO-Revision-Date: 2026-12-16 09:22-0600\n"
+"PO-Revision-Date: 2026-12-16 11:36-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -215,14 +215,20 @@ msgstr "Custom date:"
 msgid "dddd d 'de' MMMM"
 msgstr "dddd, MMMM d"
 
-msgid "Idioma:"
-msgstr "Language:"
+msgid "Usar el idioma del sistema"
+msgstr "Use the system language"
+
+msgid "Idioma personalizado:"
+msgstr "Custom language:"
 
 msgid "(automático)"
 msgstr "(automatic)"
 
 msgid "p. ej. es_MX, en_US"
 msgstr "e.g. es_MX, en_US"
+
+msgid "El idioma personalizado se aplica a la hora, la fecha, el tooltip y la rejilla propia del calendario. Los festivos siguen dependiendo del país del sistema."
+msgstr "The custom language applies to the time, date, tooltip and the built-in calendar grid. Holidays still follow the system's country."
 
 msgid "Códigos de formato: HH/hh hora, mm minuto, ss segundo, AP AM-PM, dddd día, MMMM mes, yyyy año. El texto entre comillas simples se escribe literal."
 msgstr "Format codes: HH/hh hour, mm minute, ss second, AP AM-PM, dddd day, MMMM month, yyyy year. Text in single quotes is written literally."

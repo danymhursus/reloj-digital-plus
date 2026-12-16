@@ -32,7 +32,11 @@ Item {
         id: m3
     }
 
-    readonly property var loc: Qt.locale()
+    /** Locale para nombres de mes/día; vacío = locale del sistema. */
+    property string localeName: ""
+    readonly property var loc: Qt.locale(String(rejilla.localeName || "").trim().length > 0
+                                         ? rejilla.localeName
+                                         : Qt.locale().name)
 
     property date today: new Date()
     property int shownYear: rejilla.today.getFullYear()
@@ -247,16 +251,23 @@ Item {
 
                 objectName: "botonMesAnterior"
                 Accessible.name: i18n("Mes anterior")
-                icon.name: rejilla.rightToLeft ? "go-next" : "go-previous"
-                icon.color: m3.surfaceText
-                icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
-                icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
-                display: QQC.AbstractButton.IconOnly
                 implicitWidth: m3.controlHeight
                 implicitHeight: implicitWidth
                 hoverEnabled: true
                 flat: true
                 onClicked: rejilla.shiftMonth(-1)
+
+                // Glifo de texto en vez de icono del tema: así el color es
+                // siempre el del tema y no depende de que el tema de iconos
+                // tenga una variante clara.
+                contentItem: Text {
+                    text: rejilla.rightToLeft ? "❯" : "❮"
+                    font.family: Kirigami.Theme.defaultFont.family
+                    font.pixelSize: 24
+                    color: m3.surfaceText
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
 
                 background: Rectangle {
                     radius: width / 2
@@ -330,16 +341,20 @@ Item {
 
                 objectName: "botonMesSiguiente"
                 Accessible.name: i18n("Mes siguiente")
-                icon.name: rejilla.rightToLeft ? "go-previous" : "go-next"
-                icon.color: m3.surfaceText
-                icon.width: Math.round(Kirigami.Units.gridUnit * 1.1)
-                icon.height: Math.round(Kirigami.Units.gridUnit * 1.1)
-                display: QQC.AbstractButton.IconOnly
                 implicitWidth: m3.controlHeight
                 implicitHeight: implicitWidth
                 hoverEnabled: true
                 flat: true
                 onClicked: rejilla.shiftMonth(1)
+
+                contentItem: Text {
+                    text: rejilla.rightToLeft ? "❮" : "❯"
+                    font.family: Kirigami.Theme.defaultFont.family
+                    font.pixelSize: 24
+                    color: m3.surfaceText
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
 
                 background: Rectangle {
                     radius: width / 2

@@ -53,6 +53,7 @@ Kirigami.FormLayout {
     property int cfg_dateFitMode: 0
     property string cfg_dateFormat: ""
     property string cfg_localeName: ""
+    property alias cfg_useSystemLocale: useSystemLocale.checked
 
     // --------------------------------------------------------------- hora ----
 
@@ -166,8 +167,14 @@ Kirigami.FormLayout {
 
     // ------------------------------------------------------------- idioma ----
 
+    QQC.CheckBox {
+        id: useSystemLocale
+        text: i18n("Usar el idioma del sistema")
+    }
+
     RowLayout {
-        Kirigami.FormData.label: i18n("Idioma:")
+        Kirigami.FormData.label: i18n("Idioma personalizado:")
+        enabled: !cfg_useSystemLocale
 
         QQC.TextField {
             id: localeName
@@ -180,6 +187,16 @@ Kirigami.FormLayout {
             text: i18n("p. ej. es_MX, en_US")
             opacity: 0.7
         }
+    }
+
+    QQC.Label {
+        visible: !cfg_useSystemLocale
+        Layout.fillWidth: true
+        Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+        wrapMode: Text.WordWrap
+        opacity: 0.7
+        font: Kirigami.Theme.smallFont
+        text: i18n("El idioma personalizado se aplica a la hora, la fecha, el tooltip y la rejilla propia del calendario. Los festivos siguen dependiendo del país del sistema.")
     }
 
     QQC.Label {

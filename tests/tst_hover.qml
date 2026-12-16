@@ -7,7 +7,7 @@
  * cursor— con eventos de mouse reales, inyectando una configuración simulada
  * (fuera de Plasma, Plasmoid.configuration no existe).
  *
- * Los 29 ajustes que lee ClockView deben coincidir con contents/config/main.xml
+ * Los 30 ajustes que lee ClockView deben coincidir con contents/config/main.xml
  * (los 7 de calendarios no se usan aquí): si se añade uno nuevo hay que añadirlo
  * también en este objeto.
  */
@@ -43,6 +43,7 @@ TestCase {
         dateFontStyle: 0,
         dateFormat: "",
         localeName: "",
+        useSystemLocale: true,
         useThemeTextColor: true,
         textColor: "#ffffff",
         outlineEnabled: false,
@@ -449,5 +450,22 @@ TestCase {
                "la reserva debe encogerse al achicar la fecha");
         verify(Math.abs(reloj.reservedDateWidth - reloj.measuredDateWidth) < 0.01,
                "y quedar exactamente en el ancho medido");
+    }
+
+    function test_23_el_idioma_personalizado_solo_se_usa_si_esta_desmarcado() {
+        app.cfgActual = config({ useSystemLocale: true, localeName: "en_US" });
+        wait(50);
+        compare(reloj.clockLocale.name, Qt.locale().name,
+                "con «Usar el idioma del sistema» marcado se ignora el personalizado");
+
+        app.cfgActual = config({ useSystemLocale: false, localeName: "en_US" });
+        wait(50);
+        compare(reloj.clockLocale.name, "en_US",
+                "desmarcado se usa el idioma personalizado");
+
+        app.cfgActual = config({ useSystemLocale: false, localeName: "" });
+        wait(50);
+        compare(reloj.clockLocale.name, Qt.locale().name,
+                "sin código personalizado se vuelve al idioma del sistema");
     }
 }

@@ -380,4 +380,16 @@ TestCase {
         wait(60);
         verify(!rippleBoton.active, "el ripple del botón se apaga al soltar");
     }
+
+    function test_16_el_idioma_personalizado_cambia_mes_y_dias() {
+        const original = cal.localeName;
+        cal.localeName = "en_US";
+        wait(20);
+        compare(cal.loc.name, "en_US", "el calendario usa el locale personalizado");
+        cal.localeName = "";
+        wait(20);
+        compare(cal.loc.name, Qt.locale().name,
+                "sin código personalizado vuelve al locale del sistema");
+        cal.localeName = original;
+    }
 }

@@ -9,6 +9,18 @@ Plasmoid de panel para **KDE Plasma**: hora y fecha digitales.
 
 ## Cambios recientes
 
+### 1.6.0 — flechas visibles e idioma del sistema/personalizado
+
+- Las flechas de mes anterior/siguiente ya no usan iconos del tema: se dibujan
+  como glifos de texto (`❮`/`❯`) con el color del texto del calendario, así que
+  se ven en temas claros y oscuros.
+- Nueva casilla **«Usar el idioma del sistema»** en *Hora y fecha*. El campo de
+  idioma personalizado se deshabilita cuando está marcada.
+- El idioma personalizado ahora se aplica también a los nombres de mes y día de
+  la rejilla propia, a la fecha de la tarjeta de detalles y a las horas de las
+  fases lunares. Los festivos siguen dependiendo del país del sistema.
+- Pruebas de idioma personalizado en el reloj y en la rejilla del calendario.
+
 ### 1.5.0 — ripple animado y ajustes de lectura
 
 - **Ripple animado** (`lib/M3Ripple.qml`) en los botones de navegación, «Hoy» y
@@ -109,7 +121,8 @@ Los cambios se aplican **en vivo**, así que el propio panel es la vista previa.
 | Mostrar la fecha | Oculta la segunda línea (no se aplica en modo compacto) |
 | Formato de fecha | Automático o presets en español (en modo compacto es el formato de la fecha del hover) |
 | Fecha personalizada | Cualquier formato de Qt |
-| Idioma | Fuerza un locale, p. ej. `es_MX` (vacío = idioma del sistema) |
+| Usar el idioma del sistema | Si está marcado, ignora el idioma personalizado |
+| Idioma personalizado | Se usa si la casilla anterior está desmarcada, p. ej. `es_MX` (vacío = idioma del sistema). Afecta a hora, fecha, tooltip y rejilla propia del calendario; los festivos siguen el país del sistema |
 
 #### Modo compacto (fecha al pasar el cursor)
 
@@ -333,6 +346,10 @@ un anillo de acento; los días de los meses vecinos se atenúan al 38 %; y al pa
 el cursor aparece un círculo de estado. Se mantienen las 6 semanas fijas para que
 el popup no cambie de altura.
 
+Las flechas de navegación son glifos de texto (`❮`/`❯`) con `surfaceText`, no
+iconos del tema: así no dependen de que el tema de iconos tenga una variante
+clara y se intercambian en idiomas de derecha a izquierda.
+
 Los botones de la cabecera usan `surfaceText`, el mismo color que los números
 normales del calendario. Tanto esos botones como las celdas de día tienen un
 **ripple animado** (`lib/M3Ripple.qml`) que crece desde el centro al pulsar y se
@@ -547,7 +564,7 @@ org.daniel.relojplus/
 │   └── render_tooltip.qml            # herramienta: tooltip a PNG (comprobar el centrado)
 └── contents/
     ├── config/
-    │   ├── main.xml                  # esquema KConfigXT: los 36 ajustes
+    │   ├── main.xml                  # esquema KConfigXT: los 37 ajustes
     │   └── config.qml                # declara las 5 pestañas del diálogo
     ├── js/
     │   └── festivosKde.js            # plantilla vacía; el instalador la rellena por región

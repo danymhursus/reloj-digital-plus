@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-16 09:20-0600\n"
+"POT-Creation-Date: 2026-12-16 11:38-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,43 +37,43 @@ msgstr ""
 msgid "Donaciones"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:148
+#: contents/ui/CalendarPopup.qml:155
 msgid "Fase de la luna: %1"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:228
+#: contents/ui/CalendarPopup.qml:235
 msgid "Luna nueva"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:231
+#: contents/ui/CalendarPopup.qml:238
 msgid "Cuarto creciente"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:234
+#: contents/ui/CalendarPopup.qml:241
 msgid "Luna llena"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:237
+#: contents/ui/CalendarPopup.qml:244
 msgid "Cuarto menguante"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:254
+#: contents/ui/CalendarPopup.qml:261
 msgid "(día %1)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:264
+#: contents/ui/CalendarPopup.qml:271
 msgid "Inicio de la primavera (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:266
+#: contents/ui/CalendarPopup.qml:273
 msgid "Inicio del verano (solsticio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:268
+#: contents/ui/CalendarPopup.qml:275
 msgid "Inicio del otoño (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:270
+#: contents/ui/CalendarPopup.qml:277
 msgid "Inicio del invierno (solsticio)"
 msgstr ""
 
@@ -243,46 +243,46 @@ msgstr ""
 msgid "Personalizado…"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:66
+#: contents/ui/config/Formato.qml:67
 msgid "Mostrar segundos"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:71
+#: contents/ui/config/Formato.qml:72
 msgid "Formato de hora:"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:85
+#: contents/ui/config/Formato.qml:86
 msgid "Hora personalizada:"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:100
+#: contents/ui/config/Formato.qml:101
 msgid "Modo compacto: mostrar solo la hora y, al pasar el cursor, la fecha"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:110
+#: contents/ui/config/Formato.qml:111
 msgid ""
 "El reloj ocupa una sola línea: se muestra la hora y, al pasar el cursor por "
 "encima, únicamente la fecha. La fecha usa el formato de abajo. La casilla "
 "«Mostrar la fecha» no se aplica en este modo."
 msgstr ""
 
-#: contents/ui/config/Formato.qml:116
+#: contents/ui/config/Formato.qml:117
 msgid "Si la fecha no cabe:"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:118
+#: contents/ui/config/Formato.qml:119
 msgid "Desplazarla en horizontal"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:119
+#: contents/ui/config/Formato.qml:120
 msgid "Encogerla para que quepa"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:120
+#: contents/ui/config/Formato.qml:121
 msgid "Repartirla en dos líneas"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:131
+#: contents/ui/config/Formato.qml:132
 msgid ""
 "Con «Mostrar la fecha» activado y el desplazamiento elegido, se reserva el "
 "ancho de la línea más larga, porque la fecha está siempre a la vista. Si "
@@ -290,35 +290,46 @@ msgid ""
 "él."
 msgstr ""
 
-#: contents/ui/config/Formato.qml:137
+#: contents/ui/config/Formato.qml:138
 msgid "Mostrar la fecha"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:142
+#: contents/ui/config/Formato.qml:143
 msgid "Formato de fecha:"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:156
+#: contents/ui/config/Formato.qml:157
 msgid "Fecha personalizada:"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:161
+#: contents/ui/config/Formato.qml:162
 msgid "dddd d 'de' MMMM"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:170
-msgid "Idioma:"
+#: contents/ui/config/Formato.qml:172
+msgid "Usar el idioma del sistema"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:175
+#: contents/ui/config/Formato.qml:176
+msgid "Idioma personalizado:"
+msgstr ""
+
+#: contents/ui/config/Formato.qml:182
 msgid "(automático)"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:180
+#: contents/ui/config/Formato.qml:187
 msgid "p. ej. es_MX, en_US"
 msgstr ""
 
-#: contents/ui/config/Formato.qml:191
+#: contents/ui/config/Formato.qml:199
+msgid ""
+"El idioma personalizado se aplica a la hora, la fecha, el tooltip y la "
+"rejilla propia del calendario. Los festivos siguen dependiendo del país del "
+"sistema."
+msgstr ""
+
+#: contents/ui/config/Formato.qml:208
 msgid ""
 "Códigos de formato: HH/hh hora, mm minuto, ss segundo, AP AM-PM, dddd día, "
 "MMMM mes, yyyy año. El texto entre comillas simples se escribe literal."
@@ -434,54 +445,54 @@ msgstr ""
 msgid "Seleccionar tipografía"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:157
+#: contents/ui/MonthGrid.qml:161
 msgid "luna nueva"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:159
+#: contents/ui/MonthGrid.qml:163
 msgid "luna creciente"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:161
+#: contents/ui/MonthGrid.qml:165
 msgid "cuarto creciente"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:163
+#: contents/ui/MonthGrid.qml:167
 msgid "creciente gibosa"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:165
+#: contents/ui/MonthGrid.qml:169
 msgid "luna llena"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:167
+#: contents/ui/MonthGrid.qml:171
 msgid "menguante gibosa"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:169
+#: contents/ui/MonthGrid.qml:173
 msgid "cuarto menguante"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:170
+#: contents/ui/MonthGrid.qml:174
 msgid "luna menguante"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:249 contents/ui/MonthGrid.qml:275
+#: contents/ui/MonthGrid.qml:253 contents/ui/MonthGrid.qml:286
 msgid "Mes anterior"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:293
+#: contents/ui/MonthGrid.qml:304
 msgid "Hoy"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:332 contents/ui/MonthGrid.qml:358
+#: contents/ui/MonthGrid.qml:343 contents/ui/MonthGrid.qml:373
 msgid "Mes siguiente"
 msgstr ""
 
-#: contents/ui/TooltipInfo.qml:77
+#: contents/ui/TooltipInfo.qml:78
 msgid "Clic: calendario"
 msgstr ""
 
-#: contents/ui/TooltipInfo.qml:79
+#: contents/ui/TooltipInfo.qml:80
 msgid "Clic central: abrir %1"
 msgstr ""

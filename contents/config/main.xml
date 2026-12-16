@@ -88,6 +88,9 @@
         <entry name="dateFormat" type="String">
             <default></default>
         </entry>
+        <entry name="useSystemLocale" type="Bool">
+            <default>true</default>
+        </entry>
         <entry name="localeName" type="String">
             <default></default>
         </entry>

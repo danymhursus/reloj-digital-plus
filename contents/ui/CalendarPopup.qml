@@ -34,6 +34,13 @@ Item {
     /** Preferir el calendario nativo de KDE cuando su motor arranque. */
     property bool preferirNativo: true
 
+    /** Locale efectivo para nombres de mes/día y fecha de detalles. */
+    property string localeName: ""
+
+    readonly property var loc: Qt.locale(String(popup.localeName || "").trim().length > 0
+                                         ? popup.localeName
+                                         : Qt.locale().name)
+
     /** Calendarios externos de efemérides en formato ICS (lista vacía = ninguno). */
     property var urlsCalendarios: []
 
@@ -102,7 +109,7 @@ Item {
     }
 
     readonly property string tituloDetalles: (popup.diaDetallado && !isNaN(popup.diaDetallado.getTime()))
-                                             ? Qt.locale().toString(popup.diaDetallado, Qt.locale().dateFormat(Locale.LongFormat))
+                                             ? popup.loc.toString(popup.diaDetallado, popup.loc.dateFormat(Locale.LongFormat))
                                              : ""
 
     /** Un dato por línea: se muestran todos los del día que estén activados. */
@@ -248,7 +255,7 @@ Item {
 
         const momento = fase.momento;
         if (momento && !isNaN(momento.getTime())) {
-            texto += " (" + Qt.locale().toString(momento, Qt.locale().timeFormat(Locale.ShortFormat)) + ")";
+            texto += " (" + popup.loc.toString(momento, popup.loc.timeFormat(Locale.ShortFormat)) + ")";
             // El calendario da las fechas en UTC: puede caer en otro día local.
             if (dia && !isNaN(dia.getTime()) && momento.getDate() !== dia.getDate())
                 texto += " " + i18n("(día %1)", momento.getDate());
@@ -362,6 +369,7 @@ Item {
 
         anchors.fill: parent
         anchors.leftMargin: popup.margenIzquierdo
+        localeName: popup.localeName
         diasMarcados: popup.diasConEfemerides
         // Se ve cuando el nativo no es el elegido y, además, si el nativo se
         // quedara sin espacio: así nunca queda el hueco en blanco que ya nos

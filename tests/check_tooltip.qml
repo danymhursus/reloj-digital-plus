@@ -23,6 +23,7 @@ Window {
 
     readonly property var cfgPrueba: ({
         localeName: "",
+        useSystemLocale: true,
         showSeconds: true,
         timeFormat: "",
         dateFormat: ""

@@ -10,6 +10,17 @@ import org.kde.plasma.core as PlasmaCore
 PlasmoidItem {
     id: root
 
+    /**
+     * Idioma efectivo para mostrar fechas y horas. Si la casilla del sistema está
+     * marcada (o no hay código personalizado), se usa el locale del sistema.
+     */
+    readonly property string displayLocaleName: {
+        const personalizado = String(Plasmoid.configuration.localeName || "").trim();
+        if (Plasmoid.configuration.useSystemLocale === false && personalizado.length > 0)
+            return personalizado;
+        return Qt.locale().name;
+    }
+
     // En el panel se muestra la representación compacta (el reloj).
     preferredRepresentation: compactRepresentation
 
@@ -33,6 +44,9 @@ PlasmoidItem {
 
     // Al hacer clic en el reloj se despliega este popup (el calendario del mes).
     fullRepresentation: CalendarPopup {
+        // El calendario muestra meses, días y la fecha de detalles en este locale.
+        localeName: root.displayLocaleName
+
         // Por defecto se usa la rejilla propia: es la que puede poner los días
         // con efemérides (punto indicador) y dejar elegir un día. El calendario nativo
         // de KDE solo marca con sus propios puntos.

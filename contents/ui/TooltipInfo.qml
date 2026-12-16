@@ -31,8 +31,9 @@ QtObject {
     }
 
     readonly property string nombreLocale: {
+        const usarSistema = !info.cfg || info.cfg.useSystemLocale !== false;
         const configurado = info.cfg ? String(info.cfg.localeName || "").trim() : "";
-        return configurado.length > 0 ? configurado : Qt.locale().name;
+        return (!usarSistema && configurado.length > 0) ? configurado : Qt.locale().name;
     }
 
     readonly property var loc: Qt.locale(info.nombreLocale)

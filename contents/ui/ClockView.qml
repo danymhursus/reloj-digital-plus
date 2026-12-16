@@ -55,9 +55,14 @@ Item {
 
     // Qt.locale() devuelve el objeto Locale como valor JS: la sintaxis
     // declarativa "Locale { }" no es válida porque Locale no es creable.
-    readonly property var clockLocale: Qt.locale(String(view.cfg.localeName || "").length > 0
-                                                 ? view.cfg.localeName
-                                                 : Qt.locale().name)
+    readonly property bool useSystemLocale: view.cfg.useSystemLocale !== false
+    readonly property string effectiveLocaleName: {
+        if (view.useSystemLocale)
+            return Qt.locale().name;
+        const personalizado = String(view.cfg.localeName || "").trim();
+        return personalizado.length > 0 ? personalizado : Qt.locale().name;
+    }
+    readonly property var clockLocale: Qt.locale(view.effectiveLocaleName)
 
     // Modo compacto: el reloj ocupa una sola línea y la fecha sustituye a la
     // hora mientras el cursor está encima.
@@ -314,7 +319,8 @@ Item {
                                         view.dateBold, view.dateItalic,
                                         view.cfg.bold, view.cfg.italic,
                                         view.cfg.letterSpacing,
-                                        String(view.cfg.localeName || "")].join("|")
+                                        view.useSystemLocale,
+                                        view.effectiveLocaleName].join("|")
     onWidthKeyChanged: view.resetReservedWidths()
     Component.onCompleted: view.resetReservedWidths()
 
