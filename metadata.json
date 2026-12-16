@@ -6,14 +6,14 @@
             }
         ],
         "Category": "Date and Time",
-        "Description": "Digital clock for the Plasma panel with date, configurable typography and style, and a Material 3 calendar with holidays and ephemerides",
-        "Description[es]": "Reloj digital para el panel de Plasma, con fecha, tipografía y estilo configurables, y un calendario Material 3 con festivos y efemérides",
+        "Description": "Digital clock for the Plasma panel with date, configurable typography and style, weather, and a Material 3 calendar with holidays and ephemerides",
+        "Description[es]": "Reloj digital para el panel de Plasma, con fecha, tipografía y estilo configurables, clima, y un calendario Material 3 con festivos y efemérides",
         "Icon": "chronometer",
         "Id": "org.daniel.relojplus",
         "License": "GPL-3.0-or-later",
         "Name": "Reloj Digital+",
         "Name[es]": "Reloj Digital+",
-        "Version": "1.6.0",
+        "Version": "2.0.0",
         "Copyright": "© 2026 Daniel Miranda"
     },
     "KPackageStructure": "Plasma/Applet",

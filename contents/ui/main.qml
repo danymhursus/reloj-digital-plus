@@ -21,12 +21,21 @@ PlasmoidItem {
         return Qt.locale().name;
     }
 
+    /** Resumen del clima para el tooltip; lo publica la representación compacta. */
+    property string weatherTooltip: ""
+
     // En el panel se muestra la representación compacta (el reloj).
     preferredRepresentation: compactRepresentation
 
-    compactRepresentation: ClockView {
-        id: relojCompacto
+    compactRepresentation: MainView {
+        cfg: Plasmoid.configuration
+        verticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        compact: Plasmoid.formFactor !== PlasmaCore.Types.Planar
         autoFitEnabled: true
+
+        onWeatherTooltipChanged: root.weatherTooltip = weatherTooltip
+        Component.onCompleted: root.weatherTooltip = weatherTooltip
+        Component.onDestruction: root.weatherTooltip = ""
 
         // El clic lo consume el propio widget y alterna `expanded`, igual que
         // hacen los demás relojes en QML puro.
@@ -104,6 +113,7 @@ PlasmoidItem {
     toolTipItem: TooltipBox {
         principal: relojInfo.textoPrincipal
         secundario: relojInfo.textoSecundario
+        clima: root.weatherTooltip
     }
 
     TooltipInfo {

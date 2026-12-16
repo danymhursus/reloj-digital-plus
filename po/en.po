@@ -2,10 +2,10 @@
 # Traducción inicial; agradece un repaso de alguien nativo.
 msgid ""
 msgstr ""
-"Project-Id-Version: Reloj Digital+ 1.6.0\n"
+"Project-Id-Version: Reloj Digital+ 2.0.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-10-20 17:18-0600\n"
-"PO-Revision-Date: 2026-12-16 11:36-0600\n"
+"POT-Creation-Date: 2026-12-16 13:00-0600\n"
+"PO-Revision-Date: 2026-12-16 13:29-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
 "Language: en\n"
@@ -14,338 +14,1072 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Tipografía"
-msgstr "Typography"
+#: contents/config/config.qml:6 contents/ui/config/General.qml:63
+msgid "General"
+msgstr "General"
 
-msgid "Hora y fecha"
-msgstr "Time and date"
+#: contents/config/config.qml:11 contents/ui/config/Apariencia.qml:47
+msgid "Apariencia"
+msgstr "Appearance"
 
-msgid "Calendarios"
-msgstr "Calendars"
+#: contents/config/config.qml:16 contents/ui/config/Clima.qml:128
+msgid "Clima"
+msgstr "Weather"
 
-msgid "Estilo"
-msgstr "Style"
+#: contents/config/config.qml:21 contents/ui/config/Distribucion.qml:22
+msgid "Distribución"
+msgstr "Layout"
 
+#: contents/config/config.qml:26 contents/ui/config/Avanzado.qml:78
+msgid "Avanzado"
+msgstr "Advanced"
+
+#: contents/config/config.qml:31 contents/ui/config/Donaciones.qml:24
 msgid "Donaciones"
 msgstr "Donations"
 
+#: contents/ui/CalendarPopup.qml:155
 msgid "Fase de la luna: %1"
 msgstr "Moon phase: %1"
 
+#: contents/ui/CalendarPopup.qml:235
 msgid "Luna nueva"
 msgstr "New moon"
 
+#: contents/ui/CalendarPopup.qml:238
 msgid "Cuarto creciente"
 msgstr "First quarter"
 
+#: contents/ui/CalendarPopup.qml:241
 msgid "Luna llena"
 msgstr "Full moon"
 
+#: contents/ui/CalendarPopup.qml:244
 msgid "Cuarto menguante"
 msgstr "Last quarter"
 
+#: contents/ui/CalendarPopup.qml:261
 msgid "(día %1)"
 msgstr "(day %1)"
 
+#: contents/ui/CalendarPopup.qml:271
 msgid "Inicio de la primavera (equinoccio)"
 msgstr "Start of spring (equinox)"
 
+#: contents/ui/CalendarPopup.qml:273
 msgid "Inicio del verano (solsticio)"
 msgstr "Start of summer (solstice)"
 
+#: contents/ui/CalendarPopup.qml:275
 msgid "Inicio del otoño (equinoccio)"
 msgstr "Start of autumn (equinox)"
 
+#: contents/ui/CalendarPopup.qml:277
 msgid "Inicio del invierno (solsticio)"
 msgstr "Start of winter (solstice)"
 
-msgid "Usar el calendario nativo de KDE en lugar de la rejilla Material 3"
-msgstr "Use KDE's native calendar instead of the Material 3 grid"
+#: contents/ui/config/Apariencia.qml:48
+msgid "Tipografía, colores, contorno y fondo del reloj."
+msgstr "Font, colors, outline and background of the clock."
 
-msgid "Marcar también los días con los plugins de festivos de KDE"
-msgstr "Also mark the days using KDE's holiday plugins"
+#: contents/ui/config/Apariencia.qml:59
+msgid "Tipografía de la hora"
+msgstr "Time font"
 
-msgid "Por defecto se usa la rejilla propia con aspecto Material 3: los días con efemérides llevan un punto indicador y se puede elegir cualquier día. El calendario nativo de KDE conserva su estilo propio y solo admite sus marcas de color y su selección de día."
-msgstr "The built-in grid is used by default with a Material 3 look: days with ephemerides get an indicator dot and any day can be selected. KDE's native calendar keeps its own style and only supports its own coloured marks and day selection."
-
-msgid "Calendarios de efemérides (formato ICS)"
-msgstr "Ephemeris calendars (ICS format)"
-
-msgid "Usar los festivos del país del sistema (%1)"
-msgstr "Use the holidays of the system's country (%1)"
-
-msgid "Fases de la luna (Google Calendar)"
-msgstr "Moon phases (Google Calendar)"
-
-msgid "Añadir los festivos de otro país:"
-msgstr "Add the holidays of another country:"
-
-msgid "(ninguno)"
-msgstr "(none)"
-
-msgid "Otros calendarios:"
-msgstr "Other calendars:"
-
-msgid "Una URL por línea: se combinan tantos calendarios como quieras y se deduplican. Se descargan con curl (seis horas de caché). Cualquier calendario en formato ICS sirve: festivos de un país, efemérides astronómicas, tu calendario personal…"
-msgstr "One URL per line: as many calendars as you like are combined and deduplicated. They are downloaded with curl (six hours of cache). Any calendar in ICS format works: a country's holidays, astronomical ephemerides, your personal calendar…"
-
-msgid "Qué efemérides se despliegan en los detalles del día"
-msgstr "Which ephemerides are shown in the day's details"
-
-msgid "Festivos de los calendarios"
-msgstr "Holidays from the calendars"
-
-msgid "Celebraciones y conmemoraciones"
-msgstr "Celebrations and commemorations"
-
-msgid "Fases lunares"
-msgstr "Moon phases"
-
-msgid "Estaciones: solsticios y equinoccios (calculadas)"
-msgstr "Seasons: solstices and equinoxes (calculated)"
-
-msgid "Otras efemérides de los calendarios añadidos"
-msgstr "Other ephemerides from the added calendars"
-
-msgid "Añadir también la fase lunar calculada por el reloj"
-msgstr "Also add the moon phase calculated by the clock"
-
-msgid "Si este reloj te resulta útil, puedes invitarme un café. Es opcional: el programa es libre y gratuito, y seguirá siéndolo."
-msgstr "If you find this clock useful, you can buy me a coffee. It is optional: the program is free software, and it will stay that way."
-
-msgid "Invítame a un café"
-msgstr "Buy me a coffee"
-
-msgid "También ayuda una valoración o un comentario en la página del widget. La autoría y la licencia están en «Acerca de»."
-msgstr "A rating or a comment on the widget's page also helps. The author and licence are in \"About\"."
-
-msgid "Usar el color de texto del tema"
-msgstr "Use the theme's text colour"
-
-msgid "Color de texto:"
-msgstr "Text colour:"
-
-msgid "Color del texto"
-msgstr "Text colour"
-
-msgid "Contorno alrededor del texto (mejora la lectura sobre fondos claros u oscuros)"
-msgstr "Outline around the text (improves reading on light or dark backgrounds)"
-
-msgid "Color del contorno:"
-msgstr "Outline colour:"
-
-msgid "Color del contorno"
-msgstr "Outline colour"
-
-msgid "Alineación del texto:"
-msgstr "Text alignment:"
-
-msgid "Izquierda"
-msgstr "Left"
-
-msgid "Centro"
-msgstr "Centre"
-
-msgid "Derecha"
-msgstr "Right"
-
-msgid "Dibujar un fondo detrás del reloj"
-msgstr "Draw a background behind the clock"
-
-msgid "Color del fondo:"
-msgstr "Background colour:"
-
-msgid "Color del fondo"
-msgstr "Background colour"
-
-msgid "Opacidad del fondo:"
-msgstr "Background opacity:"
-
-msgid "Redondeo del fondo:"
-msgstr "Background corner radius:"
-
-msgid "px"
-msgstr "px"
-
-msgid "Automático (idioma del sistema)"
-msgstr "Automatic (system language)"
-
-msgid "Personalizado…"
-msgstr "Custom…"
-
-msgid "Mostrar segundos"
-msgstr "Show seconds"
-
-msgid "Formato de hora:"
-msgstr "Time format:"
-
-msgid "Hora personalizada:"
-msgstr "Custom time:"
-
-msgid "Modo compacto: mostrar solo la hora y, al pasar el cursor, la fecha"
-msgstr "Compact mode: show only the time, and the date on hover"
-
-msgid "El reloj ocupa una sola línea: se muestra la hora y, al pasar el cursor por encima, únicamente la fecha. La fecha usa el formato de abajo. La casilla «Mostrar la fecha» no se aplica en este modo."
-msgstr "The clock takes a single line: it shows the time, and on hover only the date. The date uses the format below. The \"Show the date\" checkbox does not apply in this mode."
-
-msgid "Si la fecha no cabe:"
-msgstr "If the date does not fit:"
-
-msgid "Desplazarla en horizontal"
-msgstr "Scroll it horizontally"
-
-msgid "Encogerla para que quepa"
-msgstr "Shrink it to fit"
-
-msgid "Repartirla en dos líneas"
-msgstr "Split it into two lines"
-
-msgid "Con «Mostrar la fecha» activado y el desplazamiento elegido, se reserva el ancho de la línea más larga, porque la fecha está siempre a la vista. Si eliges encoger o repartir, el ancho lo fija la hora y la fecha se adapta a él."
-msgstr "With \"Show the date\" enabled and scrolling chosen, the width of the longest line is reserved, because the date is always visible. If you choose shrink or split, the clock's width is set by the time and the date adapts to it."
-
-msgid "Mostrar la fecha"
-msgstr "Show the date"
-
-msgid "Formato de fecha:"
-msgstr "Date format:"
-
-msgid "Fecha personalizada:"
-msgstr "Custom date:"
-
-msgid "dddd d 'de' MMMM"
-msgstr "dddd, MMMM d"
-
-msgid "Usar el idioma del sistema"
-msgstr "Use the system language"
-
-msgid "Idioma personalizado:"
-msgstr "Custom language:"
-
-msgid "(automático)"
-msgstr "(automatic)"
-
-msgid "p. ej. es_MX, en_US"
-msgstr "e.g. es_MX, en_US"
-
-msgid "El idioma personalizado se aplica a la hora, la fecha, el tooltip y la rejilla propia del calendario. Los festivos siguen dependiendo del país del sistema."
-msgstr "The custom language applies to the time, date, tooltip and the built-in calendar grid. Holidays still follow the system's country."
-
-msgid "Códigos de formato: HH/hh hora, mm minuto, ss segundo, AP AM-PM, dddd día, MMMM mes, yyyy año. El texto entre comillas simples se escribe literal."
-msgstr "Format codes: HH/hh hour, mm minute, ss second, AP AM-PM, dddd day, MMMM month, yyyy year. Text in single quotes is written literally."
-
+#: contents/ui/config/Apariencia.qml:65
 msgid "Usar una tipografía distinta a la del tema"
 msgstr "Use a font different from the theme's"
 
+#: contents/ui/config/Apariencia.qml:69
 msgid "Tipografía:"
 msgstr "Font:"
 
-msgid "Ajustar el tamaño automáticamente al grosor del panel"
-msgstr "Fit the size to the panel's thickness automatically"
-
+#: contents/ui/config/Apariencia.qml:85
 msgid "Tamaño:"
 msgstr "Size:"
 
+#: contents/ui/config/Apariencia.qml:94
+msgid "Tamaño de la hora en puntos"
+msgstr "Time size in points"
+
+#: contents/ui/config/Apariencia.qml:98 contents/ui/config/Apariencia.qml:236
 msgid "pt"
 msgstr "pt"
 
-msgid "En un panel horizontal el alto útil es el grosor del panel: si el texto se corta, reduce el tamaño o aumenta el grosor del panel. La opción de ajuste automático hace justo eso por ti."
-msgstr "In a horizontal panel the usable height is the panel's thickness: if the text gets cut off, reduce the size or increase the panel's thickness. The automatic fit option does exactly that for you."
+#: contents/ui/config/Apariencia.qml:109
+msgid ""
+"El tamaño de la hora se está ajustando automáticamente al panel. Puedes "
+"cambiar esa opción en Distribución."
+msgstr ""
+"The time size is being adjusted automatically to the panel. You can change "
+"that option in Layout."
 
-msgid "Tamaño de la fecha:"
-msgstr "Date size:"
-
-msgid "Igual que la hora"
-msgstr "Same as the time"
-
-msgid "Proporción de la hora"
-msgstr "Proportion of the time"
-
-msgid "Tamaño fijo"
-msgstr "Fixed size"
-
-msgid "Valor:"
-msgstr "Value:"
-
-msgid "% de la hora"
-msgstr "% of the time"
-
-msgid "Con «Igual que la hora», la fecha usa el mismo tamaño. La proporción escala con la hora (útil con el ajuste automático al panel); el tamaño fijo la deja al margen de ese ajuste."
-msgstr "With \"Same as the time\" the date uses the same size. The proportion scales with the time (useful with the automatic panel fit); the fixed size keeps it out of that fit."
-
-msgid "Tipografía propia para la fecha (distinta a la de la hora)"
-msgstr "Own font for the date (different from the time's)"
-
-msgid "Tipografía de la fecha:"
-msgstr "Date font:"
-
-msgid "Estilo de la fecha:"
-msgstr "Date style:"
-
-msgid "Normal"
-msgstr "Normal"
-
-msgid "Negrita"
-msgstr "Bold"
-
-msgid "Cursiva"
-msgstr "Italic"
-
-msgid "Negrita y cursiva"
-msgstr "Bold and italic"
-
+#: contents/ui/config/Apariencia.qml:113
 msgid "Énfasis:"
 msgstr "Emphasis:"
 
+#: contents/ui/config/Apariencia.qml:117 contents/ui/config/Apariencia.qml:190
+msgid "Negrita"
+msgstr "Bold"
+
+#: contents/ui/config/Apariencia.qml:121 contents/ui/config/Apariencia.qml:191
+msgid "Cursiva"
+msgstr "Italic"
+
+#: contents/ui/config/Apariencia.qml:127
 msgid "Espaciado entre letras:"
 msgstr "Letter spacing:"
 
+#: contents/ui/config/Apariencia.qml:136
+msgid "Espaciado entre letras"
+msgstr "Letter spacing"
+
+#: contents/ui/config/Apariencia.qml:151
 msgid "0 = espaciado normal."
 msgstr "0 = normal spacing."
 
+#: contents/ui/config/Apariencia.qml:160
+msgid "Tipografía de la fecha"
+msgstr "Date font"
+
+#: contents/ui/config/Apariencia.qml:166
+msgid "Tipografía propia para la fecha (distinta a la de la hora)"
+msgstr "Own font for the date (different from the time's)"
+
+#: contents/ui/config/Apariencia.qml:170
+msgid "Tipografía de la fecha:"
+msgstr "Date font:"
+
+#: contents/ui/config/Apariencia.qml:186
+msgid "Estilo de la fecha:"
+msgstr "Date style:"
+
+#: contents/ui/config/Apariencia.qml:188 contents/ui/config/Apariencia.qml:203
+msgid "Igual que la hora"
+msgstr "Same as the time"
+
+#: contents/ui/config/Apariencia.qml:189
+msgid "Normal"
+msgstr "Normal"
+
+#: contents/ui/config/Apariencia.qml:192
+msgid "Negrita y cursiva"
+msgstr "Bold and italic"
+
+#: contents/ui/config/Apariencia.qml:194
+msgid "Estilo de la fecha"
+msgstr "Date style"
+
+#: contents/ui/config/Apariencia.qml:201
+msgid "Tamaño de la fecha:"
+msgstr "Date size:"
+
+#: contents/ui/config/Apariencia.qml:204
+msgid "Proporción de la hora"
+msgstr "Proportion of the time"
+
+#: contents/ui/config/Apariencia.qml:205
+msgid "Tamaño fijo"
+msgstr "Fixed size"
+
+#: contents/ui/config/Apariencia.qml:207
+msgid "Tamaño de la fecha"
+msgstr "Date size"
+
+#: contents/ui/config/Apariencia.qml:212
+msgid "Valor:"
+msgstr "Value:"
+
+#: contents/ui/config/Apariencia.qml:222
+msgid "Proporción de la fecha"
+msgstr "Date proportion"
+
+#: contents/ui/config/Apariencia.qml:232
+msgid "Tamaño fijo de la fecha en puntos"
+msgstr "Fixed date size in points"
+
+#: contents/ui/config/Apariencia.qml:236
+msgid "% de la hora"
+msgstr "% of the time"
+
+#: contents/ui/config/Apariencia.qml:247
+msgid ""
+"Con «Igual que la hora», la fecha usa el mismo tamaño. La proporción escala "
+"con la hora (útil con el ajuste automático al panel); el tamaño fijo la deja"
+" al margen de ese ajuste."
+msgstr ""
+"With \"Same as the time\" the date uses the same size. The proportion scales"
+" with the time (useful with the automatic panel fit); the fixed size keeps "
+"it out of that fit."
+
+#: contents/ui/config/Apariencia.qml:256
+msgid "Colores"
+msgstr "Colors"
+
+#: contents/ui/config/Apariencia.qml:262
+msgid "Usar el color de texto del tema"
+msgstr "Use the theme's text colour"
+
+#: contents/ui/config/Apariencia.qml:266
+msgid "Color de texto:"
+msgstr "Text colour:"
+
+#: contents/ui/config/Apariencia.qml:273
+msgid "Color del texto"
+msgstr "Text colour"
+
+#: contents/ui/config/Apariencia.qml:284
+msgid ""
+"Contorno alrededor del texto (mejora la lectura sobre fondos claros u "
+"oscuros)"
+msgstr ""
+"Outline around the text (improves reading on light or dark backgrounds)"
+
+#: contents/ui/config/Apariencia.qml:288
+msgid "Color del contorno:"
+msgstr "Outline colour:"
+
+#: contents/ui/config/Apariencia.qml:295
+msgid "Color del contorno"
+msgstr "Outline colour"
+
+#: contents/ui/config/Apariencia.qml:310
+msgid "Alineación"
+msgstr "Alignment"
+
+#: contents/ui/config/Apariencia.qml:315
+msgid "Alineación del texto:"
+msgstr "Text alignment:"
+
+#: contents/ui/config/Apariencia.qml:317 contents/ui/config/Clima.qml:438
+msgid "Izquierda"
+msgstr "Left"
+
+#: contents/ui/config/Apariencia.qml:317
+msgid "Centro"
+msgstr "Centre"
+
+#: contents/ui/config/Apariencia.qml:317 contents/ui/config/Clima.qml:438
+msgid "Derecha"
+msgstr "Right"
+
+#: contents/ui/config/Apariencia.qml:319
+msgid "Alineación del texto"
+msgstr "Text alignment"
+
+#: contents/ui/config/Apariencia.qml:329
+msgid "Fondo"
+msgstr "Background"
+
+#: contents/ui/config/Apariencia.qml:335
+msgid "Dibujar un fondo detrás del reloj"
+msgstr "Draw a background behind the clock"
+
+#: contents/ui/config/Apariencia.qml:339
+msgid "Color del fondo:"
+msgstr "Background colour:"
+
+#: contents/ui/config/Apariencia.qml:346
+msgid "Color del fondo"
+msgstr "Background colour"
+
+#: contents/ui/config/Apariencia.qml:356
+msgid "Opacidad del fondo:"
+msgstr "Background opacity:"
+
+#: contents/ui/config/Apariencia.qml:366
+msgid "Opacidad del fondo"
+msgstr "Background opacity"
+
+#: contents/ui/config/Apariencia.qml:375
+msgid "Redondeo del fondo:"
+msgstr "Background corner radius:"
+
+#: contents/ui/config/Apariencia.qml:384
+msgid "Redondeo del fondo en píxeles"
+msgstr "Background corner radius in pixels"
+
+#: contents/ui/config/Apariencia.qml:388 contents/ui/config/Clima.qml:429
+msgid "px"
+msgstr "px"
+
+#: contents/ui/config/Avanzado.qml:79
+msgid "Calendarios, festivos, fases lunares y efemérides."
+msgstr "Calendars, holidays, lunar phases and ephemerides."
+
+#: contents/ui/config/Avanzado.qml:90
+msgid "Calendario"
+msgstr "Calendar"
+
+#: contents/ui/config/Avanzado.qml:96
+msgid "Usar el calendario nativo de KDE en lugar de la rejilla Material 3"
+msgstr "Use KDE's native calendar instead of the Material 3 grid"
+
+#: contents/ui/config/Avanzado.qml:97
+msgid ""
+"El calendario nativo conserva el estilo de KDE; la rejilla propia usa "
+"Material 3 y admite efemérides y selección de día."
+msgstr ""
+"The native calendar keeps KDE's style; the built-in grid uses Material 3 and"
+" supports ephemerides and day selection."
+
+#: contents/ui/config/Avanzado.qml:104
+msgid "Marcar también los días con los plugins de festivos de KDE"
+msgstr "Also mark the days using KDE's holiday plugins"
+
+#: contents/ui/config/Avanzado.qml:105
+msgid ""
+"Añade los marcadores de los plugins de calendario de KDE a la rejilla "
+"propia."
+msgstr "Adds the markers from KDE calendar plugins to the built-in grid."
+
+#: contents/ui/config/Avanzado.qml:116
+msgid ""
+"Por defecto se usa la rejilla propia con aspecto Material 3: los días con "
+"efemérides llevan un punto indicador y se puede elegir cualquier día. El "
+"calendario nativo de KDE conserva su estilo propio y solo admite sus marcas "
+"de color y su selección de día."
+msgstr ""
+"The built-in grid is used by default with a Material 3 look: days with "
+"ephemerides get an indicator dot and any day can be selected. KDE's native "
+"calendar keeps its own style and only supports its own coloured marks and "
+"day selection."
+
+#: contents/ui/config/Avanzado.qml:125
+msgid "Calendarios de efemérides (formato ICS)"
+msgstr "Ephemeris calendars (ICS format)"
+
+#: contents/ui/config/Avanzado.qml:131
+msgid "Usar los festivos del país del sistema (%1)"
+msgstr "Use the holidays of the system's country (%1)"
+
+#: contents/ui/config/Avanzado.qml:136
+msgid "Fases de la luna (Google Calendar)"
+msgstr "Moon phases (Google Calendar)"
+
+#: contents/ui/config/Avanzado.qml:142
+msgid "Añadir los festivos de otro país:"
+msgstr "Add the holidays of another country:"
+
+#: contents/ui/config/Avanzado.qml:144
+msgid "(ninguno)"
+msgstr "(none)"
+
+#: contents/ui/config/Avanzado.qml:147
+msgid "Añadir los festivos de otro país"
+msgstr "Add holidays from another country"
+
+#: contents/ui/config/Avanzado.qml:157
+msgid "Otros calendarios:"
+msgstr "Other calendars:"
+
+#: contents/ui/config/Avanzado.qml:162
+msgid "URLs de otros calendarios en formato ICS"
+msgstr "URLs of other calendars in ICS format"
+
+#: contents/ui/config/Avanzado.qml:172
+msgid ""
+"Una URL por línea: se combinan tantos calendarios como quieras y se "
+"deduplican. Se descargan con curl (seis horas de caché). Cualquier "
+"calendario en formato ICS sirve: festivos de un país, efemérides "
+"astronómicas, tu calendario personal…"
+msgstr ""
+"One URL per line: as many calendars as you like are combined and "
+"deduplicated. They are downloaded with curl (six hours of cache). Any "
+"calendar in ICS format works: a country's holidays, astronomical "
+"ephemerides, your personal calendar…"
+
+#: contents/ui/config/Avanzado.qml:181
+msgid "Qué efemérides se despliegan en los detalles del día"
+msgstr "Which ephemerides are shown in the day's details"
+
+#: contents/ui/config/Avanzado.qml:187
+msgid "Festivos de los calendarios"
+msgstr "Holidays from the calendars"
+
+#: contents/ui/config/Avanzado.qml:194
+msgid "Celebraciones y conmemoraciones"
+msgstr "Celebrations and commemorations"
+
+#: contents/ui/config/Avanzado.qml:201
+msgid "Fases lunares"
+msgstr "Moon phases"
+
+#: contents/ui/config/Avanzado.qml:208
+msgid "Estaciones: solsticios y equinoccios (calculadas)"
+msgstr "Seasons: solstices and equinoxes (calculated)"
+
+#: contents/ui/config/Avanzado.qml:215
+msgid "Otras efemérides de los calendarios añadidos"
+msgstr "Other ephemerides from the added calendars"
+
+#: contents/ui/config/Avanzado.qml:222
+msgid "Añadir también la fase lunar calculada por el reloj"
+msgstr "Also add the moon phase calculated by the clock"
+
+#: contents/ui/config/Clima.qml:42
+msgid ""
+"No se pudo conectar con el servicio de ubicaciones. Revisa la conexión a "
+"internet."
+msgstr ""
+"Could not connect to the location service. Check your internet connection."
+
+#: contents/ui/config/Clima.qml:44
+msgid "El servicio de ubicaciones tardó demasiado en responder."
+msgstr "The location service took too long to respond."
+
+#: contents/ui/config/Clima.qml:46
+msgid "El servicio de ubicaciones respondió con un error (HTTP %1)."
+msgstr "The location service returned an error (HTTP %1)."
+
+#: contents/ui/config/Clima.qml:48
+msgid "La respuesta del servicio de ubicaciones no es válida."
+msgstr "The location service response is invalid."
+
+#: contents/ui/config/Clima.qml:50
+msgid "No se encontraron ubicaciones con ese nombre."
+msgstr "No locations were found with that name."
+
+#: contents/ui/config/Clima.qml:57
+msgid "Activa la información meteorológica para ver la vista previa."
+msgstr "Enable weather information to see the preview."
+
+#: contents/ui/config/Clima.qml:59
+msgid "Configura una ubicación para ver la vista previa."
+msgstr "Set a location to see the preview."
+
+#: contents/ui/config/Clima.qml:61
+msgid "Activa al menos un elemento (icono, temperatura o descripción)."
+msgstr "Enable at least one item (icon, temperature or description)."
+
+#: contents/ui/config/Clima.qml:66
+msgid "Cargando información del clima…"
+msgstr "Loading weather information…"
+
+#: contents/ui/config/Clima.qml:69
+msgid "%1 Se muestran los últimos datos."
+msgstr "%1 Showing the latest available data."
+
+#: contents/ui/config/Clima.qml:95
+msgid ""
+"No se pudo conectar con el servicio meteorológico. Revisa la conexión a "
+"internet."
+msgstr ""
+"Could not connect to the weather service. Check your internet connection."
+
+#: contents/ui/config/Clima.qml:97
+msgid "El servicio meteorológico tardó demasiado en responder."
+msgstr "The weather service took too long to respond."
+
+#: contents/ui/config/Clima.qml:99
+msgid "El servicio meteorológico respondió con un error (HTTP %1)."
+msgstr "The weather service returned an error (HTTP %1)."
+
+#: contents/ui/config/Clima.qml:101
+msgid "La respuesta del servicio meteorológico no es válida."
+msgstr "The weather service response is invalid."
+
+#: contents/ui/config/Clima.qml:103
+msgid "El servicio meteorológico devolvió datos incompletos."
+msgstr "The weather service returned incomplete data."
+
+#: contents/ui/config/Clima.qml:105
+msgid "No se pudo obtener la información del clima."
+msgstr "Could not retrieve the weather information."
+
+#: contents/ui/config/Clima.qml:129
+msgid "Datos y aspecto del tiempo en el widget."
+msgstr "Weather data and appearance in the widget."
+
+#: contents/ui/config/Clima.qml:160
+msgid "Vista previa"
+msgstr "Preview"
+
+#: contents/ui/config/Clima.qml:208
+msgid "Reintentar"
+msgstr "Retry"
+
+#: contents/ui/config/Clima.qml:224
+msgid "Activación"
+msgstr "Activation"
+
+#: contents/ui/config/Clima.qml:230
+msgid "Activar información meteorológica"
+msgstr "Enable weather information"
+
+#: contents/ui/config/Clima.qml:231
+msgid "Muestra el icono y los datos del tiempo junto al reloj."
+msgstr "Shows the weather icon and data next to the clock."
+
+#: contents/ui/config/Clima.qml:240
+msgid "Ubicación"
+msgstr "Location"
+
+#: contents/ui/config/Clima.qml:245
+msgid "Ubicación actual:"
+msgstr "Current location:"
+
+#: contents/ui/config/Clima.qml:250
+msgid "Sin ubicación configurada"
+msgstr "No location configured"
+
+#: contents/ui/config/Clima.qml:254
+msgid "Buscar ubicación:"
+msgstr "Search location:"
+
+#: contents/ui/config/Clima.qml:260
+msgid "Ciudad, región o país"
+msgstr "City, region or country"
+
+#: contents/ui/config/Clima.qml:261
+msgid "Buscar una ubicación para el clima"
+msgstr "Search for a weather location"
+
+#: contents/ui/config/Clima.qml:266
+msgid "Buscando…"
+msgstr "Searching…"
+
+#: contents/ui/config/Clima.qml:266
+msgid "Buscar"
+msgstr "Search"
+
+#: contents/ui/config/Clima.qml:270
+msgid "Buscar ubicación"
+msgstr "Search location"
+
+#: contents/ui/config/Clima.qml:284
+msgid "Resultados:"
+msgstr "Results:"
+
+#: contents/ui/config/Clima.qml:292
+msgid "Resultados de la búsqueda de ubicación"
+msgstr "Location search results"
+
+#: contents/ui/config/Clima.qml:298
+msgid "Usar esta ubicación"
+msgstr "Use this location"
+
+#: contents/ui/config/Clima.qml:301
+msgid "Usar la ubicación seleccionada"
+msgstr "Use the selected location"
+
+#: contents/ui/config/Clima.qml:321
+msgid "Unidades y actualización"
+msgstr "Units and updates"
+
+#: contents/ui/config/Clima.qml:327
+msgid "Unidades:"
+msgstr "Units:"
+
+#: contents/ui/config/Clima.qml:330
+msgid "Celsius (°C)"
+msgstr "Celsius (°C)"
+
+#: contents/ui/config/Clima.qml:330
+msgid "Fahrenheit (°F)"
+msgstr "Fahrenheit (°F)"
+
+#: contents/ui/config/Clima.qml:332
+msgid "Unidades de temperatura"
+msgstr "Temperature units"
+
+#: contents/ui/config/Clima.qml:337
+msgid "Actualizar cada:"
+msgstr "Update every:"
+
+#: contents/ui/config/Clima.qml:346
+msgid "Intervalo de actualización del clima en minutos"
+msgstr "Weather update interval in minutes"
+
+#: contents/ui/config/Clima.qml:350
+msgid "min"
+msgstr "min"
+
+#: contents/ui/config/Clima.qml:360
+msgid ""
+"Los datos se obtienen de Open-Meteo, un servicio público sin clave. Se "
+"necesita conexión a internet."
+msgstr ""
+"Data is provided by Open-Meteo, a public service without an API key. An "
+"internet connection is required."
+
+#: contents/ui/config/Clima.qml:369
+msgid "Visualización"
+msgstr "Display"
+
+#: contents/ui/config/Clima.qml:374
+msgid "Mostrar:"
+msgstr "Show:"
+
+#: contents/ui/config/Clima.qml:379
+msgid "Icono"
+msgstr "Icon"
+
+#: contents/ui/config/Clima.qml:380
+msgid "Mostrar icono del clima"
+msgstr "Show weather icon"
+
+#: contents/ui/config/Clima.qml:384
+msgid "Temperatura"
+msgstr "Temperature"
+
+#: contents/ui/config/Clima.qml:385
+msgid "Mostrar temperatura"
+msgstr "Show temperature"
+
+#: contents/ui/config/Clima.qml:389
+msgid "Descripción"
+msgstr "Description"
+
+#: contents/ui/config/Clima.qml:390
+msgid "Mostrar descripción del clima"
+msgstr "Show weather description"
+
+#: contents/ui/config/Clima.qml:400
+msgid ""
+"En los paneles la descripción se oculta si no hay espacio; en el escritorio "
+"y en la vista previa se muestra."
+msgstr ""
+"In panels the description is hidden when there is no room; on the desktop "
+"and in the preview it is shown."
+
+#: contents/ui/config/Clima.qml:404
+msgid "Tamaño del icono:"
+msgstr "Icon size:"
+
+#: contents/ui/config/Clima.qml:410
+msgid "Automático"
+msgstr "Automatic"
+
+#: contents/ui/config/Clima.qml:410
+msgid "Pequeño"
+msgstr "Small"
+
+#: contents/ui/config/Clima.qml:410
+msgid "Mediano"
+msgstr "Medium"
+
+#: contents/ui/config/Clima.qml:411
+msgid "Grande"
+msgstr "Large"
+
+#: contents/ui/config/Clima.qml:411
+msgid "Personalizado"
+msgstr "Custom"
+
+#: contents/ui/config/Clima.qml:413
+msgid "Tamaño del icono del clima"
+msgstr "Weather icon size"
+
+#: contents/ui/config/Clima.qml:424
+msgid "Tamaño personalizado del icono en píxeles"
+msgstr "Custom icon size in pixels"
+
+#: contents/ui/config/Clima.qml:435
+msgid "Posición del icono:"
+msgstr "Icon position:"
+
+#: contents/ui/config/Clima.qml:440
+msgid "Posición del bloque de clima respecto al reloj"
+msgstr "Position of the weather block relative to the clock"
+
+#: contents/ui/config/Clima.qml:441
+msgid "El bloque de clima se coloca a la izquierda o a la derecha del reloj."
+msgstr "The weather block is placed to the left or right of the clock."
+
+#: contents/ui/config/Clima.qml:449
+msgid "Estilo del icono:"
+msgstr "Icon style:"
+
+#: contents/ui/config/Clima.qml:452
+msgid "Predeterminado"
+msgstr "Default"
+
+#: contents/ui/config/Clima.qml:452
+msgid "A color"
+msgstr "In color"
+
+#: contents/ui/config/Clima.qml:452
+msgid "Monocromático"
+msgstr "Monochrome"
+
+#: contents/ui/config/Clima.qml:454
+msgid "Estilo del icono del clima"
+msgstr "Weather icon style"
+
+#: contents/ui/config/Clima.qml:455
+msgid ""
+"El tema de iconos decide si hay variante a color o monocromática; si no "
+"existe, se usa la disponible."
+msgstr ""
+"The icon theme decides whether a color or monochrome variant exists; if not,"
+" the available one is used."
+
+#: contents/ui/config/Distribucion.qml:23
+msgid "Ajusta cómo se adaptan el reloj y la fecha al espacio del panel."
+msgstr "Adjusts how the clock and date adapt to the panel's space."
+
+#: contents/ui/config/Distribucion.qml:32
+msgid "Ajuste al panel"
+msgstr "Panel fit"
+
+#: contents/ui/config/Distribucion.qml:38
+msgid "Ajustar el tamaño automáticamente al grosor del panel"
+msgstr "Fit the size to the panel's thickness automatically"
+
+#: contents/ui/config/Distribucion.qml:39
+msgid "Calcula el tamaño de la letra según el alto disponible del panel."
+msgstr "Calculates the font size based on the panel's available height."
+
+#: contents/ui/config/Distribucion.qml:50
+msgid ""
+"En un panel horizontal el alto útil es el grosor del panel. El ajuste "
+"automático reparte ese alto entre la hora y la fecha; el tamaño manual se "
+"configura en Apariencia."
+msgstr ""
+"In a horizontal panel the usable height is the panel thickness. The "
+"automatic fit distributes that height between the time and the date; the "
+"manual size is configured in Appearance."
+
+#: contents/ui/config/Distribucion.qml:57
+msgid "Modo compacto"
+msgstr "Compact mode"
+
+#: contents/ui/config/Distribucion.qml:63
+msgid "Mostrar solo la hora y, al pasar el cursor, la fecha"
+msgstr "Show only the time, and the date on hover"
+
+#: contents/ui/config/Distribucion.qml:64
+msgid ""
+"El reloj ocupa una sola línea y la fecha sustituye a la hora mientras el "
+"cursor está encima."
+msgstr ""
+"The clock takes a single line, and the date replaces the time while the "
+"cursor is over it."
+
+#: contents/ui/config/Distribucion.qml:76
+msgid ""
+"El reloj ocupa una sola línea: se muestra la hora y, al pasar el cursor por "
+"encima, únicamente la fecha. La casilla «Mostrar la fecha» de General no se "
+"aplica en este modo."
+msgstr ""
+"The clock takes a single line: it shows the time and, on hover, only the "
+"date. The “Show the date” checkbox in General does not apply in this mode."
+
+#: contents/ui/config/Distribucion.qml:83
+msgid "Ajuste de la fecha"
+msgstr "Date fit"
+
+#: contents/ui/config/Distribucion.qml:90
+msgid "Si la fecha no cabe:"
+msgstr "If the date does not fit:"
+
+#: contents/ui/config/Distribucion.qml:92
+msgid "Desplazarla en horizontal"
+msgstr "Scroll it horizontally"
+
+#: contents/ui/config/Distribucion.qml:93
+msgid "Encogerla para que quepa"
+msgstr "Shrink it to fit"
+
+#: contents/ui/config/Distribucion.qml:94
+msgid "Repartirla en dos líneas"
+msgstr "Split it into two lines"
+
+#: contents/ui/config/Distribucion.qml:96
+msgid "Comportamiento de la fecha si no cabe"
+msgstr "Date behavior when it does not fit"
+
+#: contents/ui/config/Distribucion.qml:97
+msgid ""
+"Elige si la fecha se desplaza, se encoge o se reparte en dos líneas cuando "
+"no cabe en el ancho disponible."
+msgstr ""
+"Choose whether the date scrolls, shrinks or wraps to two lines when it does "
+"not fit the available width."
+
+#: contents/ui/config/Distribucion.qml:107
+msgid ""
+"Con «Mostrar la fecha» activado y el desplazamiento elegido, se reserva el "
+"ancho de la línea más larga, porque la fecha está siempre a la vista. Si "
+"eliges encoger o repartir, el ancho lo fija la hora y la fecha se adapta a "
+"él."
+msgstr ""
+"With \"Show the date\" enabled and scrolling chosen, the width of the "
+"longest line is reserved, because the date is always visible. If you choose "
+"shrink or split, the clock's width is set by the time and the date adapts to"
+" it."
+
+#: contents/ui/config/Donaciones.qml:25
+msgid "Puedes apoyar el proyecto de forma opcional."
+msgstr "You can optionally support the project."
+
+#: contents/ui/config/Donaciones.qml:34
+msgid ""
+"Si este reloj te resulta útil, puedes invitarme un café. Es opcional: el "
+"programa es libre y gratuito, y seguirá siéndolo."
+msgstr ""
+"If you find this clock useful, you can buy me a coffee. It is optional: the "
+"program is free software, and it will stay that way."
+
+#: contents/ui/config/Donaciones.qml:38
+msgid "Invítame a un café"
+msgstr "Buy me a coffee"
+
+#: contents/ui/config/Donaciones.qml:50
+msgid ""
+"También ayuda una valoración o un comentario en la página del widget. La "
+"autoría y la licencia están en «Acerca de»."
+msgstr ""
+"A rating or a comment on the widget's page also helps. The author and "
+"licence are in \"About\"."
+
+#: contents/ui/config/General.qml:23 contents/ui/config/General.qml:32
+msgid "Automático (según el idioma)"
+msgstr "Automatic (according to the language)"
+
+#: contents/ui/config/General.qml:28 contents/ui/config/General.qml:38
+msgid "Personalizado…"
+msgstr "Custom…"
+
+#: contents/ui/config/General.qml:64
+msgid "Configura la hora, la fecha y el idioma que muestra el reloj."
+msgstr "Configure the time, date and language shown by the clock."
+
+#: contents/ui/config/General.qml:75
+msgid "Hora"
+msgstr "Time"
+
+#: contents/ui/config/General.qml:81
+msgid "Mostrar segundos"
+msgstr "Show seconds"
+
+#: contents/ui/config/General.qml:82
+msgid "Incluye los segundos en la hora del panel."
+msgstr "Includes seconds in the panel's time."
+
+#: contents/ui/config/General.qml:87
+msgid "Formato de hora:"
+msgstr "Time format:"
+
+#: contents/ui/config/General.qml:91
+msgid "Formato de hora"
+msgstr "Time format"
+
+#: contents/ui/config/General.qml:102
+msgid "Hora personalizada:"
+msgstr "Custom time:"
+
+#: contents/ui/config/General.qml:109
+msgid "Hora personalizada"
+msgstr "Custom time"
+
+#: contents/ui/config/General.qml:120
+msgid ""
+"Códigos de formato: HH/hh hora, mm minuto, ss segundo, AP AM-PM, dddd día, "
+"MMMM mes, yyyy año. El texto entre comillas simples se escribe literal."
+msgstr ""
+"Format codes: HH/hh hour, mm minute, ss second, AP AM-PM, dddd day, MMMM "
+"month, yyyy year. Text in single quotes is written literally."
+
+#: contents/ui/config/General.qml:129
+msgid "Fecha"
+msgstr "Date"
+
+#: contents/ui/config/General.qml:136
+msgid "Mostrar la fecha"
+msgstr "Show the date"
+
+#: contents/ui/config/General.qml:137
+msgid ""
+"Muestra la fecha debajo de la hora. En modo compacto solo aparece al pasar "
+"el cursor."
+msgstr ""
+"Shows the date below the time. In compact mode it only appears on hover."
+
+#: contents/ui/config/General.qml:147
+msgid ""
+"El modo compacto está activo en Distribución: la fecha solo se ve al pasar "
+"el cursor."
+msgstr "Compact mode is active in Layout: the date is only shown on hover."
+
+#: contents/ui/config/General.qml:152
+msgid "Formato de fecha:"
+msgstr "Date format:"
+
+#: contents/ui/config/General.qml:156
+msgid "Formato de fecha"
+msgstr "Date format"
+
+#: contents/ui/config/General.qml:167
+msgid "Fecha personalizada:"
+msgstr "Custom date:"
+
+#: contents/ui/config/General.qml:172
+msgid "dddd d 'de' MMMM"
+msgstr "dddd, MMMM d"
+
+#: contents/ui/config/General.qml:174
+msgid "Fecha personalizada"
+msgstr "Custom date"
+
+#: contents/ui/config/General.qml:185
+msgid "Idioma"
+msgstr "Language"
+
+#: contents/ui/config/General.qml:191
+msgid "Usar el idioma del sistema"
+msgstr "Use the system language"
+
+#: contents/ui/config/General.qml:195
+msgid "Idioma personalizado:"
+msgstr "Custom language:"
+
+#: contents/ui/config/General.qml:201
+msgid "(automático)"
+msgstr "(automatic)"
+
+#: contents/ui/config/General.qml:203
+msgid "Código de idioma personalizado"
+msgstr "Custom language code"
+
+#: contents/ui/config/General.qml:207
+msgid "p. ej. es_MX, en_US"
+msgstr "e.g. es_MX, en_US"
+
+#: contents/ui/config/General.qml:219
+msgid ""
+"El idioma personalizado se aplica a la hora, la fecha, el tooltip y la "
+"rejilla propia del calendario. Los festivos siguen dependiendo del país del "
+"sistema."
+msgstr ""
+"The custom language applies to the time, date, tooltip and the built-in "
+"calendar grid. Holidays still follow the system's country."
+
+#: contents/ui/lib/FontSelector.qml:19
 msgid "Cambiar tipografía (%1)"
 msgstr "Change font (%1)"
 
+#: contents/ui/lib/FontSelector.qml:20
 msgid "Elegir tipografía…"
 msgstr "Choose font…"
 
+#: contents/ui/lib/FontSelector.qml:26
 msgid "Seleccionar tipografía"
 msgstr "Select font"
 
+#: contents/ui/MainView.qml:59
+msgid "Clima: cargando…"
+msgstr "Weather: loading…"
+
+#: contents/ui/MainView.qml:61
+msgid "Clima: información no disponible"
+msgstr "Weather: information unavailable"
+
+#: contents/ui/MainView.qml:63 contents/ui/WeatherView.qml:132
+msgid "Clima: %1, %2"
+msgstr "Weather: %1, %2"
+
+#: contents/ui/MainView.qml:64
+msgid "%1 (sin actualizar)"
+msgstr "%1 (not updated)"
+
+#: contents/ui/MonthGrid.qml:161
 msgid "luna nueva"
 msgstr "new moon"
 
+#: contents/ui/MonthGrid.qml:163
 msgid "luna creciente"
 msgstr "waxing crescent"
 
+#: contents/ui/MonthGrid.qml:165
 msgid "cuarto creciente"
 msgstr "first quarter"
 
+#: contents/ui/MonthGrid.qml:167
 msgid "creciente gibosa"
 msgstr "waxing gibbous"
 
+#: contents/ui/MonthGrid.qml:169
 msgid "luna llena"
 msgstr "full moon"
 
+#: contents/ui/MonthGrid.qml:171
 msgid "menguante gibosa"
 msgstr "waning gibbous"
 
+#: contents/ui/MonthGrid.qml:173
 msgid "cuarto menguante"
 msgstr "last quarter"
 
+#: contents/ui/MonthGrid.qml:174
 msgid "luna menguante"
 msgstr "waning crescent"
 
+#: contents/ui/MonthGrid.qml:253 contents/ui/MonthGrid.qml:286
 msgid "Mes anterior"
 msgstr "Previous month"
 
+#: contents/ui/MonthGrid.qml:304
 msgid "Hoy"
 msgstr "Today"
 
+#: contents/ui/MonthGrid.qml:343 contents/ui/MonthGrid.qml:373
 msgid "Mes siguiente"
 msgstr "Next month"
 
+#: contents/ui/TooltipInfo.qml:78
 msgid "Clic: calendario"
 msgstr "Click: calendar"
 
+#: contents/ui/TooltipInfo.qml:80
 msgid "Clic central: abrir %1"
 msgstr "Middle-click: open %1"
+
+#: contents/ui/WeatherView.qml:45
+msgid "Cargando…"
+msgstr "Loading…"
+
+#: contents/ui/WeatherView.qml:46 contents/ui/WeatherView.qml:67
+msgid "Información no disponible"
+msgstr "Information unavailable"
+
+#: contents/ui/WeatherView.qml:51
+msgid "Despejado"
+msgstr "Clear"
+
+#: contents/ui/WeatherView.qml:53
+msgid "Parcialmente nublado"
+msgstr "Partly cloudy"
+
+#: contents/ui/WeatherView.qml:55
+msgid "Nublado"
+msgstr "Overcast"
+
+#: contents/ui/WeatherView.qml:57
+msgid "Niebla"
+msgstr "Fog"
+
+#: contents/ui/WeatherView.qml:59
+msgid "Lluvia ligera"
+msgstr "Light rain"
+
+#: contents/ui/WeatherView.qml:61
+msgid "Lluvia intensa"
+msgstr "Heavy rain"
+
+#: contents/ui/WeatherView.qml:63
+msgid "Nieve"
+msgstr "Snow"
+
+#: contents/ui/WeatherView.qml:65
+msgid "Tormenta eléctrica"
+msgstr "Thunderstorm"
+
+#: contents/ui/WeatherView.qml:129
+msgid "Cargando información del clima"
+msgstr "Loading weather information"
+
+#: contents/ui/WeatherView.qml:131
+msgid "Información meteorológica no disponible"
+msgstr "Weather information unavailable"

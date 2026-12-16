@@ -19,6 +19,8 @@ Item {
     property string principal: ""
     /** Fecha completa y pistas de los botones (puede llevar saltos de línea). */
     property string secundario: ""
+    /** Resumen del clima, si está configurado. */
+    property string clima: ""
 
     implicitWidth: columna.implicitWidth
     implicitHeight: columna.implicitHeight
@@ -44,6 +46,16 @@ Item {
 
             Layout.alignment: Qt.AlignHCenter
             text: caja.secundario
+            color: Kirigami.Theme.textColor
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        Text {
+            objectName: "tooltipClima"
+
+            Layout.alignment: Qt.AlignHCenter
+            visible: caja.clima.length > 0
+            text: caja.clima
             color: Kirigami.Theme.textColor
             horizontalAlignment: Text.AlignHCenter
         }

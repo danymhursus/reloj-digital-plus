@@ -1,6 +1,6 @@
 # Reloj Digital+ (`org.daniel.relojplus`)
 
-Plasmoid de panel para **KDE Plasma**: hora y fecha digitales.
+Plasmoid de panel para **KDE Plasma**: hora, fecha y clima digitales.
 
 - **Repositorio**: <https://github.com/danymhursus/reloj-digital-plus>
 - **Verificado en**: Plasma 6.8.4, Qt 6.12.1, CachyOS (Arch), sesión Wayland.
@@ -8,6 +8,31 @@ Plasmoid de panel para **KDE Plasma**: hora y fecha digitales.
 ---
 
 ## Cambios recientes
+
+### 2.0.0 — clima y nuevo diálogo de configuración
+
+- **Clima**: bloque junto al reloj con datos de **Open-Meteo**, búsqueda de
+  ubicación, iconos del tema de KDE, temperatura, descripción, unidades,
+  intervalo de actualización, tamaño, posición y estilo del icono, vista previa
+  y estados de carga o error. El icono cambia según el código WMO y el día/noche;
+  el tooltip incluye un resumen del tiempo.
+- **Configuración reorganizada** en General, Apariencia, Clima, Distribución,
+  Avanzado y Donaciones, con cabeceras, descripciones y controles agrupados.
+  Plasma conserva sus páginas nativas de Atajos de teclado y Acerca de. Los 37
+  ajustes anteriores siguen disponibles y se añaden 13 de clima.
+- **Diseño y accesibilidad**: espaciados y encabezados de Kirigami, etiquetas
+  descriptivas, descripciones emergentes, foco nativo y mensajes de carga/error.
+  Las páginas usan `Kirigami.FormLayout` y no duplican los botones Aplicar,
+  Aceptar o Cancelar de Plasma. Cada página tiene su propia área de
+  desplazamiento vertical con el margen exterior de la guía.
+- **Panel adaptable**: clima a izquierda o derecha del reloj, giro del bloque en
+  paneles verticales, descripción secundaria oculta en paneles, tamaño automático
+  del icono y el ajuste automático del reloj de siempre.
+- **Pruebas**: clasificación WMO, iconos, vista del clima, tooltip, interacción
+  del contenedor y carga de las seis páginas de configuración. 97/97 pruebas en
+  verde.
+- **Proveedor**: se usa Open-Meteo, una API pública sin clave. Antes no había
+  ningún proveedor meteorológico en el proyecto.
 
 ### 1.6.0 — flechas visibles e idioma del sistema/personalizado
 
@@ -93,36 +118,73 @@ Plasmoid de panel para **KDE Plasma**: hora y fecha digitales.
 
 ## Cómo se configura
 
-Clic derecho sobre el reloj en el panel → **Configurar Reloj Digital+**.
-Los cambios se aplican **en vivo**, así que el propio panel es la vista previa.
+Clic derecho sobre el reloj en el panel → **Configurar Reloj Digital+**. El diálogo
+de Plasma organiza las opciones en **General**, **Apariencia**, **Clima**,
+**Distribución**, **Avanzado** y **Donaciones**; Plasma añade por su cuenta las
+páginas nativas **Atajos de teclado** y **Acerca de** (autoría, licencia y
+créditos).
 
-### Pestaña «Tipografía»
+Los cambios de una página son provisionales hasta pulsar **Aplicar** o
+**Aceptar**; **Cancelar** los descarta. La vista previa del clima usa los valores
+temporales de la página mientras editas, sin guardar nada.
 
-| Ajuste | Para qué sirve |
-|---|---|
-| Usar tipografía distinta a la del tema | Desactiva el uso de la fuente del tema |
-| Elegir tipografía… | Abre el selector de fuentes del sistema (familia + tamaño) |
-| Ajustar el tamaño automáticamente al grosor del panel | El reloj escala solo; ideal si cambias el grosor del panel |
-| Tamaño (pt) | Tamaño manual de la hora cuando el ajuste automático está desactivado |
-| **Tamaño de la fecha** | Independiente del de la hora: *igual que la hora*, *proporción* de ella (útil con el ajuste automático) o *tamaño fijo* en pt |
-| **Tipografía de la fecha** | Propia para la fecha: familia y estilo (normal, negrita, cursiva o ambas), independientes de la hora |
-| Negrita / Cursiva | Énfasis del texto |
-| Espaciado entre letras | Separación entre caracteres (0 = normal) |
-
-### Pestaña «Hora y fecha»
+### Pestaña «General»
 
 | Ajuste | Para qué sirve |
 |---|---|
-| Mostrar segundos | Si se desactiva, solo se refresca cada minuto |
-| Formato de hora | Automático (idioma del sistema) o presets `HH:mm`, `HH:mm:ss`, `hh:mm AP`… |
+| Mostrar segundos | Si se desactiva, la hora solo se refresca cada minuto |
+| Formato de hora | Automático (según el idioma activo) o preajustes `HH:mm`, `HH:mm:ss`, `hh:mm AP`… |
 | Hora personalizada | Cualquier formato de Qt |
-| **Modo compacto** | **Una sola línea: la hora en reposo y la fecha al pasar el cursor** |
-| **Si la fecha no cabe** | **Desplazarla**, **encogerla** para que quepa o **repartirla en dos líneas** |
-| Mostrar la fecha | Oculta la segunda línea (no se aplica en modo compacto) |
-| Formato de fecha | Automático o presets en español (en modo compacto es el formato de la fecha del hover) |
+| Mostrar la fecha | Oculta la segunda línea; se deshabilita en modo compacto |
+| Formato de fecha | Automático o preajustes; en modo compacto es el formato de la fecha del hover |
 | Fecha personalizada | Cualquier formato de Qt |
 | Usar el idioma del sistema | Si está marcado, ignora el idioma personalizado |
 | Idioma personalizado | Se usa si la casilla anterior está desmarcada, p. ej. `es_MX` (vacío = idioma del sistema). Afecta a hora, fecha, tooltip y rejilla propia del calendario; los festivos siguen el país del sistema |
+
+### Pestaña «Apariencia»
+
+| Ajuste | Para qué sirve |
+|---|---|
+| Usar una tipografía distinta a la del tema | Desactiva el uso de la fuente del tema para la hora |
+| Elegir tipografía… | Abre el selector de fuentes del sistema (familia + tamaño) |
+| Tamaño (pt) | Tamaño manual de la hora cuando el ajuste automático está desactivado |
+| Tamaño de la fecha | Independiente del de la hora: igual, proporción o tamaño fijo en pt |
+| Tipografía de la fecha | Propia para la fecha: familia y estilo, independientes de la hora |
+| Negrita / Cursiva | Énfasis del texto de la hora |
+| Espaciado entre letras | Separación entre caracteres (0 = normal) |
+| Color de texto | Color propio si desactivas el color del tema |
+| Contorno | Borde alrededor del texto; mejora la lectura sobre cualquier fondo |
+| Alineación | Izquierda / Centro / Derecha |
+| Fondo | Rectángulo detrás del reloj, con color, opacidad y redondeo |
+
+El ajuste automático al panel y el modo compacto están en **Distribución**.
+
+### Pestaña «Clima»
+
+| Ajuste | Para qué sirve |
+|---|---|
+| Activar información meteorológica | Muestra el bloque de clima junto al reloj |
+| Ubicación | Búsqueda de ciudad, región o país; guarda nombre y coordenadas |
+| Unidades | Celsius (°C) o Fahrenheit (°F) |
+| Actualizar cada | Intervalo de actualización, de 5 a 180 minutos |
+| Mostrar | Icono, temperatura y descripción por separado |
+| Tamaño del icono | Automático, pequeño, mediano, grande o personalizado |
+| Posición del icono | Izquierda o derecha del reloj |
+| Estilo del icono | Predeterminado, a color o monocromático |
+| Vista previa | Se actualiza con la ubicación y opciones temporales de la página |
+
+Los datos los suministra **Open-Meteo**, un servicio público sin clave. La
+ubicación se busca con el geocodificador de Open-Meteo. Se necesita conexión a
+internet. La descripción se oculta automáticamente en los paneles cuando no cabe;
+en el escritorio y en la vista previa se muestra.
+
+### Pestaña «Distribución»
+
+| Ajuste | Para qué sirve |
+|---|---|
+| Ajustar el tamaño automáticamente al grosor del panel | El reloj escala solo; ideal si cambias el grosor del panel |
+| Modo compacto | Una sola línea: la hora en reposo y la fecha al pasar el cursor |
+| Si la fecha no cabe | Desplazarla, encogerla para que quepa o repartirla en dos líneas |
 
 #### Modo compacto (fecha al pasar el cursor)
 
@@ -130,9 +192,10 @@ Con esta casilla activada el reloj ocupa **una sola línea**: muestra la hora y,
 mientras el cursor está encima, la sustituye por la fecha. Al salir el cursor
 vuelve la hora.
 
-- La fecha del hover usa el **formato de fecha** configurado abajo (por defecto,
-  el formato largo del idioma: `miércoles 15 de octubre`).
-- La casilla «Mostrar la fecha» se ignora en este modo (queda deshabilitada).
+- La fecha del hover usa el **formato de fecha** de General (por defecto, el
+  formato largo del idioma: `miércoles 15 de octubre`).
+- La casilla «Mostrar la fecha» de General se ignora en este modo y queda
+  deshabilitada.
 - **En modo compacto el ancho lo fija solo la hora**, porque la fecha únicamente
   aparece al pasar el cursor y no debe reservar sitio ni dejar huecos en blanco.
 - **Con «Mostrar la fecha» (dos líneas) el ancho pasa a ser el de la línea más
@@ -142,8 +205,6 @@ vuelve la hora.
   *encogerla* (mínimo 5 pt, con un 5 % de margen porque el ancho de una fuente no
   escala de forma perfectamente lineal) o *repartirla en dos líneas*. En esos dos
   casos el ancho lo sigue fijando la hora y la fecha se ajusta a él.
-- La fecha se **centra verticalmente** en su línea: al encogerse, la fuente es más
-  pequeña que el alto reservado y antes quedaba pegada arriba.
 - **La hora y la fecha tienen tamaños independientes**: la fecha puede usar el
   mismo tamaño, una proporción de la hora (por ejemplo el 80 %) o un tamaño fijo
   en puntos. Con el ajuste automático al panel, el reparto del alto tiene en
@@ -153,19 +214,26 @@ vuelve la hora.
 - El formato de hora **automático** no incluye la zona horaria (algunos idiomas la
   añaden al formato largo: `hh:mm:ss t` mostraba `12:01:30 p.m. hora estándar
   central`). Un formato personalizado se respeta tal cual.
-- El seguimiento del cursor y el clic usan un `MouseArea`: el clic izquierdo solo
-  se consume con el panel bloqueado, y el botón derecho nunca, de modo que el
-  menú contextual (y con él la configuración) sigue funcionando.
+- En un panel vertical el bloque gira 90° y el ajuste automático sigue tomando
+  como referencia el grosor del panel.
 
-### Pestaña «Estilo»
+### Pestaña «Avanzado»
 
 | Ajuste | Para qué sirve |
 |---|---|
-| Usar el color de texto del tema | Por defecto respeta el color del tema |
-| Color de texto | Color propio si desactivas lo anterior |
-| Contorno | Borde alrededor del texto; mejora la lectura sobre cualquier fondo |
-| Alineación | Izquierda / Centro / Derecha |
-| Fondo | Rectángulo detrás del reloj, con color, opacidad y redondeo |
+| Usar el calendario nativo de KDE | Sustituye la rejilla propia por el `MonthView` de Plasma |
+| Marcar también con los plugins de festivos de KDE | Añade sus marcas a la rejilla propia |
+| Usar los festivos del país del sistema | Descarga los calendarios de festivos de la región de KDE |
+| Fases de la luna (Google Calendar) | Añade el calendario de fases lunares |
+| Añadir los festivos de otro país | Añade los calendarios de festivos de ese país |
+| Otros calendarios | Una URL ICS por línea; se combinan y deduplican |
+| Qué efemérides se despliegan | Festivos, celebraciones, fases lunares, estaciones y otras |
+| Añadir también la fase lunar calculada | Usa el cálculo local de fases lunares del reloj |
+
+### Pestaña «Donaciones»
+
+Contiene el enlace opcional para invitar a un café. El resto de la información
+del proyecto (autoría, licencia, créditos) está en la página nativa **Acerca de**.
 
 ### Códigos de formato (Qt)
 
@@ -177,6 +245,68 @@ vuelve la hora.
 | `AP` | AM/PM | `yyyy` | año |
 
 El texto literal va entre comillas simples: `dddd d 'de' MMMM`.
+
+---
+
+## El clima
+
+El bloque de clima se coloca junto al reloj cuando se activa en la pestaña
+**Clima**. Los datos actuales los suministra **Open-Meteo**, una API pública sin
+clave. La ubicación se busca con el geocodificador de Open-Meteo y se guarda como
+nombre y coordenadas; no se envía ninguna petición si el clima está desactivado o
+no hay ubicación. Se necesita conexión a internet.
+
+### Estados e iconos
+
+El código WMO que devuelve Open-Meteo se clasifica en una condición y se dibuja
+con un icono del tema de KDE:
+
+| Estado | Códigos WMO | Icono principal | Alternativa |
+|---|---|---|---|
+| Despejado de día | 0 | `weather-clear` | `weather-none-available` |
+| Despejado de noche | 0 con `is_day = 0` | `weather-clear-night` | `weather-clear` |
+| Parcialmente nublado | 1, 2 | `weather-few-clouds` | `weather-clouds` |
+| Parcialmente nublado de noche | 1, 2 con `is_day = 0` | `weather-few-clouds-night` | `weather-few-clouds` |
+| Nublado | 3 | `weather-overcast` | `weather-clouds` |
+| Niebla | 45, 48 | `weather-fog` | `weather-none-available` |
+| Lluvia ligera | 51–57, 61, 63, 66, 67, 80, 81 | `weather-showers-scattered` | `weather-showers` |
+| Lluvia intensa | 65, 82 | `weather-showers` | `weather-showers-scattered` |
+| Nieve | 71, 73, 75, 77, 85, 86 | `weather-snow` | `weather-none-available` |
+| Tormenta eléctrica | 95, 96, 99 | `weather-storm` | `weather-showers` |
+| Información no disponible | desconocido o sin datos | `weather-none-available` | `dialog-information` |
+
+- Los iconos usan `Kirigami.Icon`. El estilo **monocromático** usa la variante
+  `-symbolic`; los estilos **predeterminado** y **a color** usan la variante
+  normal del tema (en Breeze ya es a color; si el tema no ofrece dos variantes,
+  ambas se ven igual).
+- Todos los nombres y sus alternativas se comprobaron en el tema instalado
+  (Papirus-Dark hereda de Breeze y de hicolor).
+- La temperatura se redondea y se muestra con °C o °F; el icono automático es
+  más pequeño en el panel que en el escritorio.
+
+### Panel, escritorio y tooltip
+
+- El bloque incluye icono, temperatura y, si se activa, descripción. En los
+  paneles la descripción se oculta automáticamente cuando no hay espacio; en el
+  escritorio y en la vista previa se muestra.
+- El bloque se coloca a la izquierda o a la derecha del reloj. En un panel
+  vertical el contenido gira 90° y el reloj conserva su ajuste automático respecto
+  al grosor.
+- El tooltip añade una línea con el resumen del clima (por ejemplo «Clima: 22 °C,
+  Parcialmente nublado»), además de la hora y la fecha. Si está cargando o no hay
+  datos, lo indica; si falla una actualización, se conservan los últimos datos y
+  se avisa en la página de configuración.
+- La vista previa de **Clima** usa los valores temporales de la configuración y se
+  actualiza sin guardar.
+
+### Límites
+
+- El proveedor es fijo: Open-Meteo. No se selecciona el proveedor de KDE ni el
+  plugin C++ del widget meteorológico oficial; así el widget sigue siendo QML
+  puro. Se obtiene el tiempo actual, no un pronóstico.
+- La ubicación se elige con el buscador; no hay entrada manual de coordenadas.
+- El icono y la descripción dependen de las variantes que ofrezca el tema de
+  iconos activo.
 
 ---
 
@@ -195,7 +325,7 @@ configuración) sigue funcionando.
 Por defecto el popup usa la **rejilla propia** (`MonthGrid.qml`), con aspecto
 Material 3, que permite marcar los días con efemérides y elegir cualquier día.
 Si se activa «Usar el
-calendario nativo de KDE» en la pestaña *Calendarios*, se usa el **calendario
+calendario nativo de KDE» en la pestaña *Avanzado*, se usa el **calendario
 nativo de KDE** (`MonthView` de `org.kde.plasma.workspace.calendar`, el mismo
 del reloj original) y, si su motor no arranca, cae de nuevo en la rejilla propia.
 
@@ -213,7 +343,7 @@ Component.onCompleted: {
 }
 ```
 
-En *Calendarios* está la casilla **«Usar el calendario nativo de KDE»**
+En *Avanzado* está la casilla **«Usar el calendario nativo de KDE»**
 (desactivada por defecto): si la activas y su motor arranca, se usa el `MonthView`;
 si no, se usa la rejilla propia.
 
@@ -261,10 +391,10 @@ de kholidays solo expone regiones, fases lunares y amanecer/atardecer. Por eso e
 reloj puede leer un **calendario externo en formato ICS**, que es la forma de
 tener todas las efemérides de un día.
 
-Todo esto vive en la pestaña **Calendarios** de los ajustes del widget.
+Todo esto vive en la pestaña **Avanzado** de los ajustes del widget.
 
 Se admiten **varios calendarios a la vez** (se combinan y se deduplican). En la
-pestaña *Calendarios* hay una casilla para los festivos del país del sistema, otra
+pestaña *Avanzado* hay una casilla para los festivos del país del sistema, otra
 para las fases de la luna y un campo para añadir los que quieras, una URL por
 línea:
 
@@ -426,7 +556,7 @@ nada. Se usan dos fuentes públicas, las dos en formato ICS:
 | Apple (calendars.icloud.com) | **Sistemático**: `pais_idioma.ics`, el mismo código de región que usa KDE (`mx_es`) | Respaldo para cualquier país; si no existe, no aporta nada |
 
 Se piden los dos y se combinan: si uno no existe o no trae eventos, no pasa nada,
-y lo que venga repetido se deduplica. En *Calendarios* se puede desactivar el
+y lo que venga repetido se deduplica. En *Avanzado* se puede desactivar el
 automático, añadir los festivos de otro país del desplegable o pegar cualquier
 URL.
 
@@ -479,11 +609,14 @@ automatizadas, incluye:
 12:20:41 p.m. hora estándar central
 jueves, 15 de octubre de 2026
 Clic: calendario
+Clima: 22 °C, Parcialmente nublado
 ```
 
 - Primera línea: la hora **con su zona horaria** (tomada del formato largo del
   idioma, que es donde Qt incluye el nombre de la zona).
 - Segunda línea: la **fecha completa** más las pistas de los botones.
+- Tercera línea opcional: el resumen del clima, si está activado y tiene
+  ubicación. Muestra carga o falta de datos cuando corresponde.
 - Tiene su propio temporizador de un segundo, para que los segundos del tooltip
   avancen aunque el reloj del panel no los muestre.
 - La pista del clic central solo aparece si hay una aplicación de calendario
@@ -546,10 +679,11 @@ org.daniel.relojplus/
 ├── tools/kde_festivos.py             # genera los festivos de la región
 ├── tests/
 │   ├── tst_hover.qml                 # reloj, modo compacto, tipografía, alineación
+│   ├── tst_clima.qml                 # WMO, iconos, vista, tooltip e interacción
 │   ├── tst_calendario.qml            # pruebas de la aritmética del calendario
 │   ├── tst_calendarios_pais.qml      # calendarios que corresponden a cada país
 │   ├── tst_festivos_kde.qml          # reglas de los festivos de KDE
-│   ├── tst_config.qml                # carga de verdad las 5 páginas de configuración
+│   ├── tst_config.qml                # carga de verdad las 6 páginas de configuración
 │   ├── tst_tema.qml                  # los roles de Material 3 siguen el tema
 │   ├── tst_estaciones.qml            # equinoccios y solsticios
 │   ├── tst_luna.qml                  # fases lunares del calendario de Google
@@ -564,14 +698,19 @@ org.daniel.relojplus/
 │   └── render_tooltip.qml            # herramienta: tooltip a PNG (comprobar el centrado)
 └── contents/
     ├── config/
-    │   ├── main.xml                  # esquema KConfigXT: los 37 ajustes
-    │   └── config.qml                # declara las 5 pestañas del diálogo
+    │   ├── main.xml                  # esquema KConfigXT: los 50 ajustes
+    │   └── config.qml                # declara las 6 pestañas del diálogo
     ├── js/
+    │   ├── clima.js                  # clasificación de códigos WMO
     │   └── festivosKde.js            # plantilla vacía; el instalador la rellena por región
     └── ui/
         ├── main.qml                  # PlasmoidItem: representaciones panel/popup
+        ├── MainView.qml              # composición reloj + clima y giro del panel
         ├── ClockView.qml             # reloj: refresco, tamaños, composición
         ├── ClockLabel.qml            # un Text con todo el estilo aplicado
+        ├── WeatherProvider.qml       # datos actuales de Open-Meteo
+        ├── WeatherGeocoder.qml       # búsqueda de ubicaciones
+        ├── WeatherView.qml           # icono, temperatura y descripción
         ├── CalendarPopup.qml         # popup: rejilla propia o MonthView de KDE
         ├── CalendarDetails.qml       # tarjeta Material 3 de detalles del día
         ├── MonthGrid.qml             # rejilla de mes propia
@@ -581,14 +720,17 @@ org.daniel.relojplus/
         ├── Luna.qml                  # fases lunares del calendario de Google
         ├── Estaciones.qml            # equinoccios y solsticios
         ├── TooltipInfo.qml           # textos del tooltip (hora+zona, fecha, pistas)
-        ├── TooltipBox.qml            # contenido visual del tooltip
+        ├── TooltipBox.qml            # contenido visual del tooltip (incluye clima)
         ├── lib/FontSelector.qml      # botón + FontDialog
         ├── lib/Material3.qml         # roles de color Material 3 del tema
         ├── lib/M3Ripple.qml          # onda animada para botones y celdas
         └── config/
-            ├── Tipografia.qml
-            ├── Formato.qml
-            ├── Calendarios.qml
-            ├── Estilo.qml
+            ├── ConfigPageIntro.qml   # descripción bajo la cabecera nativa
+            ├── ConfigPageScroll.qml  # página Kirigami con desplazamiento y margen
+            ├── General.qml
+            ├── Apariencia.qml
+            ├── Clima.qml
+            ├── Distribucion.qml
+            ├── Avanzado.qml
             └── Donaciones.qml
 ```

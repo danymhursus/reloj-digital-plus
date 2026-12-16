@@ -34,6 +34,13 @@ Item {
      */
     property var cfg: Plasmoid.configuration
 
+    /**
+     * Hover controlado por un contenedor externo (MainView). Así el modo
+     * compacto sigue funcionando aunque el área de ratón del widget completo
+     * esté por encima de la vista del reloj.
+     */
+    property bool externalHovered: false
+
     // ------------------------------------------------------------- reloj ----
 
     property date now: new Date()
@@ -67,7 +74,7 @@ Item {
     // Modo compacto: el reloj ocupa una sola línea y la fecha sustituye a la
     // hora mientras el cursor está encima.
     readonly property bool hoverShowsDate: view.cfg.hoverShowsDate
-    readonly property bool hovered: hoverArea.containsMouse
+    readonly property bool hovered: view.externalHovered || hoverArea.containsMouse
 
     // "showDate" significa aquí "hay una segunda línea con la fecha": en el modo
     // compacto la fecha nunca se muestra en reposo.

@@ -124,5 +124,46 @@
             <default>1</default>
         </entry>
 
+        <!-- ================= Clima ================= -->
+        <entry name="weatherEnabled" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="weatherShowIcon" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="weatherShowTemperature" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="weatherShowDescription" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="weatherLocationName" type="String">
+            <default></default>
+        </entry>
+        <entry name="weatherLatitude" type="Double">
+            <default>0</default>
+        </entry>
+        <entry name="weatherLongitude" type="Double">
+            <default>0</default>
+        </entry>
+        <entry name="weatherUnit" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="weatherRefreshMinutes" type="Int">
+            <default>30</default>
+        </entry>
+        <entry name="weatherIconSize" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="weatherIconSizeCustom" type="Int">
+            <default>24</default>
+        </entry>
+        <entry name="weatherIconPosition" type="Int">
+            <default>0</default>
+        </entry>
+        <entry name="weatherIconStyle" type="Int">
+            <default>0</default>
+        </entry>
+
     </group>
 </kcfg>

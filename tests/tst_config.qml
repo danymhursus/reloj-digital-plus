@@ -17,9 +17,19 @@ TestCase {
     name: "Config"
     when: windowShown
 
-    readonly property var nombres: ["Tipografia", "Formato", "Estilo", "Calendarios", "Donaciones"]
-    readonly property var cargadores: [cargaTipografia, cargaFormato, cargaEstilo, cargaCalendarios,
-                                       cargaDonaciones]
+    // qmltestrunner no define i18n fuera de Plasma; las páginas reales sí lo
+    // tienen. Se usa un sustituto que rellena los marcadores %1, %2…
+    function i18n(texto) {
+        let resultado = String(texto);
+        for (let i = 1; i < arguments.length; ++i)
+            resultado = resultado.replace("%" + i, arguments[i]);
+        return resultado;
+    }
+
+    readonly property var nombres: ["General", "Apariencia", "Clima", "Distribucion", "Avanzado",
+                                    "Donaciones"]
+    readonly property var cargadores: [cargaGeneral, cargaApariencia, cargaClima,
+                                       cargaDistribucion, cargaAvanzado, cargaDonaciones]
 
     function test_01_todas_las_paginas_cargan() {
         for (let i = 0; i < cargadores.length; ++i) {
@@ -28,6 +38,8 @@ TestCase {
                        "la página " + nombres[i] + " no carga");
             verify(cargador.item !== null,
                    "la página " + nombres[i] + " se ha quedado sin contenido");
+            verify(cargador.item.flickable !== null && cargador.item.flickable !== undefined,
+                   "la página " + nombres[i] + " debe tener su propia área de desplazamiento");
         }
     }
 
@@ -36,10 +48,11 @@ TestCase {
         width: 400
         height: 300
 
-        Loader { id: cargaTipografia; source: "../contents/ui/config/Tipografia.qml" }
-        Loader { id: cargaFormato; source: "../contents/ui/config/Formato.qml" }
-        Loader { id: cargaEstilo; source: "../contents/ui/config/Estilo.qml" }
-        Loader { id: cargaCalendarios; source: "../contents/ui/config/Calendarios.qml" }
+        Loader { id: cargaGeneral; source: "../contents/ui/config/General.qml" }
+        Loader { id: cargaApariencia; source: "../contents/ui/config/Apariencia.qml" }
+        Loader { id: cargaClima; source: "../contents/ui/config/Clima.qml" }
+        Loader { id: cargaDistribucion; source: "../contents/ui/config/Distribucion.qml" }
+        Loader { id: cargaAvanzado; source: "../contents/ui/config/Avanzado.qml" }
         Loader { id: cargaDonaciones; source: "../contents/ui/config/Donaciones.qml" }
     }
 }

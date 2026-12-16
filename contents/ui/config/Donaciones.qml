@@ -11,20 +11,16 @@ import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-ColumnLayout {
+ConfigPageScroll {
     id: pagina
-
-    readonly property string autor: "Daniel Miranda"
-    readonly property string anio: "2026"
 
     // TODO: poner aquí la página de donaciones propia antes de publicar.
     readonly property string urlDonacion: "https://www.buymeacoffee.com/TUUSUARIO"
 
-    spacing: Kirigami.Units.largeSpacing
+    contentSpacing: Kirigami.Units.largeSpacing
 
-    // Un poco de aire entre el borde de la ventana y el primer texto.
-    Item {
-        Layout.preferredHeight: Kirigami.Units.smallSpacing
+    ConfigPageIntro {
+        description: i18n("Puedes apoyar el proyecto de forma opcional.")
     }
 
     QQC.Label {
@@ -37,8 +33,6 @@ ColumnLayout {
     }
 
     QQC.Button {
-        Layout.topMargin: Kirigami.Units.smallSpacing
-        Layout.bottomMargin: Kirigami.Units.smallSpacing
         text: i18n("Invítame a un café")
         icon.name: "emblem-favorite"
         onClicked: Qt.openUrlExternally(pagina.urlDonacion)
