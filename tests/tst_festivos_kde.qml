@@ -26,10 +26,22 @@ TestCase {
             { nombre: "Viernes Santo", tipo: "celebraciones", regla: "easter minus 2" },
             { nombre: "Lunes siguiente a Reyes", tipo: "celebraciones", regla: "monday after january 6" },
             { nombre: "Regla rara", tipo: "otras", regla: "el tercer plenilunio" },
-            { nombre: "Conmemoración histórica", categoria: "historico",
+            { nombre: "Conmemoración histórica", categoria: "efemerides_historicas",
               tipo: "celebraciones", regla: "february 14" },
-            { nombre: "Fiesta civil", categoria: "civil",
-              tipo: "festivos", regla: "february 15" }
+            { nombre: "Fiesta civil", categoria: "conmemoraciones",
+              tipo: "celebraciones", regla: "february 15" },
+            { nombre: "Día Internacional de las Pruebas",
+              categoria: "fechas_internacionales",
+              tipo: "celebraciones", regla: "march 1" },
+            { nombre: "Día de la Virgen de Prueba",
+              categoria: "celebraciones_religiosas",
+              tipo: "celebraciones", regla: "march 2" },
+            { nombre: "Día de la Cultura de Prueba",
+              categoria: "celebraciones_culturales",
+              tipo: "celebraciones", regla: "march 3" },
+            { nombre: "Día Internacional por el título civil",
+              categoria: "civil",
+              tipo: "celebraciones", regla: "march 4" }
         ]
     }
 
@@ -89,16 +101,24 @@ TestCase {
 
     function test_06_categorias_canonicas() {
         compare(festivos.festivosDe(new Date(2026, 1, 14))[0].categoria,
-                "historico", "commemorative se traduce a histórico");
+                "efemerides_historicas", "commemorative se traduce a histórico");
         compare(festivos.festivosDe(new Date(2026, 1, 14))[0].tipo,
                 "celebraciones", "se conserva el tipo legado de la entrada");
         compare(festivos.festivosDe(new Date(2026, 1, 15))[0].categoria,
-                "civil", "la categoría explícita se respeta");
+                "conmemoraciones", "la categoría explícita se respeta");
+        compare(festivos.festivosDe(new Date(2026, 2, 1))[0].categoria,
+                "fechas_internacionales", "la categoría explícita internacional");
+        compare(festivos.festivosDe(new Date(2026, 2, 2))[0].categoria,
+                "celebraciones_religiosas", "la categoría religiosa");
+        compare(festivos.festivosDe(new Date(2026, 2, 3))[0].categoria,
+                "celebraciones_culturales", "la categoría cultural");
+        compare(festivos.festivosDe(new Date(2026, 2, 4))[0].categoria,
+                "fechas_internacionales", "un título internacional de civil");
 
         // Las entradas antiguas solo traen `tipo`.
         compare(festivos.festivosDe(new Date(2026, 0, 1))[0].categoria,
-                "civil", "festivos → civil");
+                "festivos_oficiales", "festivos → festivos oficiales");
         compare(festivos.festivosDe(new Date(2026, 3, 5))[0].categoria,
-                "celebracion", "celebraciones → celebracion");
+                "conmemoraciones", "celebraciones → conmemoraciones");
     }
 }

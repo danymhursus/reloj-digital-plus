@@ -19,11 +19,57 @@ TestCase {
         id: gestor
     }
 
+    QtObject {
+        id: transporte
+
+        property var respuestas: ({})
+
+        function descargar(url, opciones, callback) {
+            if (!Object.prototype.hasOwnProperty.call(respuestas, url)) {
+                callback({ ok: false, error: "network", estadoHttp: 0 });
+                return;
+            }
+            callback({
+                ok: true,
+                texto: respuestas[url].texto,
+                estadoHttp: 200,
+                urlFinal: url
+            });
+        }
+    }
+
+    QtObject {
+        id: cacheFalso
+
+        property var datos: ({})
+
+        function leer(url) {
+            return datos[url] || null;
+        }
+
+        function guardar(url, texto, actualizado) {
+            const copia = Object.assign({}, datos);
+            copia[url] = { texto: texto, actualizado: actualizado };
+            datos = copia;
+            return true;
+        }
+    }
+
     function init() {
         gestor.urls = [];
+        gestor.fuentesPropias = [];
+        gestor.fuentesExternas = [];
+        gestor.fuenteExterna.descargador = transporte;
+        gestor.fuenteExterna.cache = cacheFalso;
+        transporte.respuestas = {};
+        cacheFalso.datos = {};
         gestor.origenesFestivos = [];
-        gestor.categoriasActivas = ["civil", "celebracion", "astronomico",
-                                     "historico", "otro"];
+        gestor.categoriasActivas = ["festivos_oficiales", "conmemoraciones",
+                                     "celebraciones_culturales",
+                                     "celebraciones_religiosas",
+                                     "fechas_internacionales",
+                                     "efemerides_historicas", "fases_lunares",
+                                     "estaciones", "eventos_astronomicos", "otros"];
         gestor.mostrarFaseCalculada = false;
         gestor.fuenteExterna.eventos = [];
         gestor.fuenteKde.entradas = [];
@@ -83,7 +129,8 @@ TestCase {
         const eventos = gestor.eventosDelDia(new Date(2026, 8, 16));
         compare(eventos.length, 1, "un solo evento para las dos fuentes");
         compare(eventos[0].fuentes.length, 2, "se conservan las dos procedencias");
-        compare(eventos[0].categoria, "civil", "la fuente de festivos manda");
+        compare(eventos[0].categoria, "festivos_oficiales",
+                "la descripción oficial manda sobre la fuente");
         const urls = eventos[0].fuentes.map(function (f) { return f.origen; });
         verify(urls.indexOf(urlGoogle) >= 0, "está Google");
         verify(urls.indexOf(urlApple) >= 0, "está Apple");
@@ -134,25 +181,27 @@ TestCase {
 
     function test_04_taxonomia_y_filtros() {
         gestor.fuenteKde.entradas = [
-            { nombre: "Conmemoración histórica", categoria: "historico",
+            { nombre: "Conmemoración histórica", categoria: "efemerides_historicas",
               tipo: "celebraciones", regla: "january 15" },
-            { nombre: "Fiesta civil", categoria: "civil", tipo: "festivos",
+            { nombre: "Fiesta oficial", categoria: "festivos_oficiales",
+              tipo: "festivos",
               regla: "february 5" }
         ];
 
         const historicos = gestor.eventosDelDia(new Date(2026, 0, 15));
         compare(historicos.length, 1, "la entrada conmemorativa aparece");
-        compare(historicos[0].categoria, "historico", "se clasifica como histórica");
+        compare(historicos[0].categoria, "efemerides_historicas",
+                "se clasifica como histórica");
 
-        gestor.categoriasActivas = ["historico"];
+        gestor.categoriasActivas = ["efemerides_historicas"];
         compare(gestor.eventosDelDia(new Date(2026, 0, 15)).length, 1,
                 "el filtro histórico la incluye");
         compare(gestor.eventosDelDia(new Date(2026, 1, 5)).length, 0,
-                "el filtro histórico excluye la civil");
+                "el filtro histórico excluye la oficial");
 
         gestor.categoriasActivas = "festivos";
         compare(gestor.eventosDelDia(new Date(2026, 1, 5)).length, 1,
-                "el token antiguo «festivos» se entiende como civil");
+                "el token antiguo «festivos» se entiende como festivo oficial");
         compare(gestor.eventosDelDia(new Date(2026, 0, 15)).length, 0,
                 "y no incluye las históricas");
 
@@ -238,12 +287,12 @@ TestCase {
                 descripcion: "Día festivo", origen: urlGoogle, uid: "g1"
             })
         ];
-        gestor.categoriasActivas = ["celebracion"];
+        gestor.categoriasActivas = ["celebraciones_culturales"];
         compare(gestor.eventosDelDia(new Date(2026, 8, 16)).length, 0,
-                "no se muestra una civil si solo está activa celebraciones");
-        gestor.categoriasActivas = ["civil"];
+                "no se muestra una oficial si solo está activa celebraciones culturales");
+        gestor.categoriasActivas = ["festivos_oficiales"];
         compare(gestor.eventosDelDia(new Date(2026, 8, 16)).length, 1,
-                "sí con civil");
+                "sí con festivos oficiales");
     }
 
     function test_09_el_gestor_expande_reglas_recurrentes() {
@@ -268,14 +317,272 @@ TestCase {
         ];
         const eventos = gestor.eventosDelDia(new Date(2026, 8, 17));
         compare(eventos.length, 1, "el evento aparece");
-        compare(eventos[0].categoria, "otro",
+        compare(eventos[0].categoria, "otros",
                 "un ICS personal sin descripción no se clasifica como festivo");
 
-        gestor.categoriasActivas = ["civil"];
+        gestor.categoriasActivas = ["festivos_oficiales"];
         compare(gestor.eventosDelDia(new Date(2026, 8, 17)).length, 0,
-                "y no aparece si solo se muestran eventos civiles");
-        gestor.categoriasActivas = ["otro"];
+                "y no aparece si solo se muestran festivos oficiales");
+        gestor.categoriasActivas = ["otros"];
         compare(gestor.eventosDelDia(new Date(2026, 8, 17)).length, 1,
                 "sí aparece en «otras»");
+    }
+
+    function test_11_la_fuente_de_festivos_no_convierte_todo_en_oficial() {
+        const casos = [
+            ["Día de la Independencia", "conmemoraciones"],
+            ["Día Internacional de Prueba", "fechas_internacionales"],
+            ["Día de la Virgen de Prueba", "celebraciones_religiosas"],
+            ["Día de la Cultura de Prueba", "celebraciones_culturales"],
+            ["Eclipse solar de Prueba", "eventos_astronomicos"],
+            ["Equinoccio de prueba", "estaciones"]
+        ];
+        for (let i = 0; i < casos.length; ++i) {
+            const fecha = new Date(2026, 9, 10 + i);
+            gestor.fuenteExterna.eventos = [
+                eventoExterno(casos[i][0], fecha, {
+                    origen: urlGoogle,
+                    uid: "caso-" + i,
+                    descripcion: i === 3 ? "Celebración" : ""
+                })
+            ];
+            const eventos = gestor.eventosDelDia(fecha);
+            compare(eventos.length, 1, "caso " + i + " visible");
+            compare(eventos[0].categoria, casos[i][1], casos[i][0]);
+        }
+    }
+
+    function test_12_dos_citas_personales_a_la_misma_hora_se_conservan() {
+        gestor.categoriasActivas = ["eventos_personales"];
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Cita", new Date(2026, 10, 2, 10), {
+                todoElDia: false, origen: urlPersonal, uid: "cita-1",
+                categoria: "eventos_personales"
+            }),
+            eventoExterno("Cita", new Date(2026, 10, 2, 10), {
+                todoElDia: false, origen: urlPersonal, uid: "cita-2",
+                categoria: "eventos_personales"
+            })
+        ];
+        compare(gestor.eventosDelDia(new Date(2026, 10, 2)).length, 2,
+                "las dos citas personales se conservan pese a coincidir");
+    }
+
+    function test_13_modelo_conserva_metadatos_y_procedencia() {
+        const fecha = new Date(2026, 10, 5);
+        const fuentePropia = {
+            id: "propia:mx-historia",
+            nombre: "Efemérides históricas de México",
+            origen: "propio",
+            tipo: "propia",
+            categoria: "efemerides_historicas",
+            pais: "MX",
+            idioma: "es-MX",
+            prioridad: 80,
+            version: "1.0.0",
+            licencia: "CC-BY",
+            actualizacionHoras: 168
+        };
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Inicio de la Independencia", fecha, {
+                origen: "propio",
+                uid: "mx-historia-1810-09-16",
+                categoria: "efemerides_historicas",
+                pais: "MX",
+                region: "MX-CMX",
+                idioma: "es-MX",
+                idExterno: "mx-historia-1810-09-16",
+                historicalYear: 1810,
+                subcategoria: "independencia",
+                metadatos: { "X-RELOJPLUS-HISTORICAL-YEAR": "1810" },
+                secuencia: 2,
+                fuente: fuentePropia
+            })
+        ];
+        const eventos = gestor.eventosDelDia(fecha);
+        compare(eventos.length, 1, "evento visible");
+        const ev = eventos[0];
+        compare(ev.categoria, "efemerides_historicas", "categoría propia");
+        compare(ev.historicalYear, 1810, "año histórico");
+        compare(ev.pais, "MX", "país");
+        compare(ev.region, "MX-CMX", "región");
+        compare(ev.idioma, "es-MX", "idioma");
+        compare(ev.idExterno, "mx-historia-1810-09-16", "EVENT-ID");
+        compare(ev.subcategoria, "independencia", "subcategoría");
+        compare(ev.metadatos["X-RELOJPLUS-HISTORICAL-YEAR"], "1810",
+                "metadatos propios");
+        compare(ev.fuenteId, "propia:mx-historia", "fuente");
+        compare(ev.tipoFuente, "propia", "tipo de fuente");
+        compare(ev.prioridad, 80, "prioridad de la fuente");
+        verify(ev.fuentesOriginales.length === 1, "fuentes originales");
+    }
+
+    function test_14_los_eventos_cancelados_no_se_publican() {
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Cancelado", new Date(2026, 10, 6), {
+                origen: urlPersonal, uid: "cancelado",
+                estado: "CANCELLED"
+            })
+        ];
+        compare(gestor.eventosDelDia(new Date(2026, 10, 6)).length, 0,
+                "STATUS:CANCELLED no se publica");
+    }
+
+    function test_15_calendario_propio_local_se_incrusta_y_clasifica() {
+        const ics = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "BEGIN:VEVENT",
+            "UID:mx-historia-1810-09-16",
+            "DTSTART;VALUE=DATE:20260916",
+            "SUMMARY:Inicio de la Independencia",
+            "X-RELOJPLUS-CATEGORY:efemerides_historicas",
+            "X-RELOJPLUS-HISTORICAL-YEAR:1810",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+        gestor.fuentesPropias = [{
+            id: "mx-historia",
+            nombre: "Efemérides históricas de México",
+            categoria: "efemerides_historicas",
+            pais: "MX",
+            idioma: "es-MX",
+            url: "https://example.test/no-se-descarga.ics",
+            texto: ics,
+            prioridad: 80,
+            habilitada: true
+        }];
+        compare(gestor.urlsEfectivas.length, 0,
+                "un ICS local incrustado no descarga también su URL");
+        const eventos = gestor.eventosDelDia(new Date(2026, 8, 16));
+        compare(eventos.length, 1, "evento del calendario propio");
+        compare(eventos[0].titulo, "Inicio de la Independencia", "título");
+        compare(eventos[0].categoria, "efemerides_historicas", "categoría del manifiesto");
+        compare(eventos[0].historicalYear, 1810, "año histórico");
+        compare(eventos[0].fuenteId, "propia:mx-historia", "fuente propia");
+        compare(eventos[0].prioridad, 80, "prioridad del manifiesto");
+    }
+
+    function test_16_calendario_propio_remoto_usa_su_metadato_de_fuente() {
+        const url = "https://example.test/propio.ics";
+        transporte.respuestas[url] = {
+            texto: [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "BEGIN:VEVENT",
+                "UID:remoto-1",
+                "DTSTART;VALUE=DATE:20260916",
+                "SUMMARY:Full moon 8:31pm",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n")
+        };
+        gestor.fuentesPropias = [{
+            id: "remoto",
+            nombre: "Calendario remoto propio",
+            categoria: "fases_lunares",
+            url: url,
+            habilitada: true,
+            prioridad: 60,
+            actualizacionHoras: 12
+        }];
+        verify(gestor.urlsEfectivas.indexOf(url) >= 0,
+               "la URL remota propia se añade a las fuentes");
+        compare(gestor.caducidades[url], 12, "se aplica el intervalo del manifiesto");
+        tryVerify(function () { return gestor.fuenteExterna.eventos.length > 0; }, 2000);
+        wait(0);
+        const eventos = gestor.eventosDelDia(new Date(2026, 8, 16));
+        compare(eventos.length, 1, "evento remoto visible");
+        compare(eventos[0].categoria, "fases_lunares", "categoría del manifiesto");
+        compare(eventos[0].fuenteId, "propia:remoto", "fuente propia remota");
+        compare(eventos[0].prioridad, 60, "prioridad del manifiesto");
+    }
+
+    function test_17_calendario_propio_deshabilitado_no_aporta_datos() {
+        gestor.fuentesPropias = [{
+            id: "apagado",
+            nombre: "Apagado",
+            categoria: "efemerides_historicas",
+            url: "https://example.test/apagado.ics",
+            texto: "BEGIN:VCALENDAR\r\nEND:VCALENDAR",
+            habilitada: false
+        }];
+        compare(gestor.urlsEfectivas.length, 0, "no se descarga");
+        compare(gestor.eventosDelDia(new Date(2026, 8, 16)).length, 0,
+                "no aporta eventos");
+    }
+
+    function test_18_fuente_externa_registrada_aplica_categoria_y_prioridad() {
+        const url = "https://example.test/registrada.ics";
+        transporte.respuestas[url] = {
+            texto: [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "BEGIN:VEVENT",
+                "UID:registrada-1",
+                "DTSTART;VALUE=DATE:20260917",
+                "SUMMARY:Evento sin categoría en el ICS",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n")
+        };
+        gestor.fuentesExternas = [{
+            id: "ext-1",
+            nombre: "Fuente registrada",
+            url: url,
+            categoria: "fechas_internacionales",
+            habilitada: true,
+            prioridad: 70,
+            actualizacionHoras: 18
+        }];
+        verify(gestor.urlsEfectivas.indexOf(url) >= 0,
+               "la fuente registrada se descarga");
+        compare(gestor.caducidades[url], 18, "se aplica el intervalo del registro");
+        tryVerify(function () { return gestor.fuenteExterna.eventos.length > 0; }, 2000);
+        wait(0);
+        const eventos = gestor.eventosDelDia(new Date(2026, 8, 17));
+        compare(eventos.length, 1, "evento de la fuente registrada");
+        compare(eventos[0].categoria, "fechas_internacionales",
+                "la categoría del registro se aplica");
+        compare(eventos[0].fuenteId, "externa:ext-1", "identidad de la fuente");
+        compare(eventos[0].prioridad, 70, "prioridad del registro");
+    }
+
+    function test_19_prioridad_por_categoria_prefiere_la_fuente_regional() {
+        gestor.fuenteKde.entradas = [
+            { nombre: "Fiesta oficial", categoria: "festivos_oficiales",
+              tipo: "festivos", regla: "september 19" }
+        ];
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Fiesta oficial", new Date(2026, 8, 19), {
+                origen: urlPersonal, uid: "externa-oficial"
+            })
+        ];
+        const eventos = gestor.eventosDelDia(new Date(2026, 8, 19));
+        compare(eventos.length, 1, "las dos fuentes se fusionan");
+        compare(eventos[0].categoria, "festivos_oficiales", "categoría final");
+        verify(String(eventos[0].fuenteId).indexOf("kde:") === 0,
+               "la fuente regional de festivos tiene prioridad");
+        compare(eventos[0].fuentes.length, 2, "procedencia conservada");
+    }
+
+    function test_20_prioridad_manual_entre_dos_fuentes_externas() {
+        const fecha = new Date(2026, 8, 20);
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Evento duplicado", fecha, {
+                origen: "https://baja.example/cal.ics", uid: "baja",
+                fuente: { id: "baja", nombre: "Baja", origen: "https://baja.example/cal.ics",
+                          tipo: "ics", prioridad: 30 }
+            }),
+            eventoExterno("Evento duplicado", fecha, {
+                origen: "https://alta.example/cal.ics", uid: "alta",
+                fuente: { id: "alta", nombre: "Alta", origen: "https://alta.example/cal.ics",
+                          tipo: "ics", prioridad: 80 }
+            })
+        ];
+        const eventos = gestor.eventosDelDia(fecha);
+        compare(eventos.length, 1, "mismo evento fusionado");
+        compare(eventos[0].fuenteId, "alta", "gana la prioridad manual mayor");
+        compare(eventos[0].prioridad, 80, "se conserva la prioridad ganadora");
     }
 }

@@ -47,6 +47,9 @@ Item {
     property int timeoutMs: 20000
     property double reintentoMs: 10 * 60 * 1000
 
+    /** Caducidad por URL en horas; las no indicadas usan las seis de siempre. */
+    property var caducidades: ({})
+
     /**
      * Caché persistente. Por defecto es CacheCalendarios; las pruebas pueden
      * sustituirla por un objeto con leer()/guardar().
@@ -140,6 +143,11 @@ Item {
             reconstruccion.restart();
     }
 
+    onCaducidadesChanged: {
+        if (externo._listo)
+            reconstruccion.restart();
+    }
+
     /** Reconstruye las fuentes cuando cambia la lista de URLs. */
     function _reconstruirFuentes() {
         for (let i = 0; i < externo.fuentes.length; ++i) {
@@ -154,6 +162,7 @@ Item {
         const lista = [];
         for (let i = 0; i < externo.urlsValidas.length; ++i) {
             const url = externo.urlsValidas[i];
+            const horas = Number(externo.caducidades[url]) || 0;
             const fuente = componenteFuente.createObject(externo, {
                 url: url,
                 origen: url,
@@ -162,6 +171,8 @@ Item {
                 maxBytes: externo.maxBytes,
                 timeoutMs: externo.timeoutMs,
                 reintentoMs: externo.reintentoMs,
+                caducidadMs: horas > 0 ? horas * 60 * 60 * 1000
+                                       : 6 * 60 * 60 * 1000,
                 alCambiarTexto: externo._programarAnalisis
             });
             if (!fuente)
@@ -267,6 +278,38 @@ Item {
             .replace(/\\\\/g, "\\");
     }
 
+    /** Duración ISO 8601 de iCalendar (P1D, PT1H30M, P2W…). */
+    function parsearDuracion(valor) {
+        const m = String(valor || "").trim().match(
+            /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i);
+        if (!m)
+            return null;
+        const signo = m[1] === "-" ? -1 : 1;
+        const dias = (parseInt(m[2] || "0", 10) * 7 + parseInt(m[3] || "0", 10)) * signo;
+        const ms = (parseInt(m[4] || "0", 10) * 3600000
+                    + parseInt(m[5] || "0", 10) * 60000
+                    + parseInt(m[6] || "0", 10) * 1000) * signo;
+        return { dias: dias, ms: ms };
+    }
+
+    function aplicarDuracion(evento) {
+        if (evento.fin || !evento.duracion)
+            return;
+        const duracion = externo.parsearDuracion(evento.duracion);
+        if (!duracion)
+            return;
+        if (evento.todoElDia) {
+            evento.fin = new Date(evento.inicio.getFullYear(),
+                                  evento.inicio.getMonth(),
+                                  evento.inicio.getDate()
+                                  + duracion.dias
+                                  + Math.round(duracion.ms / 86400000));
+        } else {
+            evento.fin = new Date(evento.inicio.getTime()
+                                  + duracion.dias * 86400000 + duracion.ms);
+        }
+    }
+
     /** Analiza un ICS completo y devuelve la lista de eventos. */
     function analizar(texto) {
         if (!texto || String(texto).length === 0)
@@ -295,13 +338,19 @@ Item {
                 actual = { inicio: undefined, fin: undefined, titulo: "", descripcion: "",
                            todoElDia: false, origen: "", uid: "", recurrenceId: "",
                            rrule: "", exdates: [], rdates: [], zonaHoraria: "",
-                           zonaHorariaFin: "", categoriasIcs: [], ubicacion: "", url: "" };
+                           zonaHorariaFin: "", categoriasIcs: [], ubicacion: "",
+                           url: "", estado: "", secuencia: 0, ultimaModificacion: null,
+                           duracion: "", pais: "", region: "", idioma: "",
+                           idExterno: "", historicalYear: 0, subcategoria: "",
+                           categoria: "", metadatos: ({}) };
                 enAlarma = false;
                 continue;
             }
             if (linea === "END:VEVENT") {
-                if (actual && actual.inicio && actual.titulo.length > 0)
+                if (actual && actual.inicio && actual.titulo.length > 0) {
+                    externo.aplicarDuracion(actual);
                     lista.push(actual);
+                }
                 actual = null;
                 continue;
             }
@@ -365,6 +414,37 @@ Item {
                 actual.ubicacion = externo.aTexto(valor);
             } else if (nombre === "URL") {
                 actual.url = String(valor).trim();
+            } else if (nombre === "STATUS") {
+                actual.estado = String(valor).trim().toUpperCase();
+            } else if (nombre === "SEQUENCE") {
+                actual.secuencia = parseInt(String(valor).trim(), 10) || 0;
+            } else if (nombre === "LAST-MODIFIED") {
+                const fecha = externo.aFecha(valor, false);
+                if (!isNaN(fecha.getTime()))
+                    actual.ultimaModificacion = fecha;
+            } else if (nombre === "DURATION") {
+                actual.duracion = String(valor).trim();
+            } else if (nombre === "X-RELOJPLUS-CATEGORY") {
+                actual.categoria = externo.aTexto(valor).trim();
+                actual.metadatos[nombre] = actual.categoria;
+            } else if (nombre.indexOf("X-RELOJPLUS-") === 0) {
+                const limpio = externo.aTexto(valor).trim();
+                actual.metadatos[nombre] = limpio;
+                if (nombre === "X-RELOJPLUS-COUNTRY")
+                    actual.pais = limpio;
+                else if (nombre === "X-RELOJPLUS-REGION")
+                    actual.region = limpio;
+                else if (nombre === "X-RELOJPLUS-EVENT-ID")
+                    actual.idExterno = limpio;
+                else if (nombre === "X-RELOJPLUS-HISTORICAL-YEAR") {
+                    const anio = parseInt(limpio, 10);
+                    if (isFinite(anio))
+                        actual.historicalYear = anio;
+                } else if (nombre === "X-RELOJPLUS-SUBCATEGORY") {
+                    actual.subcategoria = limpio;
+                } else if (nombre === "X-RELOJPLUS-LANGUAGE") {
+                    actual.idioma = limpio;
+                }
             }
         }
 
@@ -415,7 +495,10 @@ Item {
                         id: "ics:" + origen,
                         nombre: origen,
                         origen: origen,
-                        tipo: "ics"
+                        tipo: "ics",
+                        // Prioridad manual por defecto de una fuente genérica;
+                        // el registro y los calendarios propios pueden cambiarla.
+                        prioridad: 50
                     };
                     ev.fuentes = [ev.fuente];
                 }

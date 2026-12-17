@@ -115,17 +115,32 @@ def analizar(lineas):
     return entradas
 
 
-def clasificar(categorias):
+def clasificar(categorias, nombre=""):
     """Devuelve (categoria, tipo_legado) para el panel."""
     if "seasonal" in categorias and "public" not in categorias and "civil" not in categorias:
         return None, None  # cambio de horario: no es una efeméride
-    if "public" in categorias or "civil" in categorias:
-        return "civil", "festivos"
+    nombre_min = nombre.lower()
+    internacional = any(texto in nombre_min for texto in (
+        "día internacional", "dia internacional", "jornada internacional",
+        "international day", "día mundial", "dia mundial", "world day"))
+    # El tipo legado se conserva como los públicos → festivos; el resto,
+    # celebraciones. La categoría nueva es la que lleva el matiz.
+    tipo = "festivos" if "public" in categorias else "celebraciones"
+    if "public" in categorias:
+        return "festivos_oficiales", tipo
+    if "civil" in categorias:
+        return ("fechas_internacionales" if internacional else "conmemoraciones"), tipo
+    if "religious" in categorias:
+        return "celebraciones_religiosas", tipo
+    if "cultural" in categorias:
+        return "celebraciones_culturales", tipo
+    if "school" in categorias:
+        return ("fechas_internacionales" if internacional else "conmemoraciones"), tipo
     if "commemorative" in categorias:
-        return "historico", "celebraciones"
-    if any(c in categorias for c in ("cultural", "religious", "school")):
-        return "celebracion", "celebraciones"
-    return "otro", "celebraciones"
+        return "efemerides_historicas", tipo
+    if "seasonal" in categorias:
+        return None, None
+    return "otros", tipo
 
 
 def escapar(texto):
@@ -149,7 +164,7 @@ def main():
 
     utiles = []
     for entrada in entradas:
-        categoria, tipo = clasificar(entrada["categorias"])
+        categoria, tipo = clasificar(entrada["categorias"], entrada["nombre"])
         if categoria is None:
             continue
         utiles.append((entrada["nombre"], categoria, tipo, entrada["regla"]))
@@ -171,9 +186,12 @@ def main():
  * Entradas: {len(utiles)} (las mismas que usa el calendario de KDE)
  *
  * La categoría del fichero se traduce a la taxonomía del reloj:
- *   public/civil     → civil
- *   commemorative    → historico
- *   cultural/…       → celebracion
+ *   public           → festivos_oficiales
+ *   civil            → conmemoraciones / fechas_internacionales
+ *   religious        → celebraciones_religiosas
+ *   cultural         → celebraciones_culturales
+ *   school           → conmemoraciones / fechas_internacionales
+ *   commemorative    → efemerides_historicas
  *   seasonal         → se descartan (cambios de horario)
  *
  * Las reglas las interpreta FestivosKde.qml. Si cambias de región en KDE, vuelve

@@ -148,4 +148,34 @@ TestCase {
         compare(eventos[1].inicio.getUTCDate(), 2, "segundo día");
         compare(eventos[2].inicio.getUTCDate(), 3, "tercer día");
     }
+
+    function test_08_rdate_anade_instancias() {
+        const maestro = allDay("Con RDATE", new Date(2026, 0, 1), "",
+                               { rdates: [new Date(2026, 0, 10),
+                                          new Date(2026, 0, 15)] });
+        const eventos = Recurrencia.expandir([maestro], new Date(2026, 0, 1),
+                                             new Date(2026, 1, 1));
+        const dias = eventos.map(function (e) { return e.inicio.getDate(); });
+        compare(dias, [1, 10, 15], "DTSTART y los dos RDATE");
+    }
+
+    function test_09_eventos_cancelados_se_omiten() {
+        const cancelado = allDay("Cancelado", new Date(2026, 0, 1), "",
+                                 { estado: "CANCELLED" });
+        compare(Recurrencia.expandir([cancelado], new Date(2026, 0, 1),
+                                     new Date(2026, 1, 1)).length, 0,
+                "un evento cancelado no se publica");
+
+        const maestro = allDay("Serie", new Date(2026, 0, 1),
+                               "FREQ=DAILY;COUNT=3");
+        const cancelada = allDay("Ocurrencia cancelada", new Date(2026, 0, 2), "",
+                                 { estado: "CANCELLED" });
+        cancelada.uid = maestro.uid;
+        cancelada.recurrenceId = new Date(2026, 0, 2).toISOString();
+        const activos = Recurrencia.expandir([maestro, cancelada],
+                                              new Date(2026, 0, 1),
+                                              new Date(2026, 0, 6));
+        const dias = activos.map(function (e) { return e.inicio.getDate(); });
+        compare(dias, [1, 3], "la sobrescritura cancelada elimina el día 2");
+    }
 }

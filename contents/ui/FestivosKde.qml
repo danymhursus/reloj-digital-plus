@@ -117,14 +117,11 @@ QtObject {
 
     /** Categoría canónica de una entrada; acepta también datos antiguos con `tipo`. */
     function categoriaDeEntrada(entrada) {
-        if (entrada.categoria) {
-            const categoria = Eventos.normalizarCategoria(entrada.categoria);
-            if (categoria.length > 0)
-                return categoria;
-        }
-        if (entrada.tipo)
-            return Eventos.normalizarCategoria(entrada.tipo) || Eventos.OTRO;
-        return Eventos.OTRO;
+        if (entrada.categoria && Eventos.esCategoria(entrada.categoria))
+            return entrada.categoria;
+
+        const texto = entrada.categoria || entrada.tipo || "";
+        return Eventos.categoriaKde(texto, entrada.nombre) || Eventos.OTROS;
     }
 
     /** Tipo legado que se conserva para consumidores antiguos. */
@@ -132,13 +129,14 @@ QtObject {
         if (entrada.tipo)
             return String(entrada.tipo);
         switch (categoria) {
-        case Eventos.CIVIL:
+        case Eventos.FESTIVOS_OFICIALES:
             return "festivos";
-        case Eventos.CELEBRACION:
-        case Eventos.HISTORICO:
+        case Eventos.CONMEMORACIONES:
+        case Eventos.CELEBRACIONES_CULTURALES:
+        case Eventos.CELEBRACIONES_RELIGIOSAS:
+        case Eventos.FECHAS_INTERNACIONALES:
+        case Eventos.EFEMERIDES_HISTORICAS:
             return "celebraciones";
-        case Eventos.ASTRONOMICO:
-            return "lunares";
         default:
             return "otras";
         }

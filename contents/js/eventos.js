@@ -18,38 +18,65 @@
 
 .pragma library
 
-var CIVIL = "civil";
-var CELEBRACION = "celebracion";
-var ASTRONOMICO = "astronomico";
-var HISTORICO = "historico";
-var PERSONAL = "personal";
-var OTRO = "otro";
+var FESTIVOS_OFICIALES = "festivos_oficiales";
+var CONMEMORACIONES = "conmemoraciones";
+var CELEBRACIONES_CULTURALES = "celebraciones_culturales";
+var CELEBRACIONES_RELIGIOSAS = "celebraciones_religiosas";
+var FECHAS_INTERNACIONALES = "fechas_internacionales";
+var EFEMERIDES_HISTORICAS = "efemerides_historicas";
+var FASES_LUNARES = "fases_lunares";
+var ESTACIONES = "estaciones";
+var EVENTOS_ASTRONOMICOS = "eventos_astronomicos";
+var EVENTOS_PERSONALES = "eventos_personales";
+var OTROS = "otros";
 
-var CATEGORIAS = [CIVIL, CELEBRACION, ASTRONOMICO, HISTORICO, PERSONAL, OTRO];
+var CATEGORIAS = [FESTIVOS_OFICIALES, CONMEMORACIONES,
+                  CELEBRACIONES_CULTURALES, CELEBRACIONES_RELIGIOSAS,
+                  FECHAS_INTERNACIONALES, EFEMERIDES_HISTORICAS,
+                  FASES_LUNARES, ESTACIONES, EVENTOS_ASTRONOMICOS,
+                  EVENTOS_PERSONALES, OTROS];
 
 /**
- * Categorías activas por defecto. «personal» no tiene todavía una fuente, así
- * que se deja fuera hasta que existan los calendarios propios.
+ * Categorías activas por defecto. «eventos_personales» no tiene todavía una
+ * fuente, así que se deja fuera hasta que existan los calendarios propios.
  */
-var CATEGORIAS_POR_DEFECTO = [CIVIL, CELEBRACION, ASTRONOMICO, HISTORICO, OTRO];
+var CATEGORIAS_POR_DEFECTO = [FESTIVOS_OFICIALES, CONMEMORACIONES,
+                              CELEBRACIONES_CULTURALES, CELEBRACIONES_RELIGIOSAS,
+                              FECHAS_INTERNACIONALES, EFEMERIDES_HISTORICAS,
+                              FASES_LUNARES, ESTACIONES, EVENTOS_ASTRONOMICOS,
+                              OTROS];
 
 /**
  * Orden de preferencia para la categoría principal de una ficha fusionada. Las
  * categorías de la ficha se conservan todas en `categorias`; este orden solo
  * decide cuál se usa como principal.
  */
-var PRIORIDAD_CATEGORIAS = [CIVIL, ASTRONOMICO, HISTORICO, CELEBRACION, PERSONAL, OTRO];
+var PRIORIDAD_CATEGORIAS = [FESTIVOS_OFICIALES, FECHAS_INTERNACIONALES,
+                            CONMEMORACIONES, CELEBRACIONES_RELIGIOSAS,
+                            CELEBRACIONES_CULTURALES, EFEMERIDES_HISTORICAS,
+                            FASES_LUNARES, ESTACIONES, EVENTOS_ASTRONOMICOS,
+                            EVENTOS_PERSONALES, OTROS];
 
 /**
- * Tokens de versiones anteriores. «celebraciones» incluía las conmemoraciones
- * que ahora son históricas, así que se expande a las dos categorías.
+ * Tokens de versiones anteriores. Las categorías antiguas se expanden a las
+ * nuevas que las componían; las intermedias de la Fase 4 se conservan para no
+ * romper configuraciones que ya se hubieran guardado.
  */
 var LEGADO = {
-    festivos: [CIVIL],
-    celebraciones: [CELEBRACION, HISTORICO],
-    lunares: [ASTRONOMICO],
-    estaciones: [ASTRONOMICO],
-    otras: [OTRO]
+    festivos: [FESTIVOS_OFICIALES],
+    celebraciones: [CONMEMORACIONES, CELEBRACIONES_CULTURALES,
+                    CELEBRACIONES_RELIGIOSAS, FECHAS_INTERNACIONALES,
+                    EFEMERIDES_HISTORICAS],
+    lunares: [FASES_LUNARES],
+    estaciones: [ESTACIONES],
+    otras: [OTROS],
+    civil: [FESTIVOS_OFICIALES, CONMEMORACIONES, FECHAS_INTERNACIONALES],
+    celebracion: [CONMEMORACIONES, CELEBRACIONES_CULTURALES,
+                  CELEBRACIONES_RELIGIOSAS, FECHAS_INTERNACIONALES],
+    astronomico: [FASES_LUNARES, ESTACIONES, EVENTOS_ASTRONOMICOS],
+    historico: [EFEMERIDES_HISTORICAS],
+    personal: [EVENTOS_PERSONALES],
+    otro: [OTROS]
 };
 
 function esCategoria(valor) {
@@ -72,7 +99,7 @@ function categoriaPrincipal(categorias) {
         if (lista.indexOf(PRIORIDAD_CATEGORIAS[i]) >= 0)
             return PRIORIDAD_CATEGORIAS[i];
     }
-    return OTRO;
+    return OTROS;
 }
 
 function listaDeTokens(filtros) {
@@ -130,17 +157,43 @@ function normalizarFuente(valor) {
         const texto = valor.trim();
         if (texto.length === 0)
             return null;
-        return { id: texto, nombre: texto, origen: texto, tipo: "" };
+        return { id: texto, nombre: texto, origen: texto, tipo: "",
+                 categoria: "", descripcion: "", pais: "", region: "",
+                 idioma: "", prioridad: 0, prioridades: {}, version: "",
+                 licencia: "", actualizacionHoras: 0, url: "", archivoLocal: "",
+                 formato: "", referencias: [], habilitada: true };
     }
     const id = String(valor.id || valor.url || valor.origen || valor.nombre || "").trim();
     const origen = String(valor.origen || valor.url || id).trim();
     if (id.length === 0 && origen.length === 0)
         return null;
+    const prioridades = {};
+    if (valor.prioridades && typeof valor.prioridades === "object") {
+        for (const categoria in valor.prioridades) {
+            if (Object.prototype.hasOwnProperty.call(valor.prioridades, categoria))
+                prioridades[categoria] = Number(valor.prioridades[categoria]) || 0;
+        }
+    }
     return {
         id: id || origen,
         nombre: String(valor.nombre || origen || id).trim(),
         origen: origen || id,
-        tipo: String(valor.tipo || "").trim()
+        tipo: String(valor.tipo || "").trim(),
+        categoria: String(valor.categoria || "").trim(),
+        descripcion: String(valor.descripcion || "").trim(),
+        pais: String(valor.pais || "").trim(),
+        region: String(valor.region || "").trim(),
+        idioma: String(valor.idioma || "").trim(),
+        prioridad: Number(valor.prioridad) || 0,
+        prioridades: prioridades,
+        version: String(valor.version || "").trim(),
+        licencia: String(valor.licencia || "").trim(),
+        actualizacionHoras: Number(valor.actualizacionHoras) || 0,
+        url: String(valor.url || "").trim(),
+        archivoLocal: String(valor.archivoLocal || "").trim(),
+        formato: String(valor.formato || "").trim(),
+        referencias: Array.isArray(valor.referencias) ? valor.referencias.slice(0) : [],
+        habilitada: valor.habilitada !== false
     };
 }
 
@@ -178,6 +231,17 @@ function copiarFechas(lista) {
     return salida;
 }
 
+function copiarMapa(valor) {
+    const salida = {};
+    if (!valor || typeof valor !== "object")
+        return salida;
+    for (const campo in valor) {
+        if (Object.prototype.hasOwnProperty.call(valor, campo))
+            salida[campo] = valor[campo];
+    }
+    return salida;
+}
+
 function inicioDia(fecha) {
     return new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
 }
@@ -198,23 +262,30 @@ function textoDeCategoriaKde(categorias) {
 
 /**
  * Traduce las categorías de las reglas de kholidays. `seasonal` se descarta
- * porque son cambios de horario, no efemérides. `commemorative` alimenta la
- * categoría histórica.
+ * porque son cambios de horario, no efemérides. Las reglas que mezclan
+ * categorías usan la más concreta de ellas.
  */
-function categoriaKde(categorias) {
+function categoriaKde(categorias, titulo) {
     const texto = textoDeCategoriaKde(categorias).toLowerCase();
-    if (/\bpublic\b/.test(texto) || /\bcivil\b/.test(texto))
-        return CIVIL;
+    const nombre = normalizarTexto(titulo);
+    const internacional = esFechaInternacional(nombre);
+    if (/\bpublic\b/.test(texto))
+        return FESTIVOS_OFICIALES;
+    if (/\bcivil\b/.test(texto))
+        return internacional ? FECHAS_INTERNACIONALES : CONMEMORACIONES;
+    if (/\breligious\b/.test(texto))
+        return CELEBRACIONES_RELIGIOSAS;
+    if (/\bcultural\b/.test(texto))
+        return CELEBRACIONES_CULTURALES;
+    if (/\bschool\b/.test(texto))
+        return internacional ? FECHAS_INTERNACIONALES : CONMEMORACIONES;
     if (/\bcommemorative\b/.test(texto))
-        return HISTORICO;
-    if (/\bcultural\b/.test(texto) || /\breligious\b/.test(texto)
-            || /\bschool\b/.test(texto))
-        return CELEBRACION;
+        return EFEMERIDES_HISTORICAS;
     if (/\bseasonal\b/.test(texto))
         return "";
 
     const legado = expandirCategorias(texto);
-    return legado.length > 0 ? legado[0] : OTRO;
+    return legado.length > 0 ? legado[0] : OTROS;
 }
 
 function origenDeEvento(evento) {
@@ -240,46 +311,99 @@ function esUrlDeFestivos(origen) {
     return false;
 }
 
+function esFechaInternacional(texto) {
+    const t = normalizarTexto(texto);
+    return t.indexOf("día internacional") >= 0
+            || t.indexOf("dia internacional") >= 0
+            || t.indexOf("jornada internacional") >= 0
+            || t.indexOf("international day") >= 0
+            || t.indexOf("día mundial") >= 0
+            || t.indexOf("dia mundial") >= 0
+            || t.indexOf("world day") >= 0;
+}
+
+function esReligioso(texto) {
+    const t = normalizarTexto(texto);
+    return /(virgen|santo|santa|jesús|jesus|navidad|pascua|cuaresma|adviento|reyes magos|candelaria|guadalupe|difuntos|todos los santos|ramadán|ramadan|eid|hanukkah|nochebuena|domingo de resurrección)/.test(t);
+}
+
+function esAstronomicoPuntual(texto) {
+    const t = normalizarTexto(texto);
+    return /(eclipse|eclips|meteor|meteoro|lluvia de estrellas|perigeo|apogeo|conjunción|conjuncion|astronomical|astronómico)/.test(t);
+}
+
+function categoriaDeCategoriasIcs(categorias) {
+    for (let i = 0; categorias && i < categorias.length; ++i) {
+        const token = String(categorias[i] || "").trim().toLowerCase();
+        const directa = normalizarCategoria(token);
+        if (directa.length > 0)
+            return directa;
+    }
+    return "";
+}
+
 /**
- * Clasifica un evento ICS. Los calendarios que sabemos que son de festivos
- * tienen prioridad; el resto se reconoce por su descripción o su título.
+ * Clasifica un evento ICS. La fuente por sí sola ya no convierte en festivo
+ * oficial cualquier entrada: se necesitan indicios explícitos o la categoría
+ * propia del calendario. Los calendarios de Google/Apple aportan, como mucho,
+ * la categoría de conmemoración cuando no dicen otra cosa.
  */
 function categoriaExterna(evento, origenesFestivos) {
     if (!evento)
-        return OTRO;
+        return OTROS;
 
-    if (evento.categoria)
-        return normalizarCategoria(evento.categoria) || OTRO;
+    if (evento.categoria) {
+        const explicita = normalizarCategoria(evento.categoria);
+        if (explicita.length > 0)
+            return explicita;
+    }
+    const porCategorias = categoriaDeCategoriasIcs(evento.categoriasIcs);
+    if (porCategorias.length > 0)
+        return porCategorias;
 
     const titulo = normalizarTexto(evento.titulo);
     if (titulo.indexOf("moon") >= 0 || titulo.indexOf("luna") >= 0
             || titulo.indexOf("quarter") >= 0 || titulo.indexOf("cuarto") >= 0)
-        return ASTRONOMICO;
+        return FASES_LUNARES;
+    if (titulo.indexOf("equinoccio") >= 0 || titulo.indexOf("equinox") >= 0
+            || titulo.indexOf("solsticio") >= 0 || titulo.indexOf("solstice") >= 0)
+        return ESTACIONES;
 
     const origen = origenDeEvento(evento);
-    if (esUrlDeFestivos(origen)
-            || (Array.isArray(origenesFestivos) && origenesFestivos.indexOf(origen) >= 0))
-        return CIVIL;
-
-    const categoriasIcs = Array.isArray(evento.categoriasIcs)
-                          ? evento.categoriasIcs.join(" ").toLowerCase() : "";
-    if (/\bholiday\b/.test(categoriasIcs))
-        return CIVIL;
-
     const descripcion = normalizarTexto(evento.descripcion);
-    if (descripcion.indexOf("festivo") >= 0 || descripcion.indexOf("feriado") >= 0
-            || descripcion.indexOf("holiday") >= 0)
-        return CIVIL;
+
+    if (esFechaInternacional(titulo) || esFechaInternacional(descripcion))
+        return FECHAS_INTERNACIONALES;
+    if (descripcion.indexOf("día festivo") >= 0 || descripcion.indexOf("dia festivo") >= 0
+            || descripcion.indexOf("festivo oficial") >= 0
+            || descripcion.indexOf("feriado") >= 0
+            || descripcion.indexOf("public holiday") >= 0
+            || titulo.indexOf("día festivo") >= 0 || titulo.indexOf("dia festivo") >= 0)
+        return FESTIVOS_OFICIALES;
     if (descripcion.indexOf("históric") >= 0 || descripcion.indexOf("historic") >= 0
             || descripcion.indexOf("aniversario") >= 0
             || descripcion.indexOf("anniversary") >= 0)
-        return HISTORICO;
+        return EFEMERIDES_HISTORICAS;
     if (descripcion.indexOf("celebra") >= 0 || descripcion.indexOf("celebrat") >= 0
             || descripcion.indexOf("conmemora") >= 0
-            || descripcion.indexOf("commemorat") >= 0)
-        return CELEBRACION;
+            || descripcion.indexOf("commemorat") >= 0) {
+        if (esReligioso(titulo) || esReligioso(descripcion))
+            return CELEBRACIONES_RELIGIOSAS;
+        return CELEBRACIONES_CULTURALES;
+    }
+    if (esReligioso(titulo) || esReligioso(descripcion))
+        return CELEBRACIONES_RELIGIOSAS;
+    if (esAstronomicoPuntual(titulo) || esAstronomicoPuntual(descripcion))
+        return EVENTOS_ASTRONOMICOS;
 
-    return OTRO;
+    // Google y Apple usan calendarios de festivos que también traen
+    // celebraciones y conmemoraciones. Sin una indicación explícita no se
+    // clasifican como festivos oficiales.
+    if (esUrlDeFestivos(origen)
+            || (Array.isArray(origenesFestivos) && origenesFestivos.indexOf(origen) >= 0))
+        return CONMEMORACIONES;
+
+    return OTROS;
 }
 
 /**
@@ -314,18 +438,31 @@ function normalizarEvento(evento, fuentePorDefecto) {
 
     salida.uid = String(evento.uid || "").trim();
     salida.recurrenceId = String(evento.recurrenceId || "").trim();
+    salida.recurrenciaId = salida.recurrenceId;
     salida.zonaHoraria = String(evento.zonaHoraria || "");
     salida.rrule = String(evento.rrule || "");
     salida.exdates = copiarFechas(evento.exdates);
     salida.rdates = copiarFechas(evento.rdates);
     salida.ubicacion = String(evento.ubicacion || "");
     salida.url = String(evento.url || "");
+    salida.urlReferencia = salida.url;
     salida.categoriasIcs = Array.isArray(evento.categoriasIcs)
                            ? evento.categoriasIcs.slice(0) : [];
     salida.subtipo = String(evento.subtipo || "");
     salida.codigo = String(evento.codigo || "");
     salida.momento = copiarFecha(evento.momento);
     salida.claveSemantica = String(evento.claveSemantica || "");
+    salida.estado = String(evento.estado || "CONFIRMED").trim().toUpperCase();
+    salida.secuencia = Number(evento.secuencia) || 0;
+    salida.ultimaModificacion = copiarFecha(evento.ultimaModificacion);
+    salida.duracion = String(evento.duracion || "");
+    salida.idExterno = String(evento.idExterno || "");
+    salida.subcategoria = String(evento.subcategoria || "");
+    salida.pais = String(evento.pais || "");
+    salida.region = String(evento.region || "");
+    salida.idioma = String(evento.idioma || "");
+    salida.historicalYear = Number(evento.historicalYear) || 0;
+    salida.metadatos = copiarMapa(evento.metadatos);
 
     const fuentes = [];
     if (Array.isArray(evento.fuentes))
@@ -341,6 +478,18 @@ function normalizarEvento(evento, fuentePorDefecto) {
     salida.origen = String(evento.origen
                            || (salida.fuente ? salida.fuente.origen : "")
                            || "");
+    salida.fuenteId = salida.fuente ? salida.fuente.id : "";
+    salida.tipoFuente = salida.fuente ? salida.fuente.tipo : "";
+    salida.prioridad = Number(evento.prioridad)
+                       || (salida.fuente ? Number(salida.fuente.prioridad) : 0)
+                       || 0;
+    salida.fuentesOriginales = salida.fuentes.slice(0);
+    if (!salida.pais && salida.fuente)
+        salida.pais = salida.fuente.pais;
+    if (!salida.region && salida.fuente)
+        salida.region = salida.fuente.region;
+    if (!salida.idioma && salida.fuente)
+        salida.idioma = salida.fuente.idioma;
 
     const categorias = [];
     function anadirCategoria(valor) {
@@ -358,7 +507,7 @@ function normalizarEvento(evento, fuentePorDefecto) {
     if (evento.categoria)
         anadirCategoria(evento.categoria);
     if (categorias.length === 0)
-        categorias.push(OTRO);
+        categorias.push(OTROS);
     salida.categorias = categorias;
     salida.categoria = categoriaPrincipal(categorias);
     salida.id = String(evento.id || "");
@@ -381,6 +530,45 @@ function claveDebil(evento) {
     if (evento.claveSemantica.length > 0)
         return "sem|" + evento.claveSemantica;
     return "ev|" + claveBase(evento);
+}
+
+function prioridadDeFuente(fuente, categoria) {
+    if (!fuente)
+        return 0;
+    if (fuente.prioridades && typeof fuente.prioridades === "object") {
+        const especifica = fuente.prioridades[categoria];
+        if (typeof especifica === "number" && isFinite(especifica))
+            return especifica;
+    }
+    return Number(fuente.prioridad) || 0;
+}
+
+function prioridadDeEvento(evento, categoria) {
+    if (!evento)
+        return 0;
+    let mejor = Number(evento.prioridad) || 0;
+    if (Array.isArray(evento.fuentes)) {
+        for (let i = 0; i < evento.fuentes.length; ++i)
+            mejor = Math.max(mejor, prioridadDeFuente(evento.fuentes[i], categoria));
+    } else if (evento.fuente) {
+        mejor = Math.max(mejor, prioridadDeFuente(evento.fuente, categoria));
+    }
+    return mejor;
+}
+
+function copiarFicha(evento) {
+    const copia = {};
+    for (const campo in evento) {
+        if (!Object.prototype.hasOwnProperty.call(evento, campo))
+            continue;
+        if (Array.isArray(evento[campo]))
+            copia[campo] = evento[campo].slice(0);
+        else if (evento[campo] instanceof Date)
+            copia[campo] = copiarFecha(evento[campo]);
+        else
+            copia[campo] = evento[campo];
+    }
+    return copia;
 }
 
 /**
@@ -450,14 +638,27 @@ function fusionar(eventos) {
             continue;
         const raices = [];
         const descripciones = {};
+        let hayPersonales = false;
+        const idsExternos = {};
         for (let i = 0; i < indices.length; ++i) {
             const raiz = encontrar(indices[i]);
             if (raices.indexOf(raiz) < 0)
                 raices.push(raiz);
-            const descripcion = normalizarTexto(lista[indices[i]].descripcion);
+            const evento = lista[indices[i]];
+            if (Array.isArray(evento.categorias)
+                    && evento.categorias.indexOf(EVENTOS_PERSONALES) >= 0)
+                hayPersonales = true;
+            if (evento.idExterno.length > 0)
+                idsExternos[evento.idExterno] = true;
+            const descripcion = normalizarTexto(evento.descripcion);
             if (descripcion.length > 0)
                 descripciones[descripcion] = true;
         }
+        // Un calendario personal puede tener dos citas distintas con el mismo
+        // título y a la misma hora. Un EVENT-ID propio distinto también delata
+        // acontecimientos distintos. En ambos casos no se fusiona por parecido.
+        if (hayPersonales || Object.keys(idsExternos).length > 1)
+            continue;
         const distintas = Object.keys(descripciones).length;
         if (distintas <= 1) {
             for (let i = 1; i < raices.length; ++i)
@@ -479,29 +680,11 @@ function fusionar(eventos) {
     const salida = [];
     for (let i = 0; i < orden.length; ++i) {
         const grupo = grupos[orden[i]];
-        const principal = grupo[0];
-        const fusionado = {};
-
-        // Copiar la ficha principal y completar huecos con las demás fuentes.
-        for (const campo in principal) {
-            if (!Object.prototype.hasOwnProperty.call(principal, campo))
-                continue;
-            if (Array.isArray(principal[campo]))
-                fusionado[campo] = principal[campo].slice(0);
-            else if (principal[campo] instanceof Date)
-                fusionado[campo] = copiarFecha(principal[campo]);
-            else
-                fusionado[campo] = principal[campo];
-        }
-
-        const fuentes = [];
         const categorias = [];
         const uids = [];
         const semanticas = [];
         for (let j = 0; j < grupo.length; ++j) {
             const ev = grupo[j];
-            if (Array.isArray(ev.fuentes))
-                fuentes.push.apply(fuentes, ev.fuentes);
             if (Array.isArray(ev.categorias)) {
                 for (let k = 0; k < ev.categorias.length; ++k) {
                     if (categorias.indexOf(ev.categorias[k]) < 0)
@@ -517,11 +700,81 @@ function fusionar(eventos) {
                     && semanticas.indexOf(ev.claveSemantica) < 0)
                 semanticas.push(ev.claveSemantica);
         }
+        const categoriasFinales = categorias.length > 0 ? categorias : [OTROS];
+        const categoriaFinal = categoriaPrincipal(categoriasFinales);
+
+        // La prioridad se evalúa para la categoría final del grupo. Si no hay
+        // prioridades explícitas se conserva el orden de llegada de las fuentes.
+        let indicePrincipal = 0;
+        let mejorPrioridad = -1;
+        for (let j = 0; j < grupo.length; ++j) {
+            const valor = prioridadDeEvento(grupo[j], categoriaFinal);
+            if (valor > mejorPrioridad) {
+                mejorPrioridad = valor;
+                indicePrincipal = j;
+            }
+        }
+        const principal = grupo[indicePrincipal];
+        const fusionado = copiarFicha(principal);
+        const fuentes = [];
+        if (Array.isArray(principal.fuentes))
+            fuentes.push.apply(fuentes, principal.fuentes);
+        for (let j = 0; j < grupo.length; ++j) {
+            if (j === indicePrincipal)
+                continue;
+            const ev = grupo[j];
+            if (Array.isArray(ev.fuentes))
+                fuentes.push.apply(fuentes, ev.fuentes);
+        }
+
         fusionado.fuentes = fuentesUnicas(fuentes);
         fusionado.fuente = fusionado.fuentes.length > 0 ? fusionado.fuentes[0] : null;
-        fusionado.categorias = categorias.length > 0 ? categorias : [OTRO];
+        fusionado.fuentesOriginales = fusionado.fuentes.slice(0);
+        if (fusionado.fuente) {
+            fusionado.fuenteId = fusionado.fuente.id;
+            fusionado.tipoFuente = fusionado.fuente.tipo;
+            if (!fusionado.prioridad)
+                fusionado.prioridad = Number(fusionado.fuente.prioridad) || 0;
+        }
+        if (mejorPrioridad >= 0)
+            fusionado.prioridad = mejorPrioridad;
+        fusionado.categorias = categoriasFinales;
         fusionado.categoria = categoriaPrincipal(fusionado.categorias);
         fusionado.claveSemantica = semanticas.length > 0 ? semanticas[0] : "";
+
+        // Completar huecos con las demás fuentes sin sustituir los datos de la
+        // principal. Si dos descripciones difieren no se fusionan (véase arriba),
+        // así que aquí la primera no vacía suele ser también la más completa.
+        for (let j = 0; j < grupo.length; ++j) {
+            if (j === indicePrincipal)
+                continue;
+            const otra = grupo[j];
+            if (!fusionado.descripcion && otra.descripcion)
+                fusionado.descripcion = otra.descripcion;
+            if (!fusionado.ubicacion && otra.ubicacion)
+                fusionado.ubicacion = otra.ubicacion;
+            if (!fusionado.url && otra.url) {
+                fusionado.url = otra.url;
+                fusionado.urlReferencia = otra.url;
+            }
+            if (!fusionado.idExterno && otra.idExterno)
+                fusionado.idExterno = otra.idExterno;
+            if (!fusionado.subcategoria && otra.subcategoria)
+                fusionado.subcategoria = otra.subcategoria;
+            if (!fusionado.pais && otra.pais)
+                fusionado.pais = otra.pais;
+            if (!fusionado.region && otra.region)
+                fusionado.region = otra.region;
+            if (!fusionado.idioma && otra.idioma)
+                fusionado.idioma = otra.idioma;
+            if (!fusionado.historicalYear && otra.historicalYear)
+                fusionado.historicalYear = otra.historicalYear;
+            for (const campo in otra.metadatos) {
+                if (Object.prototype.hasOwnProperty.call(otra.metadatos, campo)
+                        && !Object.prototype.hasOwnProperty.call(fusionado.metadatos, campo))
+                    fusionado.metadatos[campo] = otra.metadatos[campo];
+            }
+        }
 
         if (uids.length === 1) {
             fusionado.id = "uid:" + uids[0];

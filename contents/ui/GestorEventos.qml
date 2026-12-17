@@ -12,6 +12,7 @@ import QtQuick
 import "../js/eventos.js" as Eventos
 import "../js/fasesLunares.js" as Fases
 import "../js/recurrencia.js" as Recurrencia
+import "../js/calendariosPropios.js" as Propios
 
 Item {
     id: gestor
@@ -22,6 +23,21 @@ Item {
 
     /** URLs de calendarios ICS configuradas. */
     property var urls: []
+
+    /** Calendarios propios generados desde calendarios/manifiesto.json. */
+    property var fuentesPropias: Propios.calendarios
+
+    /** Fuentes externas con metadatos del registro (URL, categoría, prioridad). */
+    property var fuentesExternas: []
+
+    /** URLs efectivas: las configuradas más los calendarios propios remotos. */
+    property var urlsEfectivas: []
+
+    /** Caducidad por URL (horas) para las fuentes con intervalo configurado. */
+    property var caducidades: ({})
+
+    /** Caché de los ICS propios incrustados, ya analizados y con su fuente. */
+    property var propiosCache: []
 
     /** Fuentes que deben clasificarse como festivos aunque no lo digan sus eventos. */
     property var origenesFestivos: []
@@ -41,14 +57,24 @@ Item {
         id: "calculo:fases",
         nombre: "Cálculo local",
         origen: "calculo",
-        tipo: "calculo"
+        tipo: "calculo",
+        prioridades: {
+            fases_lunares: 40,
+            estaciones: 0,
+            eventos_astronomicos: 0
+        }
     })
 
     readonly property var fuenteCalculoEstaciones: ({
         id: "calculo:estaciones",
         nombre: "Cálculo local",
         origen: "calculo",
-        tipo: "calculo"
+        tipo: "calculo",
+        prioridades: {
+            estaciones: 40,
+            fases_lunares: 0,
+            eventos_astronomicos: 0
+        }
     })
 
     readonly property var fuenteKdeActual: ({
@@ -56,13 +82,27 @@ Item {
         nombre: "KDE" + (String(festivosKde.region || "").length > 0
                          ? " (" + String(festivosKde.region) + ")" : ""),
         origen: "kde",
-        tipo: "kde"
+        tipo: "kde",
+        prioridades: {
+            festivos_oficiales: 100,
+            conmemoraciones: 75,
+            celebraciones_culturales: 75,
+            celebraciones_religiosas: 75,
+            fechas_internacionales: 70,
+            efemerides_historicas: 75,
+            fases_lunares: 0,
+            estaciones: 0,
+            eventos_astronomicos: 0,
+            eventos_personales: 0,
+            otros: 50
+        }
     })
 
     CalendarioExterno {
         id: externo
 
-        urls: gestor.urls
+        urls: gestor.urlsEfectivas
+        caducidades: gestor.caducidades
     }
 
     FestivosKde {
@@ -75,6 +115,165 @@ Item {
 
     Luna {
         id: luna
+    }
+
+    Component.onCompleted: {
+        gestor._recalcularUrls();
+        gestor._recalcularPropios();
+    }
+    onUrlsChanged: gestor._recalcularUrls()
+    onFuentesPropiasChanged: {
+        gestor._recalcularUrls();
+        gestor._recalcularPropios();
+    }
+    onFuentesExternasChanged: gestor._recalcularUrls()
+
+    function _entradaHabilitada(entrada) {
+        return !!entrada && entrada.habilitada !== false;
+    }
+
+    function _mismoMapa(a, b) {
+        const clavesA = Object.keys(a || {});
+        const clavesB = Object.keys(b || {});
+        if (clavesA.length !== clavesB.length)
+            return false;
+        return clavesA.every(function (clave) {
+            return Object.prototype.hasOwnProperty.call(b, clave) && a[clave] === b[clave];
+        });
+    }
+
+    function _recalcularUrls() {
+        const lista = [];
+        function agregar(url) {
+            const texto = String(url || "").trim();
+            if (texto.length > 0 && lista.indexOf(texto) < 0)
+                lista.push(texto);
+        }
+        for (let i = 0; gestor.urls && i < gestor.urls.length; ++i)
+            agregar(gestor.urls[i]);
+        for (let i = 0; gestor.fuentesPropias && i < gestor.fuentesPropias.length; ++i) {
+            const entrada = gestor.fuentesPropias[i];
+            if (!gestor._entradaHabilitada(entrada))
+                continue;
+            // Si el ICS local está incrustado, no se descarga también la URL.
+            if (String(entrada.texto || "").length === 0)
+                agregar(entrada.url);
+        }
+        for (let i = 0; gestor.fuentesExternas && i < gestor.fuentesExternas.length; ++i) {
+            const entrada = gestor.fuentesExternas[i];
+            if (gestor._entradaHabilitada(entrada))
+                agregar(entrada.url);
+        }
+        gestor.urlsEfectivas = lista;
+
+        const caducidades = {};
+        for (let i = 0; gestor.fuentesPropias && i < gestor.fuentesPropias.length; ++i) {
+            const entrada = gestor.fuentesPropias[i];
+            if (gestor._entradaHabilitada(entrada)
+                    && String(entrada.texto || "").length === 0
+                    && String(entrada.url || "").length > 0
+                    && Number(entrada.actualizacionHoras) > 0)
+                caducidades[String(entrada.url)] = Number(entrada.actualizacionHoras);
+        }
+        for (let i = 0; gestor.fuentesExternas && i < gestor.fuentesExternas.length; ++i) {
+            const entrada = gestor.fuentesExternas[i];
+            if (gestor._entradaHabilitada(entrada)
+                    && String(entrada.url || "").length > 0
+                    && Number(entrada.actualizacionHoras) > 0)
+                caducidades[String(entrada.url)] = Number(entrada.actualizacionHoras);
+        }
+        if (!gestor._mismoMapa(gestor.caducidades, caducidades))
+            gestor.caducidades = caducidades;
+    }
+
+    function _fuentePropia(entrada) {
+        return {
+            id: "propia:" + String(entrada.id || ""),
+            nombre: String(entrada.nombre || entrada.id || "Calendario propio"),
+            origen: String(entrada.origen || "propio"),
+            tipo: "propia",
+            categoria: String(entrada.categoria || ""),
+            descripcion: String(entrada.descripcion || ""),
+            pais: String(entrada.pais || ""),
+            region: String(entrada.region || ""),
+            idioma: String(entrada.idioma || ""),
+            prioridad: Number(entrada.prioridad) || 0,
+            prioridades: entrada.prioridades || {},
+            version: String(entrada.version || ""),
+            licencia: String(entrada.licencia || ""),
+            actualizacionHoras: Number(entrada.actualizacionHoras) || 0,
+            url: String(entrada.url || ""),
+            archivoLocal: String(entrada.archivoLocal || ""),
+            formato: String(entrada.formato || "ics"),
+            referencias: Array.isArray(entrada.referencias)
+                         ? entrada.referencias.slice(0) : [],
+            habilitada: gestor._entradaHabilitada(entrada)
+        };
+    }
+
+    function _fuenteExterna(entrada) {
+        return {
+            id: "externa:" + String(entrada.id || entrada.url || ""),
+            nombre: String(entrada.nombre || entrada.url || "Calendario externo"),
+            origen: String(entrada.url || ""),
+            tipo: "ics",
+            categoria: String(entrada.categoria || ""),
+            prioridad: Number(entrada.prioridad) || 0,
+            prioridades: entrada.prioridades || {},
+            actualizacionHoras: Number(entrada.actualizacionHoras) || 0,
+            url: String(entrada.url || ""),
+            habilitada: gestor._entradaHabilitada(entrada)
+        };
+    }
+
+    function _recalcularPropios() {
+        const cache = [];
+        for (let i = 0; gestor.fuentesPropias && i < gestor.fuentesPropias.length; ++i) {
+            const entrada = gestor.fuentesPropias[i];
+            if (!gestor._entradaHabilitada(entrada)
+                    || String(entrada.texto || "").length === 0)
+                continue;
+            const fuente = gestor._fuentePropia(entrada);
+            const categoria = Eventos.normalizarCategoria(entrada.categoria)
+                              || Eventos.OTROS;
+            const eventos = externo.analizar(entrada.texto);
+            for (let j = 0; j < eventos.length; ++j) {
+                const evento = eventos[j];
+                if (!evento.categoria)
+                    evento.categoria = categoria;
+                evento.origen = String(entrada.id || "propio");
+                evento.fuente = fuente;
+                evento.fuentes = [fuente];
+            }
+            cache.push({ entrada: entrada, fuente: fuente, eventos: eventos });
+        }
+        gestor.propiosCache = cache;
+    }
+
+    function _propioRemoto(evento) {
+        const origen = String(evento && (evento.origen || evento.url) || "");
+        if (origen.length === 0)
+            return null;
+        for (let i = 0; gestor.fuentesPropias && i < gestor.fuentesPropias.length; ++i) {
+            const entrada = gestor.fuentesPropias[i];
+            if (gestor._entradaHabilitada(entrada)
+                    && String(entrada.url || "") === origen)
+                return entrada;
+        }
+        return null;
+    }
+
+    function _fuenteExternaRegistrada(evento) {
+        const origen = String(evento && (evento.origen || evento.url) || "");
+        if (origen.length === 0)
+            return null;
+        for (let i = 0; gestor.fuentesExternas && i < gestor.fuentesExternas.length; ++i) {
+            const entrada = gestor.fuentesExternas[i];
+            if (gestor._entradaHabilitada(entrada)
+                    && String(entrada.url || "") === origen)
+                return entrada;
+        }
+        return null;
     }
 
     function cargarSiHaceFalta() {
@@ -120,23 +319,45 @@ Item {
         if (!evento || !evento.inicio)
             return null;
 
-        const categoria = Eventos.categoriaExterna(evento, gestor.origenesFestivos);
+        const propio = gestor._propioRemoto(evento);
+        const registrada = gestor._fuenteExternaRegistrada(evento);
+        let base = evento;
+        if (propio || registrada) {
+            base = gestor._copiar(evento);
+            if (!base.categoria) {
+                if (propio && propio.categoria)
+                    base.categoria = propio.categoria;
+                else if (registrada && registrada.categoria)
+                    base.categoria = registrada.categoria;
+            }
+        }
+
+        const categoria = Eventos.categoriaExterna(base, gestor.origenesFestivos);
         const extra = {};
+        if (propio) {
+            const fuente = gestor._fuentePropia(propio);
+            extra.fuente = fuente;
+            extra.fuentes = [fuente];
+        } else if (registrada) {
+            const fuente = gestor._fuenteExterna(registrada);
+            extra.fuente = fuente;
+            extra.fuentes = [fuente];
+        }
 
         // Las fases que traen los calendarios externos (por ejemplo Google)
         // también reciben la ficha semántica, para fusionarlas con las calculadas.
-        if (categoria === Eventos.ASTRONOMICO) {
-            const fase = luna.desglosar(evento.titulo, evento.inicio);
+        if (categoria === Eventos.FASES_LUNARES) {
+            const fase = luna.desglosar(base.titulo, base.inicio);
             if (fase.clave.length > 0) {
                 extra.subtipo = "fase_lunar";
                 extra.codigo = fase.clave;
                 extra.momento = fase.momento;
-                extra.claveSemantica = "fase|" + Eventos.claveDia(evento.inicio)
+                extra.claveSemantica = "fase|" + Eventos.claveDia(base.inicio)
                                         + "|" + fase.clave;
             }
         }
 
-        return gestor._conCategoria(evento, categoria, extra);
+        return gestor._conCategoria(base, categoria, extra);
     }
 
     function _eventosExternosEnRango(desde, hasta) {
@@ -149,6 +370,20 @@ Item {
             const preparado = gestor._prepararExterno(evento);
             if (preparado)
                 salida.push(preparado);
+        }
+        return salida;
+    }
+
+    function _eventosPropiosEnRango(desde, hasta) {
+        const salida = [];
+        for (let i = 0; i < gestor.propiosCache.length; ++i) {
+            const eventos = gestor.propiosCache[i].eventos;
+            const expandidos = Recurrencia.expandir(eventos || [], desde, hasta);
+            for (let j = 0; j < expandidos.length; ++j) {
+                const preparado = gestor._prepararExterno(expandidos[j]);
+                if (preparado)
+                    salida.push(preparado);
+            }
         }
         return salida;
     }
@@ -200,8 +435,8 @@ Item {
                     titulo: "estacion-" + estacion.codigo,
                     inicio: estacion.fecha,
                     todoElDia: false,
-                    categoria: Eventos.ASTRONOMICO,
-                    categorias: [Eventos.ASTRONOMICO],
+                    categoria: Eventos.ESTACIONES,
+                    categorias: [Eventos.ESTACIONES],
                     subtipo: "estacion",
                     codigo: estacion.codigo,
                     claveSemantica: "estacion|" + anio + "|" + estacion.codigo,
@@ -236,8 +471,8 @@ Item {
                 fin: Eventos.siguienteDia(dia),
                 todoElDia: true,
                 momento: cuarto.momento,
-                categoria: Eventos.ASTRONOMICO,
-                categorias: [Eventos.ASTRONOMICO],
+                categoria: Eventos.FASES_LUNARES,
+                categorias: [Eventos.FASES_LUNARES],
                 subtipo: "fase_lunar",
                 codigo: cuarto.codigo,
                 claveSemantica: "fase|" + claveDia + "|" + cuarto.codigo,
@@ -250,18 +485,27 @@ Item {
 
     function _hayFaseExterna(codigo, dia) {
         const referencia = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate()).getTime();
-        for (let i = 0; externo.eventos && i < externo.eventos.length; ++i) {
-            const evento = externo.eventos[i];
+        function coincide(evento) {
             if (!evento || !evento.inicio)
-                continue;
+                return false;
             const fase = luna.desglosar(evento.titulo, evento.inicio);
             if (fase.clave !== codigo)
-                continue;
+                return false;
             const otroDia = new Date(evento.inicio.getFullYear(),
                                      evento.inicio.getMonth(),
                                      evento.inicio.getDate()).getTime();
-            if (Math.abs(otroDia - referencia) <= 3 * 86400000)
+            return Math.abs(otroDia - referencia) <= 3 * 86400000;
+        }
+        for (let i = 0; externo.eventos && i < externo.eventos.length; ++i) {
+            if (coincide(externo.eventos[i]))
                 return true;
+        }
+        for (let i = 0; i < gestor.propiosCache.length; ++i) {
+            const eventos = gestor.propiosCache[i].eventos || [];
+            for (let j = 0; j < eventos.length; ++j) {
+                if (coincide(eventos[j]))
+                    return true;
+            }
         }
         return false;
     }
@@ -298,6 +542,10 @@ Item {
         const externos = gestor._eventosExternosEnRango(desde, hasta);
         for (let i = 0; i < externos.length; ++i)
             combinados.push(externos[i]);
+
+        const propios = gestor._eventosPropiosEnRango(desde, hasta);
+        for (let i = 0; i < propios.length; ++i)
+            combinados.push(propios[i]);
 
         const deKde = gestor._eventosKdeEnRango(desde, hasta);
         for (let i = 0; i < deKde.length; ++i)

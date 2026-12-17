@@ -39,6 +39,22 @@ else
     echo "AVISO: no hay python3; se instala sin los festivos de KDE." >&2
 fi
 
+# Los calendarios propios se validan y se incrustan en un módulo QML. QML puro
+# no puede leer archivos locales, así que esta generación sustituye al acceso
+# directo en tiempo de ejecución.
+PROPIOS="$DESTINO_PAQUETE/contents/js/calendariosPropios.js"
+if command -v python3 >/dev/null 2>&1; then
+    if python3 "$SRC/tools/generar_calendarios.py" \
+            --manifiesto "$SRC/calendarios/manifiesto.json" \
+            --salida "$PROPIOS"; then
+        :
+    else
+        echo "AVISO: no se han podido generar los calendarios propios; se instala con la plantilla vacía." >&2
+    fi
+else
+    echo "AVISO: no hay python3; se instala sin los calendarios propios." >&2
+fi
+
 # Traducciones: si hay ficheros .po se compilan dentro del paquete instalado, que
 # es donde Plasma busca las de un widget de terceros.
 DESTINO_LOCALE="$DESTINO_PAQUETE/contents/locale"

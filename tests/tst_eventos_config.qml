@@ -22,16 +22,50 @@ TestCase {
         pagina.cfg_tiposEfemerides
                 = "festivos,celebraciones,lunares,estaciones,otras";
 
-        verify(pagina.tipoActivo("civil"), "festivos antiguo → civil");
-        verify(pagina.tipoActivo("celebracion"), "celebraciones → celebración");
-        verify(pagina.tipoActivo("historico"), "celebraciones antiguo incluye histórico");
-        verify(pagina.tipoActivo("astronomico"), "lunares/estaciones → astronómico");
-        verify(pagina.tipoActivo("otro"), "otras → otro");
+        verify(pagina.tipoActivo("festivos_oficiales"), "festivos → oficiales");
+        verify(pagina.tipoActivo("conmemoraciones"), "celebraciones → conmemoraciones");
+        verify(pagina.tipoActivo("celebraciones_culturales"), "celebraciones → culturales");
+        verify(pagina.tipoActivo("celebraciones_religiosas"), "celebraciones → religiosas");
+        verify(pagina.tipoActivo("fechas_internacionales"), "celebraciones → internacionales");
+        verify(pagina.tipoActivo("efemerides_historicas"), "celebraciones → históricas");
+        verify(pagina.tipoActivo("fases_lunares"), "lunares → fases lunares");
+        verify(pagina.tipoActivo("estaciones"), "estaciones → estaciones");
+        verify(pagina.tipoActivo("otros"), "otras → otros");
+        verify(!pagina.tipoActivo("eventos_astronomicos"),
+               "el token antiguo no inventa eventos astronómicos");
 
-        pagina.alternarTipo("celebracion", false);
-        compare(pagina.cfg_tiposEfemerides, "civil,historico,astronomico,otro",
+        pagina.alternarTipo("fechas_internacionales", false);
+        compare(pagina.cfg_tiposEfemerides,
+                "festivos_oficiales,conmemoraciones,celebraciones_culturales,"
+                + "celebraciones_religiosas,efemerides_historicas,fases_lunares,"
+                + "estaciones,otros",
                 "al tocar una casilla se guarda la taxonomía canónica");
-        verify(!pagina.tipoActivo("celebracion"), "se desactivó");
-        verify(pagina.tipoActivo("historico"), "histórico permanece");
+        verify(!pagina.tipoActivo("fechas_internacionales"), "se desactivó");
+        verify(pagina.tipoActivo("celebraciones_religiosas"), "religiosas permanecen");
+    }
+
+    function test_02_acepta_los_tokens_intermedios() {
+        tryVerify(function () { return cargador.item !== null; }, 2000);
+        const pagina = cargador.item;
+
+        pagina.cfg_tiposEfemerides = "civil";
+        verify(pagina.tipoActivo("festivos_oficiales"), "civil incluye oficiales");
+        verify(pagina.tipoActivo("fechas_internacionales"), "civil incluye internacionales");
+
+        pagina.cfg_tiposEfemerides = "celebracion";
+        verify(pagina.tipoActivo("celebraciones_culturales"), "incluye culturales");
+        verify(pagina.tipoActivo("celebraciones_religiosas"), "incluye religiosas");
+
+        pagina.cfg_tiposEfemerides = "astronomico";
+        verify(pagina.tipoActivo("fases_lunares"), "incluye fases");
+        verify(pagina.tipoActivo("estaciones"), "incluye estaciones");
+        verify(pagina.tipoActivo("eventos_astronomicos"), "incluye eventos astronómicos");
+
+        pagina.cfg_tiposEfemerides = "historico";
+        verify(pagina.tipoActivo("efemerides_historicas"), "histórico");
+        pagina.cfg_tiposEfemerides = "personal";
+        verify(pagina.tipoActivo("eventos_personales"), "personal");
+        pagina.cfg_tiposEfemerides = "otro";
+        verify(pagina.tipoActivo("otros"), "otro");
     }
 }

@@ -6,6 +6,8 @@
 import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import "../js/registro.js" as Registro
+import "../js/calendariosPropios.js" as Propios
 
 PlasmoidItem {
     id: root
@@ -71,7 +73,17 @@ PlasmoidItem {
                              Qt.locale().name,
                              Plasmoid.configuration.usarCalendariosAutomaticos !== false,
                              Plasmoid.configuration.mostrarFasesLunares !== false,
+                             Registro.urlsExternasActivas(
+                                 Plasmoid.configuration.fuentesCalendario,
+                                 Plasmoid.configuration.externalCalendarUrls).join("\n"))
+
+        fuentesExternas: Registro.fuentesExternas(
+                             Plasmoid.configuration.fuentesCalendario,
                              Plasmoid.configuration.externalCalendarUrls)
+
+        fuentesPropias: Registro.aplicarAjustesPropias(
+                            Propios.calendarios,
+                            Plasmoid.configuration.fuentesCalendario)
 
         marcarConKde: Plasmoid.configuration.marcarConKde === true
 

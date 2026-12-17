@@ -363,6 +363,8 @@ function activoEnRango(evento, desde, hasta) {
     if (!evento || !(evento.inicio instanceof Date)
             || isNaN(evento.inicio.getTime()))
         return false;
+    if (String(evento.estado || "").toUpperCase() === "CANCELLED")
+        return false;
     return tocaRango(evento.inicio, evento.fin, evento.todoElDia, desde, hasta);
 }
 
@@ -372,44 +374,95 @@ function activoEnRango(evento, desde, hasta) {
  */
 function instanciasDeMaestro(maestro, desde, hasta, excluidas) {
     const regla = parsearRegla(maestro.rrule);
-    if (!regla)
+    if (!regla && !(maestro.rdates && maestro.rdates.length > 0))
+        return [];
+    if (String(maestro.estado || "").toUpperCase() === "CANCELLED")
         return [];
 
     const salida = [];
     const utc = esUtc(maestro);
     const p = partes(maestro.inicio, utc);
     const duracion = duracionEvento(maestro, utc);
-    let cursor = crear(p.y, p.m, p.d, 0, 0, 0, utc);
-    let cuenta = 0;
-    const limiteDias = 60000;
+    const usadas = {};
 
-    for (let i = 0; i < limiteDias; ++i) {
-        if (cursor.getTime() >= hasta.getTime())
-            break;
-        const c = partes(cursor, utc);
+    if (regla) {
+        let cursor = crear(p.y, p.m, p.d, 0, 0, 0, utc);
+        let cuenta = 0;
+        const limiteDias = 60000;
 
-        if (coincide(regla, maestro.inicio, c, utc)) {
-            const inicio = crear(c.y, c.m, c.d, p.h, p.mi, p.s, utc);
-            if (inicio.getTime() >= maestro.inicio.getTime()) {
-                if (regla.until && inicio.getTime() > regla.until.getTime())
-                    break;
-                if (regla.count > 0 && cuenta >= regla.count)
-                    break;
-                ++cuenta;
+        for (let i = 0; i < limiteDias; ++i) {
+            if (cursor.getTime() >= hasta.getTime())
+                break;
+            const c = partes(cursor, utc);
 
-                const clave = inicio.toISOString();
-                if (!fechaExcluida(inicio, maestro.exdates, utc)
-                        && !(excluidas && excluidas[clave])) {
-                    const instancia = copiarConInicio(maestro, inicio, duracion);
-                    if (tocaRango(inicio, instancia.fin, maestro.todoElDia,
-                                  desde, hasta))
-                        salida.push(instancia);
+            if (coincide(regla, maestro.inicio, c, utc)) {
+                const inicio = crear(c.y, c.m, c.d, p.h, p.mi, p.s, utc);
+                if (inicio.getTime() >= maestro.inicio.getTime()) {
+                    if (regla.until && inicio.getTime() > regla.until.getTime())
+                        break;
+                    if (regla.count > 0 && cuenta >= regla.count)
+                        break;
+                    ++cuenta;
+
+                    const clave = inicio.toISOString();
+                    usadas[clave] = true;
+                    if (!fechaExcluida(inicio, maestro.exdates, utc)
+                            && !(excluidas && excluidas[clave])) {
+                        const instancia = copiarConInicio(maestro, inicio, duracion);
+                        if (tocaRango(inicio, instancia.fin, maestro.todoElDia,
+                                      desde, hasta))
+                            salida.push(instancia);
+                    }
+                    if (regla.count > 0 && cuenta >= regla.count)
+                        break;
                 }
-                if (regla.count > 0 && cuenta >= regla.count)
-                    break;
             }
+            cursor = crear(c.y, c.m, c.d + 1, 0, 0, 0, utc);
         }
-        cursor = crear(c.y, c.m, c.d + 1, 0, 0, 0, utc);
+    } else {
+        // Sin RRULE pero con RDATE: DTSTART es la primera ocurrencia.
+        const inicio = new Date(maestro.inicio.getTime());
+        const clave = inicio.toISOString();
+        usadas[clave] = true;
+        if (!fechaExcluida(inicio, maestro.exdates, utc)
+                && !(excluidas && excluidas[clave])) {
+            const instancia = copiarConInicio(maestro, inicio, duracion);
+            if (tocaRango(inicio, instancia.fin, maestro.todoElDia, desde, hasta))
+                salida.push(instancia);
+        }
+    }
+
+    for (let i = 0; maestro.rdates && i < maestro.rdates.length; ++i) {
+        const fecha = maestro.rdates[i];
+        if (!(fecha instanceof Date) || isNaN(fecha.getTime()))
+            continue;
+        let inicio;
+        if (maestro.todoElDia) {
+            inicio = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+        } else {
+            const horaFecha = utc ? fecha.getUTCHours() : fecha.getHours();
+            const minutoFecha = utc ? fecha.getUTCMinutes() : fecha.getMinutes();
+            const segundoFecha = utc ? fecha.getUTCSeconds() : fecha.getSeconds();
+            const tieneHora = horaFecha !== 0 || minutoFecha !== 0 || segundoFecha !== 0;
+            const hora = tieneHora ? horaFecha : p.h;
+            const minuto = tieneHora ? minutoFecha : p.mi;
+            const segundo = tieneHora ? segundoFecha : p.s;
+            inicio = utc
+                    ? new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(),
+                                        fecha.getUTCDate(), hora, minuto, segundo))
+                    : new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate(),
+                               hora, minuto, segundo);
+        }
+        const clave = inicio.toISOString();
+        if (usadas[clave])
+            continue;
+        usadas[clave] = true;
+        if (fechaExcluida(inicio, maestro.exdates, utc)
+                || (excluidas && excluidas[clave]))
+            continue;
+        const instancia = copiarConInicio(maestro, inicio, duracion);
+        if (tocaRango(inicio, instancia.fin, maestro.todoElDia, desde, hasta))
+            salida.push(instancia);
     }
 
     return salida;
@@ -439,7 +492,7 @@ function expandir(eventos, desde, hasta) {
 
     for (let i = 0; i < sinUid.length; ++i) {
         const ev = sinUid[i];
-        if (ev.rrule) {
+        if (ev.rrule || (ev.rdates && ev.rdates.length > 0)) {
             const instancias = instanciasDeMaestro(ev, desde, hasta, null);
             for (let j = 0; j < instancias.length; ++j)
                 salida.push(instancias[j]);
@@ -461,7 +514,7 @@ function expandir(eventos, desde, hasta) {
             if (ev.recurrenceId) {
                 sobrescrituras.push(ev);
                 excluidas[ev.recurrenceId] = true;
-            } else if (ev.rrule) {
+            } else if (ev.rrule || (ev.rdates && ev.rdates.length > 0)) {
                 maestros.push(ev);
             } else {
                 simples.push(ev);

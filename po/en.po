@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+ 2.0.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-16 18:38-0600\n"
+"POT-Creation-Date: 2026-12-16 19:16-0600\n"
 "PO-Revision-Date: 2026-12-16 18:07-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
@@ -50,43 +50,43 @@ msgstr "Calendar sources"
 msgid "Donaciones"
 msgstr "Donations"
 
-#: contents/ui/CalendarPopup.qml:141
+#: contents/ui/CalendarPopup.qml:151
 msgid "Fase de la luna: %1"
 msgstr "Moon phase: %1"
 
-#: contents/ui/CalendarPopup.qml:213
+#: contents/ui/CalendarPopup.qml:223
 msgid "Luna nueva"
 msgstr "New moon"
 
-#: contents/ui/CalendarPopup.qml:216
+#: contents/ui/CalendarPopup.qml:226
 msgid "Cuarto creciente"
 msgstr "First quarter"
 
-#: contents/ui/CalendarPopup.qml:219
+#: contents/ui/CalendarPopup.qml:229
 msgid "Luna llena"
 msgstr "Full moon"
 
-#: contents/ui/CalendarPopup.qml:222
+#: contents/ui/CalendarPopup.qml:232
 msgid "Cuarto menguante"
 msgstr "Last quarter"
 
-#: contents/ui/CalendarPopup.qml:241
+#: contents/ui/CalendarPopup.qml:251
 msgid "(día %1)"
 msgstr "(day %1)"
 
-#: contents/ui/CalendarPopup.qml:251
+#: contents/ui/CalendarPopup.qml:261
 msgid "Inicio de la primavera (equinoccio)"
 msgstr "Start of spring (equinox)"
 
-#: contents/ui/CalendarPopup.qml:253
+#: contents/ui/CalendarPopup.qml:263
 msgid "Inicio del verano (solsticio)"
 msgstr "Start of summer (solstice)"
 
-#: contents/ui/CalendarPopup.qml:255
+#: contents/ui/CalendarPopup.qml:265
 msgid "Inicio del otoño (equinoccio)"
 msgstr "Start of autumn (equinox)"
 
-#: contents/ui/CalendarPopup.qml:257
+#: contents/ui/CalendarPopup.qml:267
 msgid "Inicio del invierno (solsticio)"
 msgstr "Start of winter (solstice)"
 
@@ -622,63 +622,59 @@ msgstr ""
 "calendar markers."
 
 #: contents/ui/config/Eventos.qml:44
-msgid "Eventos civiles y celebraciones"
-msgstr "Civil events and celebrations"
+msgid "Eventos civiles"
+msgstr "Civil events"
 
-#: contents/ui/config/Eventos.qml:49
-msgid "Eventos civiles y festivos"
-msgstr "Civil events and holidays"
+#: contents/ui/config/Eventos.qml:49 contents/ui/config/Fuentes.qml:77
+msgid "Festivos oficiales"
+msgstr "Official holidays"
 
-#: contents/ui/config/Eventos.qml:56
-msgid "Celebraciones y conmemoraciones"
-msgstr "Celebrations and commemorations"
+#: contents/ui/config/Eventos.qml:56 contents/ui/config/Fuentes.qml:78
+msgid "Conmemoraciones nacionales"
+msgstr "National commemorations"
 
-#: contents/ui/config/Eventos.qml:63
-msgid "Efemérides históricas"
-msgstr "Historical ephemerides"
+#: contents/ui/config/Eventos.qml:63 contents/ui/config/Fuentes.qml:78
+msgid "Celebraciones culturales"
+msgstr "Cultural celebrations"
 
-#: contents/ui/config/Eventos.qml:69
+#: contents/ui/config/Eventos.qml:70 contents/ui/config/Fuentes.qml:79
+msgid "Celebraciones religiosas"
+msgstr "Religious celebrations"
+
+#: contents/ui/config/Eventos.qml:77 contents/ui/config/Fuentes.qml:79
+msgid "Fechas internacionales"
+msgstr "International dates"
+
+#: contents/ui/config/Eventos.qml:83
 msgid "Información astronómica"
 msgstr "Astronomical information"
 
-#: contents/ui/config/Eventos.qml:74
-msgid "Fases lunares y estaciones"
-msgstr "Lunar phases and seasons"
+#: contents/ui/config/Eventos.qml:88 contents/ui/config/Fuentes.qml:80
+msgid "Fases lunares"
+msgstr "Lunar phases"
 
-#: contents/ui/config/Eventos.qml:85
-msgid ""
-"Incluye las fases lunares de los calendarios, las estaciones calculadas y "
-"los cuartos lunares calculados cuando está activada la opción de cálculo "
-"local."
-msgstr ""
-"Includes lunar phases from calendars, calculated seasons and calculated "
-"lunar quarters when the local calculation option is enabled."
+#: contents/ui/config/Eventos.qml:95 contents/ui/config/Fuentes.qml:81
+msgid "Equinoccios y solsticios"
+msgstr "Equinoxes and solstices"
 
-#: contents/ui/config/Eventos.qml:89
-msgid "Otras efemérides"
-msgstr "Other ephemerides"
+#: contents/ui/config/Eventos.qml:102 contents/ui/config/Fuentes.qml:81
+msgid "Eventos astronómicos"
+msgstr "Astronomical events"
 
-#: contents/ui/config/Eventos.qml:94
-msgid "Otras efemérides de los calendarios añadidos"
-msgstr "Other ephemerides from the added calendars"
+#: contents/ui/config/Eventos.qml:108 contents/ui/config/Eventos.qml:113
+#: contents/ui/config/Fuentes.qml:80
+msgid "Efemérides históricas"
+msgstr "Historical ephemerides"
 
-#: contents/ui/config/Eventos.qml:100
-msgid "Cálculo local"
-msgstr "Local calculation"
+#: contents/ui/config/Eventos.qml:119 contents/ui/config/Fuentes.qml:82
+msgid "Eventos personales"
+msgstr "Personal events"
 
-#: contents/ui/config/Eventos.qml:105
-msgid "Añadir también la fase lunar calculada por el reloj"
-msgstr "Also add the moon phase calculated by the clock"
-
-#: contents/ui/config/Eventos.qml:109
-msgid "Categorías preparadas"
-msgstr "Prepared categories"
-
-#: contents/ui/config/Eventos.qml:115
+#: contents/ui/config/Eventos.qml:125
 msgid "Eventos personales (calendarios propios)"
 msgstr "Personal events (own calendars)"
 
-#: contents/ui/config/Eventos.qml:125
+#: contents/ui/config/Eventos.qml:135
 msgid ""
 "La categoría de eventos personales se activará cuando estén disponibles los "
 "calendarios propios y su registro de fuentes."
@@ -686,18 +682,72 @@ msgstr ""
 "The personal events category will be enabled when own calendars and their "
 "source registry are available."
 
-#: contents/ui/config/Fuentes.qml:48
-msgid ""
-"Origen de los calendarios y las efemérides: fuentes del sistema, automáticas"
-" y externas."
-msgstr ""
-"Origin of calendars and ephemerides: system, automatic and external sources."
+#: contents/ui/config/Eventos.qml:139 contents/ui/config/Fuentes.qml:82
+msgid "Otras efemérides"
+msgstr "Other ephemerides"
 
-#: contents/ui/config/Fuentes.qml:56
+#: contents/ui/config/Eventos.qml:144
+msgid "Otras efemérides de los calendarios añadidos"
+msgstr "Other ephemerides from the added calendars"
+
+#: contents/ui/config/Eventos.qml:150
+msgid "Cálculo local"
+msgstr "Local calculation"
+
+#: contents/ui/config/Eventos.qml:155
+msgid "Añadir también la fase lunar calculada por el reloj"
+msgstr "Also add the moon phase calculated by the clock"
+
+#: contents/ui/config/Fuentes.qml:77
+msgid "Automática (según el contenido)"
+msgstr "Automatic (based on content)"
+
+#: contents/ui/config/Fuentes.qml:193
+msgid "Festivos de %1"
+msgstr "Holidays for %1"
+
+#: contents/ui/config/Fuentes.qml:239
+msgid "Deshabilitada"
+msgstr "Disabled"
+
+#: contents/ui/config/Fuentes.qml:241 contents/ui/config/Fuentes.qml:243
+msgid "Incluido en el paquete"
+msgstr "Included in the package"
+
+#: contents/ui/config/Fuentes.qml:246
+msgid "Con datos en caché"
+msgstr "Cached data available"
+
+#: contents/ui/config/Fuentes.qml:246
+msgid "Sin datos en caché"
+msgstr "No cached data"
+
+#: contents/ui/config/Fuentes.qml:277 contents/ui/config/Fuentes.qml:492
+msgid "Añadir calendario externo"
+msgstr "Add external calendar"
+
+#: contents/ui/config/Fuentes.qml:290
+msgid "Editar calendario externo"
+msgstr "Edit external calendar"
+
+#: contents/ui/config/Fuentes.qml:297
+msgid "La URL debe empezar por http:// o https:// e incluir un servidor."
+msgstr "The URL must start with http:// or https:// and include a server."
+
+#: contents/ui/config/Fuentes.qml:327
+msgid ""
+"Origen de los calendarios y las efemérides. Gestiona aquí las fuentes "
+"externas, su prioridad y su activación; los calendarios automáticos tienen "
+"sus propias casillas."
+msgstr ""
+"Origin of calendars and ephemerides. Manage external sources, their priority"
+" and activation here; automatic calendars have their own checkboxes."
+
+#: contents/ui/config/Fuentes.qml:335
 msgid "Fuentes del sistema"
 msgstr "System sources"
 
-#: contents/ui/config/Fuentes.qml:65
+#: contents/ui/config/Fuentes.qml:344
 msgid ""
 "Los festivos y conmemoraciones regionales de KDE se generan durante la "
 "instalación a partir de la región configurada en el sistema y se usan en "
@@ -706,67 +756,121 @@ msgstr ""
 "KDE regional holidays and commemorations are generated during installation "
 "from the region configured on the system and are used in both calendars."
 
-#: contents/ui/config/Fuentes.qml:69
+#: contents/ui/config/Fuentes.qml:348
 msgid "Calendarios automáticos"
 msgstr "Automatic calendars"
 
-#: contents/ui/config/Fuentes.qml:74
+#: contents/ui/config/Fuentes.qml:353
 msgid "Usar los festivos del país del sistema (%1)"
 msgstr "Use the holidays of the system's country (%1)"
 
-#: contents/ui/config/Fuentes.qml:79
+#: contents/ui/config/Fuentes.qml:358
 msgid "Fases de la luna (Google Calendar)"
 msgstr "Moon phases (Google Calendar)"
 
-#: contents/ui/config/Fuentes.qml:85
+#: contents/ui/config/Fuentes.qml:364
 msgid "Añadir los festivos de otro país:"
 msgstr "Add the holidays of another country:"
 
-#: contents/ui/config/Fuentes.qml:87
+#: contents/ui/config/Fuentes.qml:366
 msgid "(ninguno)"
 msgstr "(none)"
 
-#: contents/ui/config/Fuentes.qml:90
+#: contents/ui/config/Fuentes.qml:369
 msgid "Añadir los festivos de otro país"
 msgstr "Add holidays from another country"
 
-#: contents/ui/config/Fuentes.qml:98
+#: contents/ui/config/Fuentes.qml:377
 msgid "Calendarios externos"
 msgstr "External calendars"
 
-#: contents/ui/config/Fuentes.qml:104
-msgid "Otros calendarios:"
-msgstr "Other calendars:"
-
-#: contents/ui/config/Fuentes.qml:109
-msgid "URLs de otros calendarios en formato ICS"
-msgstr "URLs of other calendars in ICS format"
-
-#: contents/ui/config/Fuentes.qml:119
+#: contents/ui/config/Fuentes.qml:386
 msgid ""
-"Una URL por línea (solo http:// o https://): se combinan tantos calendarios "
-"como quieras y se deduplican. Se descargan de forma segura, se validan y se "
-"guardan en caché seis horas. Cualquier calendario en formato ICS sirve: "
-"festivos de un país, efemérides astronómicas, tu calendario personal…"
+"Cada fuente se descarga de forma asíncrona, se valida y se guarda en caché. "
+"La categoría automática deja que el contenido decida; una categoría "
+"explícita se aplica a todos sus eventos."
 msgstr ""
-"One URL per line (only http:// or https://): as many calendars as you like "
-"are combined and deduplicated. They are downloaded securely, validated and "
-"cached for six hours. Any ICS calendar works: a country's holidays, "
-"astronomical ephemerides or your personal calendar…"
+"Each source is downloaded asynchronously, validated and cached. The "
+"automatic category lets the content decide; an explicit category applies to "
+"all its events."
 
-#: contents/ui/config/Fuentes.qml:123
+#: contents/ui/config/Fuentes.qml:392
+msgid "No hay calendarios externos añadidos."
+msgstr "No external calendars added."
+
+#: contents/ui/config/Fuentes.qml:422 contents/ui/config/Fuentes.qml:543
+msgid "Activar %1"
+msgstr "Enable %1"
+
+#: contents/ui/config/Fuentes.qml:449 contents/ui/config/Fuentes.qml:572
+msgid "Prioridad de %1"
+msgstr "Priority of %1"
+
+#: contents/ui/config/Fuentes.qml:454
+msgid "Actualizar"
+msgstr "Update"
+
+#: contents/ui/config/Fuentes.qml:460
+msgid "Editar"
+msgstr "Edit"
+
+#: contents/ui/config/Fuentes.qml:465
+msgid "Eliminar"
+msgstr "Delete"
+
+#: contents/ui/config/Fuentes.qml:497
 msgid "Calendarios propios"
 msgstr "Own calendars"
 
-#: contents/ui/config/Fuentes.qml:132
+#: contents/ui/config/Fuentes.qml:506
 msgid ""
-"La colección de calendarios ICS del proyecto se incorporará mediante el "
-"manifiesto de fuentes. La lista de administración con nombre, prioridad, "
-"estado y última actualización se añadirá con ese registro."
+"Los calendarios propios se incorporan desde calendarios/manifiesto.json. "
+"Aquí puedes habilitarlos y ajustar su prioridad; su nombre y su categoría "
+"salen del manifiesto."
 msgstr ""
-"The project's collection of ICS calendars will be added through the source "
-"manifest. The management list with name, priority, status and last update "
-"will be added with that registry."
+"Own calendars are added from calendarios/manifiesto.json. Here you can "
+"enable them and adjust their priority; their name and category come from the"
+" manifest."
+
+#: contents/ui/config/Fuentes.qml:512
+msgid "No hay calendarios propios instalados."
+msgstr "No own calendars installed."
+
+#: contents/ui/config/Fuentes.qml:615
+msgid "Nombre"
+msgstr "Name"
+
+#: contents/ui/config/Fuentes.qml:619
+msgid "Calendario de…"
+msgstr "Calendar…"
+
+#: contents/ui/config/Fuentes.qml:622
+msgid "URL del ICS"
+msgstr "ICS URL"
+
+#: contents/ui/config/Fuentes.qml:630
+msgid "Categoría"
+msgstr "Category"
+
+#: contents/ui/config/Fuentes.qml:641
+msgid "Prioridad"
+msgstr "Priority"
+
+#: contents/ui/config/Fuentes.qml:650
+msgid "Actualizar cada (horas)"
+msgstr "Refresh every (hours)"
+
+#: contents/ui/config/Fuentes.qml:661
+msgid "Fuente habilitada"
+msgstr "Source enabled"
+
+#: contents/ui/config/Fuentes.qml:678
+msgid "Cancelar"
+msgstr "Cancel"
+
+#: contents/ui/config/Fuentes.qml:683
+msgid "Guardar"
+msgstr "Save"
 
 #: contents/ui/config/HoraFecha.qml:23 contents/ui/config/HoraFecha.qml:32
 msgid "Automático (según el idioma)"

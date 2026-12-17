@@ -241,10 +241,16 @@ nativo mantiene el estilo de KDE.
 
 | Ajuste | Para qué sirve |
 |---|---|
-| Eventos civiles y festivos | Festivos y días civiles de los calendarios y de la región de KDE |
-| Celebraciones y conmemoraciones | Muestra las celebraciones de las fuentes activas |
+| Festivos oficiales | Días festivos oficiales de la región y de los calendarios que los declaran |
+| Conmemoraciones nacionales | Días conmemorativos civiles y escolares |
+| Celebraciones culturales | Celebraciones culturales y populares |
+| Celebraciones religiosas | Celebraciones religiosas |
+| Fechas internacionales | Días internacionales o mundiales |
+| Fases lunares | Fases de los calendarios activos y cuartos calculados |
+| Equinoccios y solsticios | Cambios de estación y fenómenos astronómicos puntuales |
+| Eventos astronómicos | Eclipses, meteoros y otros eventos astronómicos puntuales |
 | Efemérides históricas | Aniversarios y conmemoraciones históricas de las fuentes activas |
-| Fases lunares y estaciones | Muestra fases, solsticios y equinoccios, incluidos los cuartos calculados |
+| Eventos personales (preparada) | Calendarios propios, todavía no disponibles |
 | Otras efemérides de los calendarios añadidos | Muestra el resto de acontecimientos de las fuentes externas |
 | Añadir también la fase lunar calculada | Añade los cuartos lunares calculados a marcadores y detalles; no repite la fase si una fuente externa ya la trae |
 
@@ -252,8 +258,10 @@ La categoría **Eventos personales** queda preparada para los calendarios propio
 se muestra deshabilitada y no presenta datos ficticios. Las demás categorías ya
 tienen fuentes reales y alimentan tanto los detalles como los marcadores.
 Los valores antiguos de `tiposEfemerides` (`festivos`, `celebraciones`,
-`lunares`, `estaciones`, `otras`) se siguen leyendo: la página los muestra
-mapeados y, al tocar una casilla, guarda ya los tokens canónicos.
+`lunares`, `estaciones`, `otras`) y los intermedios de la Fase 4 (`civil`,
+`celebracion`, `astronomico`, `historico`, `personal`, `otro`) se siguen
+leyendo: la página los muestra mapeados y, al tocar una casilla, guarda ya los
+tokens canónicos granulares.
 
 ### Pestaña «Fuentes de calendarios»
 
@@ -262,14 +270,16 @@ mapeados y, al tocar una casilla, guarda ya los tokens canónicos.
 | Fuentes del sistema | Información de los festivos regionales de KDE generados en la instalación |
 | Usar los festivos del país del sistema | Descarga los calendarios de festivos de la región de KDE |
 | Fases de la luna (Google Calendar) | Añade el calendario de fases lunares |
-| Añadir los festivos de otro país | Añade los calendarios de festivos de ese país |
-| Otros calendarios | Una URL ICS por línea; se combinan y deduplican |
-| Calendarios propios | Información de la colección futura de calendarios ICS del proyecto |
+| Añadir los festivos de otro país | Añade los calendarios de festivos de ese país como fuentes externas |
+| Calendarios externos | Lista con nombre, URL, categoría, prioridad, estado, última actualización y acciones para añadir, editar, actualizar, activar o eliminar |
+| Calendarios propios | Lista de los ICS del manifiesto con su versión, licencia, categoría, activación y prioridad |
 
-La lista definitiva de administración de fuentes (nombre, origen, categoría,
-activación, prioridad, estado, última actualización y acciones) se incorporará con
-el registro central de fuentes. Hasta entonces, las URLs externas se editan en el
-campo de texto y se validan y guardan en caché por fuente.
+Las fuentes externas ya no se editan como un bloque de URLs. Se guardan en el
+registro `fuentesCalendario` y cada una puede tener categoría, prioridad e
+intervalo de actualización. La lista antigua `externalCalendarUrls` se migra de
+forma idempotente la primera vez que se abre la página y se mantiene sincronizada
+con las fuentes activas para no romper versiones anteriores. El estado y la fecha
+de la última actualización se leen de la caché compartida.
 
 ### Pestaña «Donaciones»
 
@@ -439,18 +449,18 @@ Todo esto vive en la pestaña **Fuentes de calendarios** de los ajustes del widg
 
 Se admiten **varios calendarios a la vez** (se combinan y se deduplican). En la
 pestaña *Fuentes de calendarios* hay una casilla para los festivos del país del sistema, otra
-para las fases de la luna y un campo para añadir los que quieras, una URL por
-línea:
+para las fases de la luna y una lista para administrar las fuentes externas:
 
 | Fuente | Cómo se obtiene | Para qué |
 |---|---|---|
 | Festivos del país | Google Calendar y Apple (ICS), según el país del locale del sistema | Festivos oficiales y días como el Día de la Raza o los Fieles Difuntos |
 | Fases de la luna | Google Calendar (ICS), independiente del país | Cuarto creciente, luna llena, luna nueva… con su hora |
-| Los tuyos | Una URL por línea en la configuración | Cualquier ICS: otro país, efemérides astronómicas, tu calendario |
+| Los tuyos | Lista de fuentes externas del registro | Cualquier ICS: otro país, efemérides astronómicas, tu calendario |
 
 Los festivos del país y las fases de la luna vienen **activados por defecto**. Se
 descargan de forma asíncrona por HTTP/HTTPS, sin comandos de shell, con validación
-de URL y de contenido y con **seis horas de caché local por fuente**. Si una
+de URL y de contenido y con **caché local por fuente** (seis horas por defecto,
+configurable con el intervalo de cada fuente). Si una
 fuente falla se conserva su último ICS válido y las demás siguen funcionando; sin
 conexión se sigue teniendo lo calculado y lo que ya estaba en la caché.
 Por seguridad, de momento solo se admiten URLs `http://` y `https://`; los
@@ -463,12 +473,17 @@ del día y en los marcadores del calendario:
 
 | Categoría | Origen |
 |---|---|
-| Eventos civiles y festivos | ICS de calendarios de festivos o con descripción de festivo; entradas `public`/`civil` de KDE |
-| Celebraciones y conmemoraciones | ICS con descripción de celebración; entradas culturales, religiosas y escolares de KDE |
-| Efemérides históricas | ICS con descripción histórica; entradas `commemorative` de KDE |
-| Fases lunares y estaciones | Calendario de fases, estaciones calculadas y cuartos calculados opcionales |
-| Otras efemérides | ICS que no encaja en ninguna de las categorías anteriores |
+| Festivos oficiales | Entradas `public` de KDE; ICS con descripción de festivo oficial; categoría propia documentada |
+| Conmemoraciones nacionales | Entradas civiles/escolares de KDE; ICS de calendarios de festivos sin indicación de festivo oficial |
+| Celebraciones culturales | Entradas culturales de KDE; ICS con celebración sin indicios religiosos ni históricos |
+| Celebraciones religiosas | Entradas religiosas de KDE; ICS con indicios religiosos en título o descripción |
+| Fechas internacionales | Títulos «Día Internacional»/«Día Mundial»; entradas civiles o escolares con ese título |
+| Efemérides históricas | Entradas `commemorative` de KDE; ICS con descripción histórica o aniversario |
+| Fases lunares | Calendario de fases y cuartos calculados opcionales |
+| Equinoccios y solsticios | Estaciones calculadas; ICS con equinoccio/solsticio en el título |
+| Eventos astronómicos | ICS con eclipses, meteoros u otros fenómenos astronómicos puntuales |
 | Eventos personales (preparada) | Calendarios propios, todavía no disponibles |
+| Otras efemérides | ICS que no encaja en ninguna de las categorías anteriores |
 
 ### Gestor central de acontecimientos
 
@@ -476,31 +491,52 @@ del día y en los marcadores del calendario:
 futuros consumidores. Combina:
 
 - los calendarios ICS, con su procedencia por URL;
+- los calendarios propios incrustados o remotos del manifiesto;
+- las fuentes externas del registro, con su categoría, prioridad y caducidad;
 - los festivos y conmemoraciones regionales de KDE;
 - las estaciones calculadas;
 - los cuatro cuartos lunares calculados, si se activa esa opción.
 
 Cada ficha normalizada conserva UID, `RECURRENCE-ID`, regla, zona horaria,
-duración y varias fuentes. La combinación usa `contents/js/eventos.js` y
-`contents/js/recurrencia.js`:
+duración, estado, país, región, idioma, evento original, fuente, prioridad,
+metadatos `X-RELOJPLUS-*` y varias fuentes. La combinación usa
+`contents/js/eventos.js` y `contents/js/recurrencia.js`:
 
 - un mismo UID y `RECURRENCE-ID` identifican la misma ocurrencia;
 - una fase o estación tiene una clave semántica propia;
 - si no hay identidad fuerte se compara título, inicio, fin y carácter de todo el
   día. Dos fichas con descripciones no vacías distintas no se fusionan, para no
   esconder acontecimientos diferentes que solo comparten título y fecha;
+- dos citas de la categoría personal con UID distintos no se fusionan por
+  parecido, y dos `X-RELOJPLUS-EVENT-ID` distintos tampoco;
 - las fuentes ganadoras se guardan en `fuentes` y no se pierde su procedencia;
+- para elegir la ficha principal se evalúa la prioridad **de la categoría final**
+  del grupo: KDE tiene prioridades propias por categoría (por ejemplo 100 en
+  festivos oficiales), las estaciones y fases calculadas tienen prioridades
+  menores que sus equivalentes astronómicos, y las fuentes propias o registradas
+  usan la prioridad del manifiesto o del registro. Si no hay prioridades se
+  conserva el orden de llegada;
 - los eventos de varios días alimentan todos los días que abarcan (`DTEND` es
   exclusivo, como en iCalendar);
+- el analizador reconoce `DURATION`, `STATUS` (los cancelados no se publican),
+  `SEQUENCE`, `LAST-MODIFIED`, `RDATE`, `RECURRENCE-ID`, `TZID`, `CATEGORIES`
+  y metadatos `X-RELOJPLUS-*` (`CATEGORY`, `COUNTRY`, `REGION`, `EVENT-ID`,
+  `HISTORICAL-YEAR`, `SUBCATEGORY`, `LANGUAGE`);
 - las reglas anuales, mensuales, semanales y diarias con `COUNT`, `UNTIL`,
-  `BYMONTH`, `BYMONTHDAY`, `BYDAY`, `EXDATE` y sobrescrituras
+  `BYMONTH`, `BYMONTHDAY`, `BYDAY`, `EXDATE`, `RDATE` y sobrescrituras
   `RECURRENCE-ID` se expanden en el rango consultado. `BYSETPOS` no está
-  implementado; `TZID` se interpreta como hora local y solo `Z` se trata como
-  UTC, porque QML no expone `QTimeZone`.
+  implementado; `TZID`/`VTIMEZONE` se interpretan como hora local y solo `Z` se
+  trata como UTC, porque QML no expone `QTimeZone`. `SEQUENCE` y
+  `LAST-MODIFIED` se conservan, pero la resolución fina entre dos
+  sobrescrituras del mismo evento queda pendiente.
+- la caducidad de cada fuente se toma de `actualizacionHoras` cuando está
+  indicada; si no, se mantienen las seis horas de la caché general.
 
 Los calendarios ICS ya no se clasifican por el mero hecho de ser añadidos a
-mano. Los patrones públicos de Google/Apple y las descripciones explícitas
-deciden la categoría; un calendario personal sin descripción cae en «Otras».
+mano. Los calendarios públicos de Google y Apple tampoco convierten todo en
+festivo oficial: una entrada sin descripción ni categoría propia cae en
+conmemoraciones, y el resto se clasifica por título, descripción o categoría
+propia. Un calendario personal sin descripción cae en «Otras».
 La fase calculada se omite cuando una fuente externa ya trae esa misma fase
 cerca de la fecha estimada, de modo que marcadores y detalles usan la misma
 fecha. El texto diario de la fase (`Fase de la luna: …`) se conserva como
@@ -615,13 +651,59 @@ permite consultarlos. Sus ficheros, eso sí, **van dentro de
 - `FestivosKde.qml` interpreta sus reglas: fechas fijas, enésimos días de la
   semana («tercer lunes de marzo»), relativas a la Pascua («easter minus 2») y
   «<día> after <fecha>». La categoría del fichero se traduce a la taxonomía del
-  panel: `public`/`civil` → eventos civiles; `commemorative` → efemérides
-  históricas; `cultural`/`religious`/`school` → celebraciones; `seasonal` se
-  descarta por ser un cambio de horario. Cada entrada conserva también el tipo
-  antiguo para no romper consumidores anteriores.
+  panel: `public` → festivos oficiales; `civil` → conmemoraciones o fechas
+  internacionales; `religious` → celebraciones religiosas; `cultural` →
+  celebraciones culturales; `school` → conmemoraciones o fechas internacionales;
+  `commemorative` → efemérides históricas; `seasonal` se descarta por ser un
+  cambio de horario. Cada entrada conserva también el tipo antiguo
+  (`festivos`/`celebraciones`) para no romper consumidores anteriores.
 
 Así los detalles del día incluyen lo mismo que marca el calendario de KDE, con el
 nombre completo.
+
+### Calendarios propios
+
+La colección futura de ICS del proyecto vive fuera del código de representación,
+en la carpeta `calendarios/`. El repositorio incluye un manifiesto **vacío** para
+no inventar hechos históricos o astronómicos:
+
+```text
+calendarios/
+    manifiesto.json
+    (subcarpetas por país, tema o astronomía con sus .ics)
+```
+
+Cada entrada del manifiesto tiene `id`, `nombre`, `descripcion`, `categoria`,
+`pais`, `idioma`, `formato`, `version`, `origen`, `url`, `archivoLocal`,
+`prioridad`, `actualizacionHoras`, `licencia` y `referencias`. Una fuente local
+usa `archivoLocal` relativo a `calendarios/`; una remota usa `url`. Si se indican
+ambas, se incrusta la copia local y no se descarga la URL.
+
+QML puro no puede leer archivos arbitrarios del sistema, así que
+`tools/generar_calendarios.py` valida el manifiesto y los ICS y los incrusta en
+`contents/js/calendariosPropios.js`. El instalador y `empaquetar.sh` ejecutan el
+generador; el widget nunca lee el `.ics` en tiempo de ejecución. Para añadir un
+calendario basta con colocar el archivo y su ficha en el manifiesto y volver a
+instalar: no se toca `main.qml`.
+
+```bash
+python3 tools/generar_calendarios.py
+```
+
+El generador rechaza rutas fuera de `calendarios/`, extensiones distintas de
+`.ics`, archivos sin `VCALENDAR`, categorías desconocidas, ids duplicados y URLs
+que no sean `http(s)`. No descarga nada durante la generación.
+
+Los metadatos propios opcionales de los eventos son
+`X-RELOJPLUS-CATEGORY`, `X-RELOJPLUS-COUNTRY`, `X-RELOJPLUS-REGION`,
+`X-RELOJPLUS-EVENT-ID`, `X-RELOJPLUS-HISTORICAL-YEAR`,
+`X-RELOJPLUS-SUBCATEGORY` y `X-RELOJPLUS-LANGUAGE`. Un ICS estándar sigue
+funcionando sin ellos. El año original se conserva aparte de la fecha de la
+instancia visible, para poder mostrar «en 1810…» y calcular los años transcurridos
+sin confundir el año histórico con el del calendario.
+
+Los calendarios propios aparecen en *Fuentes de calendarios*, donde se pueden
+activar y cambiar de prioridad; la categoría y el nombre se toman del manifiesto.
 
 ### El popup vuelve siempre al día de hoy
 
@@ -645,8 +727,8 @@ nada. Se usan dos fuentes públicas, las dos en formato ICS:
 
 Se piden los dos y se combinan: si uno no existe o no trae eventos, no pasa nada,
 y lo que venga repetido se deduplica. En *Fuentes de calendarios* se puede desactivar el
-automático, añadir los festivos de otro país del desplegable o pegar cualquier
-URL.
+automático, añadir los festivos de otro país del desplegable o añadir cualquier
+URL como fuente externa.
 
 Las casillas son **independientes**: desmarcar los festivos del país no quita las
 fases lunares ni los calendarios añadidos a mano. Costó un arreglo, porque el
@@ -769,6 +851,10 @@ org.daniel.relojplus/
 ├── Messages.sh                       # extrae los textos traducibles
 ├── po/                               # plantilla .pot y traducciones .po
 ├── tools/kde_festivos.py             # genera los festivos de la región
+├── calendarios/
+│   ├── manifiesto.json               # manifiesto vacío de la colección futura
+│   └── LEEME.md                      # estructura y proceso de incorporación
+├── tools/generar_calendarios.py      # valida e incrusta los ICS propios
 ├── tests/
 │   ├── tst_hover.qml                 # reloj, modo compacto, tipografía, alineación
 │   ├── tst_clima.qml                 # WMO, iconos, vista, tooltip e interacción
@@ -786,6 +872,9 @@ org.daniel.relojplus/
 │   ├── tst_gestor_eventos.qml        # gestor central, taxonomía y deduplicación
 │   ├── tst_recurrencia.qml           # RRULE, EXDATE y sobrescrituras
 │   ├── tst_eventos_config.qml        # migración de los filtros de categorías
+│   ├── tst_fuentes_config.qml        # registro de fuentes y migración de URLs
+│   ├── tst_registro.qml              # módulo puro de registro de fuentes
+│   ├── test_calendarios_propios.py   # validador y generador de calendarios
 │   ├── check_autoajuste.qml          # comprueba que no hay ciclos de bindings
 │   ├── check_tooltip.qml             # muestra los textos exactos del tooltip
 │   ├── check_calendario.qml          # dice qué calendario usa el popup (nativo o propio)
@@ -796,11 +885,13 @@ org.daniel.relojplus/
 │   └── render_tooltip.qml            # herramienta: tooltip a PNG (comprobar el centrado)
 └── contents/
     ├── config/
-    │   ├── main.xml                  # esquema KConfigXT: los 50 ajustes
+    │   ├── main.xml                  # esquema KConfigXT: los 51 ajustes
     │   └── config.qml                # declara las 9 pestañas del diálogo
     ├── js/
     │   ├── clima.js                  # clasificación de códigos WMO
     │   ├── eventos.js                # taxonomía, normalización y deduplicación
+    │   ├── registro.js               # registro de fuentes y migración
+    │   ├── calendariosPropios.js     # plantilla/generado de los ICS propios
     │   ├── fasesLunares.js           # cálculo local de los cuartos lunares
     │   ├── festivosKde.js            # plantilla vacía; el instalador la rellena por región
     │   ├── recurrencia.js            # expansión de RRULE

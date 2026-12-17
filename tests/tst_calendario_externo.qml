@@ -489,4 +489,60 @@ TestCase {
         compare(utc[0].inicio.getUTCHours(), 9, "hora UTC");
     }
 
+    function test_16_duracion_estado_y_propiedades_relojplus() {
+        const ics2 = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "UID:evento-2@example.test",
+            "DTSTART:20261120T090000",
+            "DURATION:PT1H30M",
+            "STATUS:CANCELLED",
+            "SEQUENCE:4",
+            "LAST-MODIFIED:20261101T120000Z",
+            "SUMMARY:Evento con metadatos propios",
+            "X-RELOJPLUS-CATEGORY:efemerides_historicas",
+            "X-RELOJPLUS-COUNTRY:MX",
+            "X-RELOJPLUS-REGION:MX-CMX",
+            "X-RELOJPLUS-EVENT-ID:ev-1",
+            "X-RELOJPLUS-HISTORICAL-YEAR:1810",
+            "X-RELOJPLUS-SUBCATEGORY:independencia",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+        const eventos = externo.analizar(ics2);
+        compare(eventos.length, 1, "un evento");
+        const evento = eventos[0];
+        compare(evento.fin.getTime() - evento.inicio.getTime(), 90 * 60 * 1000,
+                "DURATION se convierte en fin");
+        compare(evento.estado, "CANCELLED", "STATUS");
+        compare(evento.secuencia, 4, "SEQUENCE");
+        compare(evento.ultimaModificacion.getUTCFullYear(), 2026, "LAST-MODIFIED");
+        compare(evento.categoria, "efemerides_historicas", "X-RELOJPLUS-CATEGORY");
+        compare(evento.pais, "MX", "X-RELOJPLUS-COUNTRY");
+        compare(evento.region, "MX-CMX", "X-RELOJPLUS-REGION");
+        compare(evento.idExterno, "ev-1", "X-RELOJPLUS-EVENT-ID");
+        compare(evento.historicalYear, 1810, "X-RELOJPLUS-HISTORICAL-YEAR");
+        compare(evento.subcategoria, "independencia", "X-RELOJPLUS-SUBCATEGORY");
+        compare(evento.metadatos["X-RELOJPLUS-CATEGORY"],
+                "efemerides_historicas", "propiedades conservadas");
+    }
+
+    function test_17_caducidad_por_fuente() {
+        const urlA = "https://example.test/cal_a.ics";
+        const urlB = "https://example.test/cal_b.ics";
+        transporte.respuestas[urlA] = { texto: icsA };
+        transporte.respuestas[urlB] = { texto: icsB };
+        externo.urls = [urlA, urlB];
+        externo.caducidades = ({ "https://example.test/cal_a.ics": 1 });
+        tryVerify(function () { return externo.fuentes.length === 2; }, 2000);
+        wait(50);
+        for (let i = 0; i < externo.fuentes.length; ++i) {
+            const fuente = externo.fuentes[i];
+            compare(fuente.caducidadMs,
+                    String(fuente.url).indexOf("cal_a") >= 0
+                    ? 3600000 : 6 * 3600000,
+                    "cada fuente usa su intervalo");
+        }
+    }
+
 }

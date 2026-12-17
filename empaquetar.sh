@@ -25,6 +25,12 @@ cp "$SRC/LICENSE" "$TRABAJO/$NOMBRE/"
 cp "$SRC/README.md" "$TRABAJO/$NOMBRE/"
 cp -r "$SRC/contents" "$TRABAJO/$NOMBRE/"
 
+# Los calendarios propios se generan desde el manifiesto y se incrustan en el
+# paquete. El widget no necesita la carpeta fuente en tiempo de ejecución.
+python3 "$SRC/tools/generar_calendarios.py" \
+    --manifiesto "$SRC/calendarios/manifiesto.json" \
+    --salida "$TRABAJO/$NOMBRE/contents/js/calendariosPropios.js"
+
 # Los festivos de KDE son por región: en el paquete van vacíos.
 cat > "$TRABAJO/$NOMBRE/contents/js/festivosKde.js" <<'JS'
 /*

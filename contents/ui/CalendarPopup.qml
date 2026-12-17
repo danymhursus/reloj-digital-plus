@@ -24,6 +24,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import "lib"
 import "../js/eventos.js" as Eventos
+import "../js/calendariosPropios.js" as Propios
 
 Item {
     id: popup
@@ -45,9 +46,18 @@ Item {
     /** Calendarios externos de efemérides en formato ICS (lista vacía = ninguno). */
     property var urlsCalendarios: []
 
+    /** Calendarios propios ya resueltos desde el manifiesto. */
+    property var fuentesPropias: Propios.calendarios
+
+    /** Metadatos de las fuentes externas registradas. */
+    property var fuentesExternas: []
+
     /** Categorías que se despliegan en el panel de detalles y en los marcadores. */
-    property var categoriasActivas: ["civil", "celebracion", "astronomico",
-                                     "historico", "otro"]
+    property var categoriasActivas:
+        ["festivos_oficiales", "conmemoraciones", "celebraciones_culturales",
+         "celebraciones_religiosas", "fechas_internacionales",
+         "efemerides_historicas", "fases_lunares", "estaciones",
+         "eventos_astronomicos", "otros"]
 
     /** Usar también los plugins de KDE para marcar los días del calendario. */
     property bool marcarConKde: false
@@ -136,7 +146,7 @@ Item {
         // La fase del día se conserva como información adicional. En los días
         // con un cuarto concreto ya hay una línea de evento más precisa.
         if (popup.mostrarFaseCalculada
-                && gestorCentral.categoriaVisible("astronomico")
+                && gestorCentral.categoriaVisible("fases_lunares")
                 && !popup.hayFaseLunar(eventos)) {
             lista.push(i18n("Fase de la luna: %1",
                             rejillaPropia.nombreFaseLunar(dia)));
@@ -287,6 +297,8 @@ Item {
         id: gestorCentral
         objectName: "gestorEventosCentral"
         urls: popup.urlsCalendarios
+        fuentesPropias: popup.fuentesPropias
+        fuentesExternas: popup.fuentesExternas
         categoriasActivas: popup.categoriasActivas
         mostrarFaseCalculada: popup.mostrarFaseCalculada
     }

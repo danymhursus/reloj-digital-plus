@@ -70,6 +70,9 @@
         <entry name="externalCalendarUrls" type="String">
             <default></default>
         </entry>
+        <entry name="fuentesCalendario" type="String">
+            <default></default>
+        </entry>
         <entry name="mostrarFasesLunares" type="Bool">
             <default>true</default>
         </entry>
@@ -80,7 +83,7 @@
             <default>false</default>
         </entry>
         <entry name="tiposEfemerides" type="String">
-            <default>civil,celebracion,astronomico,historico,otro</default>
+            <default>festivos_oficiales,conmemoraciones,celebraciones_culturales,celebraciones_religiosas,fechas_internacionales,efemerides_historicas,fases_lunares,estaciones,eventos_astronomicos,otros</default>
         </entry>
         <entry name="mostrarFaseCalculada" type="Bool">
             <default>false</default>
