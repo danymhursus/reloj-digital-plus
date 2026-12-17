@@ -545,6 +545,27 @@ cerca de la fecha estimada, de modo que marcadores y detalles usan la misma
 fecha. El texto diario de la fase (`Fase de la luna: …`) se conserva como
 información adicional cuando no hay un cuarto concreto ese día.
 
+### Rendimiento y caché
+
+- Hay **un solo gestor** para el popup, los detalles y el tooltip; el tooltip ya
+  no crea una segunda instancia de las fuentes.
+- Las consultas por intervalo se guardan en una caché con versión. Una consulta
+  de un día completo calienta el mes; los marcadores del mes y los detalles del
+  día se derivan de la misma expansión. Las consultas contenidas se filtran sin
+  volver a expandir recurrencias ni a fusionar fuentes.
+- La invalidación ocurre al cambiar fuentes, filtros, datos descargados,
+  calendarios propios, festivos de KDE o preferencias de cálculo. Una consulta
+  normal no incrementa la versión ni invalida nada.
+- Los ICS externos se analizan cuando cambia su texto y los propios cuando cambia
+  el manifiesto; seleccionar una fecha no vuelve a analizar archivos.
+- La lista de URLs efectivas solo reconstruye las fuentes si cambia de verdad;
+  un cambio de prioridad, categoría o intervalo no reinicia las descargas.
+- El resumen de acontecimientos del tooltip se recalcula una vez por minuto, no
+  en cada segundo del reloj. El próximo evento se busca con la misma caché de
+  intervalos.
+- La caché de intervalos es de memoria y se reconstruye al iniciar la sesión; la
+  caché persistente de los ICS sigue siendo la de cada fuente.
+
 ### Las fases lunares se traducen y se explican
 
 El calendario de fases de Google titula sus eventos en inglés y **con la hora en

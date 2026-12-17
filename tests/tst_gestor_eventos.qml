@@ -16,6 +16,9 @@ TestCase {
     name: "GestorEventos"
     when: windowShown
 
+    /** Unión de prueba: debe actualizarse cuando cambia la versión del gestor. */
+    property int conteoDia: gestor.eventosDelDia(new Date(2026, 8, 16)).length
+
     GestorEventos {
         id: gestor
     }
@@ -624,5 +627,43 @@ TestCase {
         compare(Eventos.grupoDeCategoria("fechas_internacionales"), "celebraciones",
                 "las fechas internacionales van con las celebraciones");
         compare(Eventos.grupoDeCategoria("otros"), "otras", "resto");
+    }
+
+    function test_23_cache_y_actualizacion_de_las_uniones() {
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Evento en caché", new Date(2026, 8, 16), {
+                origen: urlPersonal, uid: "cache-1"
+            })
+        ];
+        tryCompare(caso, "conteoDia", 1, 2000);
+
+        gestor.eventosDelDia(new Date(2026, 8, 16));
+        gestor.marcadoresDelMes(2026, 8);
+        const version = gestor.versionDatos;
+        gestor.eventosDelDia(new Date(2026, 8, 16));
+        compare(gestor.versionDatos, version, "consultar no invalida la caché");
+
+        gestor.fuenteExterna.eventos = [];
+        tryCompare(caso, "conteoDia", 0, 2000);
+        verify(gestor.versionDatos > version,
+               "cambiar los datos invalida la caché y la unión");
+    }
+
+    function test_24_el_filtro_invalida_marcadores_y_uniones() {
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Evento filtrado", new Date(2026, 8, 16), {
+                origen: urlPersonal, uid: "filtro-1"
+            })
+        ];
+        tryCompare(caso, "conteoDia", 1, 2000);
+        const marcas = gestor.marcadoresDelMes(2026, 8);
+        verify(marcas["2026-9-16"].indexOf("otros") >= 0, "el día está marcado");
+
+        gestor.categoriasActivas = ["fases_lunares"];
+        tryCompare(caso, "conteoDia", 0, 2000);
+        compare(Object.keys(gestor.marcadoresDelMes(2026, 8)).length, 0,
+                "los marcadores también se recalculan");
+        compare(gestor.eventosDelDia(new Date(2026, 8, 16)).length, 0,
+                "el filtro se aplica sin leer la caché antigua");
     }
 }

@@ -39,6 +39,16 @@ Item {
     /** Caché de los ICS propios incrustados, ya analizados y con su fuente. */
     property var propiosCache: []
 
+    /**
+     * Revisión de los datos combinados. Las vistas la leen al consultar el
+     * gestor: así sus uniones se recalculan cuando cambian fuentes o filtros.
+     */
+    property int versionDatos: 0
+
+    /** Cachés de intervalos y de marcadores; se vacían al invalidar. */
+    property var _cacheRangos: []
+    property var _cacheMarcadores: ({})
+
     /** Fuentes que deben clasificarse como festivos aunque no lo digan sus eventos. */
     property var origenesFestivos: []
 
@@ -117,6 +127,16 @@ Item {
         id: luna
     }
 
+    Connections {
+        target: externo
+        function onEventosChanged() { gestor._invalidarCache(); }
+    }
+
+    Connections {
+        target: festivosKde
+        function onEntradasChanged() { gestor._invalidarCache(); }
+    }
+
     Component.onCompleted: {
         gestor._recalcularUrls();
         gestor._recalcularPropios();
@@ -126,7 +146,19 @@ Item {
         gestor._recalcularUrls();
         gestor._recalcularPropios();
     }
-    onFuentesExternasChanged: gestor._recalcularUrls()
+    onFuentesExternasChanged: {
+        gestor._recalcularUrls();
+        gestor._invalidarCache();
+    }
+    onCategoriasActivasChanged: gestor._invalidarCache()
+    onMostrarFaseCalculadaChanged: gestor._invalidarCache()
+    onOrigenesFestivosChanged: gestor._invalidarCache()
+
+    function _invalidarCache() {
+        gestor._cacheRangos = [];
+        gestor._cacheMarcadores = ({});
+        gestor.versionDatos += 1;
+    }
 
     function _entradaHabilitada(entrada) {
         return !!entrada && entrada.habilitada !== false;
@@ -140,6 +172,16 @@ Item {
         return clavesA.every(function (clave) {
             return Object.prototype.hasOwnProperty.call(b, clave) && a[clave] === b[clave];
         });
+    }
+
+    function _mismaLista(a, b) {
+        if (!a || !b || a.length !== b.length)
+            return false;
+        for (let i = 0; i < a.length; ++i) {
+            if (a[i] !== b[i])
+                return false;
+        }
+        return true;
     }
 
     function _recalcularUrls() {
@@ -164,7 +206,10 @@ Item {
             if (gestor._entradaHabilitada(entrada))
                 agregar(entrada.url);
         }
-        gestor.urlsEfectivas = lista;
+        if (!gestor._mismaLista(gestor.urlsEfectivas, lista)) {
+            gestor.urlsEfectivas = lista;
+            gestor._invalidarCache();
+        }
 
         const caducidades = {};
         for (let i = 0; gestor.fuentesPropias && i < gestor.fuentesPropias.length; ++i) {
@@ -248,6 +293,7 @@ Item {
             cache.push({ entrada: entrada, fuente: fuente, eventos: eventos });
         }
         gestor.propiosCache = cache;
+        gestor._invalidarCache();
     }
 
     function _propioRemoto(evento) {
@@ -532,34 +578,112 @@ Item {
         });
     }
 
-    /** Eventos activos que se solapan con [desde, hasta), ya filtrados y fusionados. */
+    function _esDiaCompleto(desde, hasta) {
+        const dia = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate());
+        const siguiente = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate() + 1);
+        return desde.getTime() === dia.getTime() && hasta.getTime() === siguiente.getTime();
+    }
+
+    function _buscarCache(desde, hasta) {
+        for (let i = 0; i < gestor._cacheRangos.length; ++i) {
+            const entrada = gestor._cacheRangos[i];
+            if (entrada.inicio.getTime() <= desde.getTime()
+                    && entrada.hasta.getTime() >= hasta.getTime())
+                return entrada;
+        }
+        return null;
+    }
+
+    function _guardarCache(inicio, hasta, eventos) {
+        const restantes = [];
+        for (let i = 0; i < gestor._cacheRangos.length; ++i) {
+            const entrada = gestor._cacheRangos[i];
+            const contenida = inicio.getTime() <= entrada.inicio.getTime()
+                              && hasta.getTime() >= entrada.hasta.getTime();
+            if (!contenida)
+                restantes.push(entrada);
+        }
+        restantes.push({
+            inicio: new Date(inicio.getTime()),
+            hasta: new Date(hasta.getTime()),
+            eventos: eventos
+        });
+        // Unos pocos intervalos bastan para la agenda, el mes y el tooltip.
+        if (restantes.length > 8)
+            restantes.splice(0, restantes.length - 8);
+        // Se modifica el array en sitio: asignar la propiedad desde una unión
+        // QML sería detectado como un ciclo de enlace.
+        const cache = gestor._cacheRangos;
+        cache.splice(0, cache.length);
+        for (let i = 0; i < restantes.length; ++i)
+            cache.push(restantes[i]);
+    }
+
+    function _filtrarRango(eventos, desde, hasta) {
+        const salida = [];
+        for (let i = 0; eventos && i < eventos.length; ++i) {
+            if (Eventos.eventoEnRango(eventos[i], desde, hasta))
+                salida.push(eventos[i]);
+        }
+        return salida;
+    }
+
+    /**
+     * Eventos activos que se solapan con [desde, hasta), ya filtrados y
+     * fusionados. El resultado se cachea por intervalo; una consulta de un día
+     * completo calienta el mes y las consultas contenidas se filtran sin volver
+     * a expandir recurrencias ni a fusionar fuentes.
+     */
     function eventosEnRango(desde, hasta) {
+        // Leer la versión forma parte de la dependencia de las uniones QML.
+        const version = gestor.versionDatos;
         if (!desde || !hasta || isNaN(desde.getTime()) || isNaN(hasta.getTime())
                 || hasta.getTime() <= desde.getTime())
             return [];
 
+        const entrada = gestor._buscarCache(desde, hasta);
+        if (entrada) {
+            if (entrada.inicio.getTime() === desde.getTime()
+                    && entrada.hasta.getTime() === hasta.getTime())
+                return entrada.eventos;
+            return gestor._filtrarRango(entrada.eventos, desde, hasta);
+        }
+
+        let inicio = desde;
+        let fin = hasta;
+        if (gestor._esDiaCompleto(desde, hasta)) {
+            inicio = new Date(desde.getFullYear(), desde.getMonth(), 1);
+            fin = new Date(desde.getFullYear(), desde.getMonth() + 1, 1);
+        }
+
         const combinados = [];
-        const externos = gestor._eventosExternosEnRango(desde, hasta);
+        const externos = gestor._eventosExternosEnRango(inicio, fin);
         for (let i = 0; i < externos.length; ++i)
             combinados.push(externos[i]);
 
-        const propios = gestor._eventosPropiosEnRango(desde, hasta);
+        const propios = gestor._eventosPropiosEnRango(inicio, fin);
         for (let i = 0; i < propios.length; ++i)
             combinados.push(propios[i]);
 
-        const deKde = gestor._eventosKdeEnRango(desde, hasta);
+        const deKde = gestor._eventosKdeEnRango(inicio, fin);
         for (let i = 0; i < deKde.length; ++i)
             combinados.push(deKde[i]);
 
-        const deEstaciones = gestor._eventosEstacionesEnRango(desde, hasta);
+        const deEstaciones = gestor._eventosEstacionesEnRango(inicio, fin);
         for (let i = 0; i < deEstaciones.length; ++i)
             combinados.push(deEstaciones[i]);
 
-        const deFases = gestor._eventosFasesEnRango(desde, hasta);
+        const deFases = gestor._eventosFasesEnRango(inicio, fin);
         for (let i = 0; i < deFases.length; ++i)
             combinados.push(deFases[i]);
 
-        return gestor._ordenar(gestor._filtrarCategorias(Eventos.fusionar(combinados)));
+        const resultado = gestor._ordenar(
+                    gestor._filtrarCategorias(Eventos.fusionar(combinados)));
+        gestor._guardarCache(inicio, fin, resultado);
+
+        if (inicio.getTime() === desde.getTime() && fin.getTime() === hasta.getTime())
+            return resultado;
+        return gestor._filtrarRango(resultado, desde, hasta);
     }
 
     function eventosDelDia(fecha) {
@@ -576,12 +700,19 @@ Item {
      * tiene realmente eventos en los detalles.
      */
     function marcadoresDelMes(anio, mes) {
+        const version = gestor.versionDatos;
+        const claveMes = anio + "-" + mes;
+        if (gestor._cacheMarcadores[claveMes])
+            return gestor._cacheMarcadores[claveMes];
+
         const inicio = new Date(anio, mes, 1);
         const fin = new Date(anio, mes + 1, 1);
         const eventos = gestor.eventosEnRango(inicio, fin);
         const mapa = {};
-        if (eventos.length === 0)
+        if (eventos.length === 0) {
+            gestor._cacheMarcadores[claveMes] = mapa;
             return mapa;
+        }
 
         const ultimo = new Date(anio, mes + 1, 0).getDate();
         for (let dia = 1; dia <= ultimo; ++dia) {
@@ -598,6 +729,7 @@ Item {
             if (categorias.length > 0)
                 mapa[clave] = Eventos.ordenarCategorias(categorias);
         }
+        gestor._cacheMarcadores[claveMes] = mapa;
         return mapa;
     }
 
