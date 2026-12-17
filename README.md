@@ -28,16 +28,34 @@ funcionalidades exclusivas para quienes aportan.
 
 ## Cambios recientes
 
-### En preparación — apoyo mediante PayPal
+### 2.1.0 — eventos, fuentes propias y pronóstico
 
-- La página de aportaciones usa **PayPal.Me** como medio voluntario y retira la
-  integración anterior. La lógica centraliza la URL base, valida importes y
-  monedas y no procesa pagos ni hace consultas de red.
-- Se añadió la sección **Apoyar el proyecto**, con cantidades sugeridas,
-  cantidad libre, información de seguridad y accesos al repositorio, incidencias
-  y contribución.
-- El registro de cambios y `.github/FUNDING.yml` apuntan a la cuenta oficial de
-  PayPal. La versión del paquete no se ha modificado.
+- **Gestor central de acontecimientos**: calendarios ICS externos, festivos de
+  KDE, estaciones, fases lunares y calendarios propios se reúnen en un solo
+  modelo con taxonomía común, recurrencias (RRULE, excepciones y
+  sobrescrituras), deduplicación y caché por intervalos.
+- **Calendarios propios y fuentes**: manifiesto y registro de fuentes con
+  prioridad, categoría e idioma; festivos de KDE como una fuente más;
+  calendarios por país; generación e instalación de ICS propios. Las descargas
+  externas se validan y se limitan a URLs HTTP/HTTPS.
+- **Eventos personales**: la categoría está disponible para fuentes propias y
+  externas, con marcador de anillo.
+- **Calendario emergente**: marcadores de categoría por color y forma, tarjetas
+  individuales de acontecimientos con tooltip y detalles desplegables; la fecha
+  se muestra en una línea con día y número, sin encabezados de sección ni de
+  grupo. La barra vertical reserva su propio canal y el pronóstico queda debajo
+  del divisor. El popup vuelve a hoy al abrirse. La sección «Información del
+  día» deja de mostrarse; la fase lunar y la estación se conservan en el modelo.
+- **Pronóstico**: el proveedor compartido con el reloj solicita también cuatro
+  días diarios de Open-Meteo; el calendario muestra los tres posteriores a hoy
+  con icono, máxima y mínima. Se reutiliza la misma actualización, sin otra
+  consulta ni caché; la ubicación se muestra solo como ciudad y el aviso de
+  error aparece únicamente si los datos quedan desactualizados.
+- **Configuración y apoyo**: nueve pestañas por dominio con páginas de eventos y
+  fuentes, formularios y vistas previas unificados. La página de aportaciones
+  usa PayPal.Me; no se procesan pagos ni se almacenan datos financieros.
+- **Pruebas**: 208 pruebas QML (también a escala 2×) y 18 pruebas Python, con
+  integración continua en cada push.
 
 ### 2.0.0 — clima y nuevo diálogo de configuración
 
@@ -358,6 +376,13 @@ clave. La ubicación se busca con el geocodificador de Open-Meteo y se guarda co
 nombre y coordenadas; no se envía ninguna petición si el clima está desactivado o
 no hay ubicación. Se necesita conexión a internet.
 
+El bloque compacto del panel sigue mostrando el tiempo actual. El calendario
+emergente muestra el pronóstico de los próximos tres días con esta misma
+instancia: icono, máxima y mínima. El proveedor solicita el tiempo actual y
+cuatro días diarios y se usan los tres posteriores a hoy; no hay otra consulta,
+otro temporizador ni otra caché. En el pronóstico, la ubicación se muestra solo
+como ciudad, sin estado, región ni país.
+
 ### Estados e iconos
 
 El código WMO que devuelve Open-Meteo se clasifica en una condición y se dibuja
@@ -405,7 +430,8 @@ con un icono del tema de KDE:
 
 - El proveedor es fijo: Open-Meteo. No se selecciona el proveedor de KDE ni el
   plugin C++ del widget meteorológico oficial; así el widget sigue siendo QML
-  puro. Se obtiene el tiempo actual, no un pronóstico.
+  puro. El pronóstico se limita a los tres días siguientes y se muestra en el
+  calendario emergente; no hay pronóstico por horas.
 - La ubicación se elige con el buscador; no hay entrada manual de coordenadas.
 - El icono y la descripción dependen de las variantes que ofrezca el tema de
   iconos activo.
@@ -647,21 +673,24 @@ colores del tema de KDE (`contents/ui/lib/Material3.qml`):
 - **Surface / surfaceText** = fondo y texto del tema.
 - **surfaceVariantText** para etiquetas y días de otro mes;
 - **surfaceContainerLow / High / Highest** para la jerarquía tonal. El fondo del
-  popup es la superficie base y la tarjeta de detalles usa **surfaceContainerHigh**;
-  no lleva borde ni sombra.
+  popup es la superficie base; las tarjetas de acontecimientos usan
+  **surfaceContainer** y el pronóstico queda sobre la superficie base, sin borde
+  ni sombra.
 - Capas de estado del 8 % al pasar el cursor y del 12 % al pulsar.
 
 **Escala tipográfica**: `Material3.qml` define los roles Display, Headline,
 Title, Body y Label (con `labelLarge` como variante de Label para números de día
 y botones). Los tamaños se derivan de la fuente del tema para respetar el
-escalado de KDE. El mes y la fecha del día usan Title, las efemérides Body y la
-cabecera de días Label. Display y Headline quedan reservados para títulos
-grandes y no se usan en un popup compacto.
+escalado de KDE. El mes de la cuadrícula usa Title, la fecha de la cabecera (día
+y número) Headline, las tarjetas de acontecimientos Body y la cabecera de días
+Label. Display queda reservado para títulos grandes y no se usa en el popup.
 
 **Cuadrícula de 8 dp**: los tokens `space4`, `space8`, `space16`, `space24` y
-`space32` se usan en rellenos, separaciones y márgenes: 16 dp en la tarjeta de
-detalles, 8 dp entre secciones y 40 dp (5 × 8) en los botones de la cabecera.
-Los 4 dp quedan solo para ajustes finos, como los marcadores de categoría.
+`space32` se usan en rellenos, separaciones y márgenes: 16 dp en los márgenes
+exteriores y en la separación entre la fecha, la lista y el pronóstico; 10 dp en
+el interior de las tarjetas; 8 dp entre tarjetas; 16 dp entre las tarjetas y la
+barra de desplazamiento; y 40 dp (5 × 8) en los botones de la cabecera. Los 4 dp
+quedan solo para ajustes finos, como los marcadores de categoría.
 
 La cabecera tiene botones circulares para mes anterior y siguiente, un botón de
 texto «Hoy» (deshabilitado al 38 % cuando ya estás en el mes actual) y el mes con
@@ -680,15 +709,16 @@ normales del calendario. Tanto esos botones como las celdas de día tienen un
 **ripple animado** (`lib/M3Ripple.qml`) que crece desde el centro al pulsar y se
 desvanece al soltar; el color de la onda es el del contenido del control.
 
-El panel de detalles es una **tarjeta tonal** con esquinas redondeadas
-(`CalendarDetails.qml`): superficie `surfaceContainerHigh`, título Title y un
-contenido desplazable. Recibe acontecimientos estructurados, no una lista de
-textos ya resueltos, y los agrupa en **Información del día**, **Festivos**,
-**Conmemoraciones y celebraciones**, **Efemérides históricas**, **Astronomía**,
-**Eventos personales** y **Otras efemérides**. Los encabezados vacíos no se
-muestran. La información del día (fase lunar diaria y estación actual) va aparte
-de los acontecimientos puntuales, para no confundir una fase o una estación con
-un cuarto o un equinoccio. Los detalles ampliables —descripción, año original,
+El panel izquierdo (`CalendarDetails.qml`) recibe los acontecimientos
+estructurados. La fecha se muestra arriba en una sola línea con el día completo
+y el número; las tarjetas individuales conservan el marcador de categoría, dos
+líneas de texto, tooltip y botón de detalles. No se pintan encabezados de
+sección ni de agrupación: la clasificación queda en el orden y en el marcador
+(forma y color). La barra vertical reserva un canal propio de 8 dp más 16 dp de
+seguridad, de modo que las tarjetas no cambian de ancho. Debajo, separado por un
+divisor, se muestra el pronóstico de los próximos tres días. La información
+contextual (fase lunar y estación) sigue en la propiedad `informacion`, pero ya
+no se muestra en el panel. Los detalles ampliables —descripción, año original,
 años transcurridos, lugar, fuentes y enlace— se despliegan por evento.
 
 Este es un popup de calendario, no una aplicación con destinos: por eso no se
@@ -1010,7 +1040,7 @@ cubierto por pruebas y sus límites están documentados.
 
 ### Resultados de pruebas
 
-Actualmente pasan **201 pruebas QML**, también con `QT_SCALE_FACTOR=2`, y
+Actualmente pasan **208 pruebas QML**, también con `QT_SCALE_FACTOR=2`, y
 **18 pruebas Python**; `qmllint` no informa errores y las traducciones no tienen
 cadenas pendientes. La integración continua ejecuta todo ello en cada push o
 pull request.
@@ -1063,7 +1093,7 @@ descargas se simulan con un transporte falso.
 | Migración de preferencias anteriores | `tst_eventos_config`; `tst_fuentes_config` |
 | Tema claro y oscuro | `tst_tema` 01 y 02 |
 | Escalado HiDPI | pasada de CI con `QT_SCALE_FACTOR=2` |
-| Funcionalidades meteorológicas | `tst_clima` |
+| Funcionalidades meteorológicas | `tst_clima`; `tst_weather_forecast` |
 
 ### Con git y GitHub
 
@@ -1103,7 +1133,8 @@ org.daniel.relojplus/
 │   ├── tst_gestor_eventos.qml        # gestor central, taxonomía y deduplicación
 │   ├── tst_recurrencia.qml           # RRULE, EXDATE y sobrescrituras
 │   ├── tst_eventos_config.qml        # migración de los filtros de categorías
-│   ├── tst_calendar_details.qml      # agrupación y encabezados del panel de detalles
+│   ├── tst_weather_forecast.qml      # pronóstico, ciudad y estados del calendario
+│   ├── tst_calendar_details.qml      # fecha, tarjetas y geometría del panel
 │   ├── tst_evento_texto.qml          # formato común de eventos, fases y estaciones
 │   ├── tst_tooltip_eventos.qml       # resumen de acontecimientos del tooltip
 │   ├── tst_fuentes_config.qml        # registro de fuentes y migración de URLs
@@ -1139,13 +1170,14 @@ org.daniel.relojplus/
         ├── MainView.qml              # composición reloj + clima y giro del panel
         ├── ClockView.qml             # reloj: refresco, tamaños, composición
         ├── ClockLabel.qml            # un Text con todo el estilo aplicado
-        ├── WeatherProvider.qml       # datos actuales de Open-Meteo
+        ├── WeatherProvider.qml       # datos actuales y pronóstico diario de Open-Meteo
         ├── WeatherGeocoder.qml       # búsqueda de ubicaciones
         ├── WeatherView.qml           # icono, temperatura y descripción
+        ├── WeatherForecast.qml       # pronóstico de tres días del calendario
         ├── CacheClima.qml            # última lectura meteorológica para la vista previa
         ├── CalendarPopup.qml         # popup: rejilla propia o MonthView de KDE
         ├── GestorEventos.qml         # fuente única: ICS, KDE, estaciones y fases
-        ├── CalendarDetails.qml       # tarjeta Material 3 de detalles del día
+        ├── CalendarDetails.qml       # fecha y tarjetas de acontecimientos del día
         ├── EventoTexto.qml           # formato común de eventos, fases y estaciones
         ├── CategoriaEvento.qml       # etiquetas, colores y formas de categorías
         ├── MonthGrid.qml             # rejilla de mes propia
