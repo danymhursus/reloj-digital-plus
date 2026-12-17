@@ -28,10 +28,10 @@ TestCase {
 
     readonly property var nombres: ["Hora y fecha", "Tipografía", "Apariencia", "Distribución",
                                     "Clima", "Calendario", "Eventos y efemérides",
-                                    "Fuentes de calendarios", "Donaciones"]
+                                    "Fuentes de calendarios", "Apoyar el proyecto"]
     readonly property var cargadores: [cargaHoraFecha, cargaTipografia, cargaApariencia,
                                        cargaDistribucion, cargaClima, cargaCalendario,
-                                       cargaEventos, cargaFuentes, cargaDonaciones]
+                                       cargaEventos, cargaFuentes, cargaApoyo]
 
     function test_01_todas_las_paginas_cargan() {
         for (let i = 0; i < cargadores.length; ++i) {
@@ -58,6 +58,6 @@ TestCase {
         Loader { id: cargaCalendario; source: "../contents/ui/config/Calendario.qml" }
         Loader { id: cargaEventos; source: "../contents/ui/config/Eventos.qml" }
         Loader { id: cargaFuentes; source: "../contents/ui/config/Fuentes.qml" }
-        Loader { id: cargaDonaciones; source: "../contents/ui/config/Donaciones.qml" }
+        Loader { id: cargaApoyo; source: "../contents/ui/config/Apoyo.qml" }
     }
 }

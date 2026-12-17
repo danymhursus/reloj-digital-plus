@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-17 11:03-0600\n"
+"POT-Creation-Date: 2026-12-17 11:37-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -50,7 +50,7 @@ msgid "Fuentes de calendarios"
 msgstr ""
 
 #: contents/config/config.qml:46
-msgid "Donaciones"
+msgid "Apoyar el proyecto"
 msgstr ""
 
 #: contents/ui/CalendarDetails.qml:123
@@ -207,6 +207,114 @@ msgstr ""
 
 #: contents/ui/config/Apariencia.qml:151 contents/ui/config/Clima.qml:375
 msgid "px"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:139
+msgid "Apoya Reloj Digital+"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:150
+msgid "Software libre creado para la comunidad KDE."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:164
+msgid ""
+"Reloj Digital+ es un proyecto independiente, gratuito y de código abierto, "
+"diseñado para mejorar la experiencia de los usuarios de KDE Plasma."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:171
+msgid ""
+"Si disfrutas utilizando este widget, puedes apoyar voluntariamente su "
+"desarrollo mediante una aportación. Tu contribución ayuda a mantener el "
+"proyecto, corregir errores, realizar pruebas e incorporar nuevas "
+"funcionalidades."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:178
+msgid ""
+"Todas las funcionalidades seguirán siendo gratuitas, independientemente de "
+"que realices una aportación."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:185
+msgid "Gracias por formar parte de este proyecto."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:190
+msgid "Cantidades sugeridas"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:204
+msgid "Invítame un café"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:215
+msgid "Apoya el desarrollo"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:226
+msgid "Impulsa el proyecto"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:236
+msgid "El importe se indica en PayPal"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:248
+msgid "Apoyar mediante PayPal"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:252
+msgid ""
+"Abre PayPal en el navegador predeterminado con la cantidad seleccionada."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:270
+msgid ""
+"No se pudo abrir el navegador. Puedes copiar el enlace y abrirlo manualmente."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:276
+msgid "Copiar enlace"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:285
+msgid "Enlace copiado al portapapeles."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:311
+msgid ""
+"Los pagos se procesan externamente mediante PayPal. Reloj Digital+ no "
+"recopila ni almacena información financiera."
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:316
+msgid "Otras formas de colaborar"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:328
+msgid "Visitar el repositorio de GitHub"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:338
+msgid "Reportar errores"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:348
+msgid "Proponer mejoras"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:358
+msgid "Contribuir al código"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:368
+msgid "Dar una estrella al repositorio"
+msgstr ""
+
+#: contents/ui/config/Apoyo.qml:382
+msgid "La autoría y la licencia están en la página «Acerca de»."
 msgstr ""
 
 #: contents/ui/config/Calendario.qml:18
@@ -624,26 +732,6 @@ msgid ""
 "meteorológica está activada en Clima."
 msgstr ""
 
-#: contents/ui/config/Donaciones.qml:23
-msgid "Puedes apoyar el proyecto de forma opcional."
-msgstr ""
-
-#: contents/ui/config/Donaciones.qml:32
-msgid ""
-"Si este reloj te resulta útil, puedes invitarme un café. Es opcional: el "
-"programa es libre y gratuito, y seguirá siéndolo."
-msgstr ""
-
-#: contents/ui/config/Donaciones.qml:36
-msgid "Invítame a un café"
-msgstr ""
-
-#: contents/ui/config/Donaciones.qml:48
-msgid ""
-"También ayuda una valoración o un comentario en la página del widget. La "
-"autoría y la licencia están en «Acerca de»."
-msgstr ""
-
 #: contents/ui/config/Eventos.qml:36
 msgid ""
 "Elige qué categorías de acontecimientos se muestran en los detalles del día "
@@ -973,6 +1061,16 @@ msgid ""
 "El idioma personalizado se aplica a la hora, la fecha, el tooltip y la "
 "rejilla propia del calendario. Los festivos siguen dependiendo del país del "
 "sistema."
+msgstr ""
+
+#: contents/ui/config/TarjetaAporte.qml:32
+#: contents/ui/config/TarjetaAporte.qml:69
+msgid "$%1 MXN"
+msgstr ""
+
+#: contents/ui/config/TarjetaAporte.qml:33
+#: contents/ui/config/TarjetaAporte.qml:70
+msgid "Cantidad libre"
 msgstr ""
 
 #: contents/ui/config/Tipografia.qml:31

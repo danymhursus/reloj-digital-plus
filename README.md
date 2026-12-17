@@ -7,7 +7,37 @@ Plasmoid de panel para **KDE Plasma**: hora, fecha y clima digitales.
 
 ---
 
+## Apoyo al proyecto
+
+Reloj Digital+ es un proyecto independiente, gratuito y de código abierto. Si
+quieres apoyar voluntariamente su desarrollo, puedes usar la cuenta oficial de
+PayPal.Me **danursus**:
+
+- **$50 MXN — Invítame un café**: <https://paypal.me/danursus/50MXN>
+- **$100 MXN — Apoya el desarrollo**: <https://paypal.me/danursus/100MXN>
+- **$200 MXN — Impulsa el proyecto**: <https://paypal.me/danursus/200MXN>
+- **Cantidad libre**: <https://paypal.me/danursus>
+
+Los pagos se procesan externamente mediante PayPal; Reloj Digital+ no recopila
+ni almacena información financiera. La página **Apoyar el proyecto** de la
+configuración reúne estos enlaces, explica que la aportación es opcional y
+ofrece otras formas de colaborar. No hay publicidad, suscripciones ni
+funcionalidades exclusivas para quienes aportan.
+
+![Página «Apoyar el proyecto»](vista_apoyo.png)
+
 ## Cambios recientes
+
+### En preparación — apoyo mediante PayPal
+
+- La página de aportaciones usa **PayPal.Me** como medio voluntario y retira la
+  integración anterior. La lógica centraliza la URL base, valida importes y
+  monedas y no procesa pagos ni hace consultas de red.
+- Se añadió la sección **Apoyar el proyecto**, con cantidades sugeridas,
+  cantidad libre, información de seguridad y accesos al repositorio, incidencias
+  y contribución.
+- El registro de cambios y `.github/FUNDING.yml` apuntan a la cuenta oficial de
+  PayPal. La versión del paquete no se ha modificado.
 
 ### 2.0.0 — clima y nuevo diálogo de configuración
 
@@ -17,7 +47,7 @@ Plasmoid de panel para **KDE Plasma**: hora, fecha y clima digitales.
   y estados de carga o error. El icono cambia según el código WMO y el día/noche;
   el tooltip incluye un resumen del tiempo.
 - **Configuración reorganizada** en General, Apariencia, Clima, Distribución,
-  Avanzado y Donaciones, con cabeceras, descripciones y controles agrupados.
+  Avanzado y Apoyar el proyecto, con cabeceras, descripciones y controles agrupados.
   Plasma conserva sus páginas nativas de Atajos de teclado y Acerca de. Los 37
   ajustes anteriores siguen disponibles y se añaden 13 de clima.
 - **Diseño y accesibilidad**: espaciados y encabezados de Kirigami, etiquetas
@@ -121,7 +151,7 @@ Plasmoid de panel para **KDE Plasma**: hora, fecha y clima digitales.
 Clic derecho sobre el reloj en el panel → **Configurar Reloj Digital+**. El diálogo
 de Plasma organiza las opciones en **Hora y fecha**, **Tipografía**, **Apariencia**,
 **Distribución**, **Clima**, **Calendario**, **Eventos y efemérides**, **Fuentes de
-calendarios** y **Donaciones**; Plasma añade por su cuenta las páginas nativas
+calendarios** y **Apoyar el proyecto**; Plasma añade por su cuenta las páginas nativas
 **Atajos de teclado** y **Acerca de** (autoría, licencia y créditos).
 
 Los cambios de una página son provisionales hasta pulsar **Aplicar** o
@@ -283,10 +313,29 @@ forma idempotente la primera vez que se abre la página y se mantiene sincroniza
 con las fuentes activas para no romper versiones anteriores. El estado y la fecha
 de la última actualización se leen de la caché compartida.
 
-### Pestaña «Donaciones»
+### Pestaña «Apoyar el proyecto»
 
-Contiene el enlace opcional para invitar a un café. El resto de la información
-del proyecto (autoría, licencia, créditos) está en la página nativa **Acerca de**.
+Reúne la aportación voluntaria mediante **PayPal.Me** y otras formas de
+colaborar: repositorio, incidencias, propuestas de mejora, contribución al
+código y dar una estrella. Ofrece tres cantidades sugeridas en MXN y una cantidad
+libre que se indica directamente en PayPal.
+
+La página no procesa pagos ni pide credenciales: construye una URL HTTPS
+validada con `contents/js/paypal.js`, la entrega al navegador predeterminado y,
+si no puede abrirse, muestra el error y permite copiar el enlace. No usa la API
+de PayPal, claves, formularios de tarjeta, WebView ni almacenamiento de datos
+financieros. La apertura del navegador no se presenta como confirmación de una
+aportación.
+
+La lógica admite MXN, USD y EUR y tiene importes sugeridos para las tres, pero
+la interfaz mantiene MXN y la cantidad libre hasta confirmar el funcionamiento
+de las otras monedas en la cuenta. La autoría, licencia y créditos siguen en la
+página nativa **Acerca de**.
+
+El módulo se prueba con `tests/tst_apoyo.qml` (construcción de URLs, selección,
+cantidad libre, validación, fallo al abrir y copia del enlace, enlaces de GitHub,
+adaptación al ancho, teclado y tema) y `tests/test_monetizacion.py` (FUNDING,
+centralización de la URL y ausencia de referencias a la integración anterior).
 
 ### Códigos de formato (Qt)
 
@@ -961,8 +1010,8 @@ cubierto por pruebas y sus límites están documentados.
 
 ### Resultados de pruebas
 
-Actualmente pasan **188 pruebas QML**, también con `QT_SCALE_FACTOR=2`, y
-**12 pruebas Python**; `qmllint` no informa errores y las traducciones no tienen
+Actualmente pasan **201 pruebas QML**, también con `QT_SCALE_FACTOR=2`, y
+**18 pruebas Python**; `qmllint` no informa errores y las traducciones no tienen
 cadenas pendientes. La integración continua ejecuta todo ello en cada push o
 pull request.
 
@@ -1025,6 +1074,7 @@ El repositorio es <https://github.com/danymhursus/reloj-digital-plus>.
 ```
 org.daniel.relojplus/
 ├── .github/workflows/pruebas.yml      # CI: suites QML y comprobaciones Python
+├── .github/FUNDING.yml               # apoyo oficial mediante PayPal
 ├── .gitignore
 ├── metadata.json                     # identidad del plasmoid (Plasma/Applet)
 ├── install.sh                        # instalación/actualización
@@ -1058,6 +1108,8 @@ org.daniel.relojplus/
 │   ├── tst_tooltip_eventos.qml       # resumen de acontecimientos del tooltip
 │   ├── tst_fuentes_config.qml        # registro de fuentes y migración de URLs
 │   ├── tst_registro.qml              # módulo puro de registro de fuentes
+│   ├── tst_apoyo.qml                 # enlaces, selección y fallback de PayPal
+│   ├── test_monetizacion.py          # enlaces, FUNDING y ausencia de la integración anterior
 │   ├── test_calendarios_propios.py   # validador y generador de calendarios
 │   ├── check_autoajuste.qml          # comprueba que no hay ciclos de bindings
 │   ├── check_tooltip.qml             # muestra los textos exactos del tooltip
@@ -1066,6 +1118,7 @@ org.daniel.relojplus/
 │   ├── check_popup.qml               # mide el popup real (necesita sesión gráfica)
 │   ├── check_datos_calendario.qml    # qué etiquetas aportan los plugins de KDE
 │   ├── render_calendario.qml         # herramienta: calendario a PNG sin abrir el panel
+│   ├── render_apoyo.qml              # herramienta: página de apoyo a PNG con el tema actual
 │   └── render_tooltip.qml            # herramienta: tooltip a PNG (comprobar el centrado)
 └── contents/
     ├── config/
@@ -1074,6 +1127,7 @@ org.daniel.relojplus/
     ├── js/
     │   ├── clima.js                  # clasificación de códigos WMO
     │   ├── eventos.js                # taxonomía, normalización y deduplicación
+    │   ├── paypal.js                 # URL, monedas e importes de PayPal.Me
     │   ├── registro.js               # registro de fuentes y migración
     │   ├── calendariosPropios.js     # plantilla/generado de los ICS propios
     │   ├── fasesLunares.js           # cálculo local de los cuartos lunares
@@ -1122,5 +1176,6 @@ org.daniel.relojplus/
             ├── Calendario.qml
             ├── Eventos.qml
             ├── Fuentes.qml
-            └── Donaciones.qml
+            ├── Apoyo.qml
+            └── TarjetaAporte.qml
 ```

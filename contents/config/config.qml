@@ -43,8 +43,8 @@ ConfigModel {
         source: "config/Fuentes.qml"
     }
     ConfigCategory {
-        name: i18n("Donaciones")
-        icon: "emblem-favorite"
-        source: "config/Donaciones.qml"
+        name: i18n("Apoyar el proyecto")
+        icon: "help-donate"
+        source: "config/Apoyo.qml"
     }
 }
