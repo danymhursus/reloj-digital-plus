@@ -365,8 +365,7 @@ function categoriaExterna(evento, origenesFestivos) {
     if (titulo.indexOf("moon") >= 0 || titulo.indexOf("luna") >= 0
             || titulo.indexOf("quarter") >= 0 || titulo.indexOf("cuarto") >= 0)
         return FASES_LUNARES;
-    if (titulo.indexOf("equinoccio") >= 0 || titulo.indexOf("equinox") >= 0
-            || titulo.indexOf("solsticio") >= 0 || titulo.indexOf("solstice") >= 0)
+    if (codigoEstacionExterna(titulo, evento.inicio).length > 0)
         return ESTACIONES;
 
     const origen = origenDeEvento(evento);
@@ -404,6 +403,50 @@ function categoriaExterna(evento, origenesFestivos) {
         return CONMEMORACIONES;
 
     return OTROS;
+}
+
+/**
+ * Código de estación de un evento astronómico externo. Se reconoce por el
+ * nombre de la estación o, si solo dice «equinoccio»/«solsticio», por el mes.
+ * La equivalencia es la del hemisferio norte; la interfaz invierte el nombre
+ * mostrado cuando el usuario elige el hemisferio sur.
+ */
+function codigoEstacionExterna(titulo, fecha) {
+    const texto = normalizarTexto(titulo);
+    const tieneInicio = /(inicio|comienzo|start|beginning)/.test(texto);
+    const tieneEquinoccio = /(equinoccio|equinox|solsticio|solstice)/.test(texto);
+    if (!tieneInicio && !tieneEquinoccio)
+        return "";
+
+    if (texto.indexOf("primavera") >= 0 || texto.indexOf("spring") >= 0)
+        return "primavera";
+    if (texto.indexOf("verano") >= 0 || texto.indexOf("summer") >= 0)
+        return "verano";
+    if (texto.indexOf("otoño") >= 0 || texto.indexOf("otono") >= 0
+            || texto.indexOf("autumn") >= 0 || texto.indexOf("fall") >= 0)
+        return "otono";
+    if (texto.indexOf("invierno") >= 0 || texto.indexOf("winter") >= 0)
+        return "invierno";
+
+    if (!tieneEquinoccio || !(fecha instanceof Date) || isNaN(fecha.getTime()))
+        return "";
+    const mes = fecha.getMonth();
+    if (mes === 2)
+        return "primavera";
+    if (mes === 5)
+        return "verano";
+    if (mes === 8)
+        return "otono";
+    if (mes === 11)
+        return "invierno";
+    // Algunos feeds usan fechas cercanas al cambio de mes.
+    if (mes >= 1 && mes <= 3)
+        return "primavera";
+    if (mes >= 4 && mes <= 6)
+        return "verano";
+    if (mes >= 7 && mes <= 9)
+        return "otono";
+    return "invierno";
 }
 
 /**

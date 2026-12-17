@@ -11,6 +11,7 @@
 import QtQuick
 import QtTest
 import org.kde.kirigami as Kirigami
+import "../contents/ui"
 import "../contents/ui/lib"
 
 TestCase {
@@ -30,6 +31,10 @@ TestCase {
 
         Material3 {
             id: m3
+        }
+
+        CategoriaEvento {
+            id: categorias
         }
     }
 
@@ -71,5 +76,22 @@ TestCase {
                 "el color primario sigue al tema");
         compare(hex(m3.accentText), "#308cc6",
                 "en tema claro se usa el acento tal cual");
+    }
+
+    function test_02_las_categorias_de_eventos_siguen_el_tema() {
+        padre.Kirigami.Theme.textColor = "#fcfcfc";
+        padre.Kirigami.Theme.highlightColor = "#315bef";
+        padre.Kirigami.Theme.backgroundColor = "#202326";
+        wait(10);
+        const oscuro = hex(categorias.color("festivos_oficiales"));
+
+        padre.Kirigami.Theme.textColor = "#111111";
+        padre.Kirigami.Theme.highlightColor = "#308cc6";
+        padre.Kirigami.Theme.backgroundColor = "#fefefe";
+        wait(10);
+        const claro = hex(categorias.color("festivos_oficiales"));
+        verify(oscuro !== claro, "el color de la categoría cambia con el tema");
+        compare(categorias.forma("festivos_oficiales"), "cuadrado",
+                "la forma no depende del color");
     }
 }

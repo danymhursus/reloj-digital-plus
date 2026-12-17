@@ -347,7 +347,9 @@ Item {
                 continue;
             }
             if (linea === "END:VEVENT") {
-                if (actual && actual.inicio && actual.titulo.length > 0) {
+                if (actual && actual.inicio instanceof Date
+                        && !isNaN(actual.inicio.getTime())
+                        && actual.titulo.length > 0) {
                     externo.aplicarDuracion(actual);
                     lista.push(actual);
                 }

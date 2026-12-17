@@ -81,7 +81,7 @@ Item {
         origen: "calculo",
         tipo: "calculo",
         prioridades: {
-            estaciones: 40,
+            estaciones: 60,
             fases_lunares: 0,
             eventos_astronomicos: 0
         }
@@ -400,6 +400,14 @@ Item {
                 extra.momento = fase.momento;
                 extra.claveSemantica = "fase|" + Eventos.claveDia(base.inicio)
                                         + "|" + fase.clave;
+            }
+        } else if (categoria === Eventos.ESTACIONES) {
+            const codigo = Eventos.codigoEstacionExterna(base.titulo, base.inicio);
+            if (codigo.length > 0) {
+                extra.subtipo = "estacion";
+                extra.codigo = codigo;
+                extra.claveSemantica = "estacion|"
+                                       + base.inicio.getFullYear() + "|" + codigo;
             }
         }
 

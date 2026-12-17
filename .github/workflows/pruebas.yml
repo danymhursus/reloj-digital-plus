@@ -41,3 +41,11 @@ jobs:
             QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input "$t"
             echo "::endgroup::"
           done
+
+      - name: Ejecutar las suites con escala HiDPI 2x
+        run: |
+          for t in tests/tst_*.qml; do
+            echo "::group::HiDPI $t"
+            QT_SCALE_FACTOR=2 QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input "$t"
+            echo "::endgroup::"
+          done

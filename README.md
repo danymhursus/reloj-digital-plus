@@ -515,10 +515,10 @@ metadatos `X-RELOJPLUS-*` y varias fuentes. La combinación usa
 - las fuentes ganadoras se guardan en `fuentes` y no se pierde su procedencia;
 - para elegir la ficha principal se evalúa la prioridad **de la categoría final**
   del grupo: KDE tiene prioridades propias por categoría (por ejemplo 100 en
-  festivos oficiales), las estaciones y fases calculadas tienen prioridades
-  menores que sus equivalentes astronómicos, y las fuentes propias o registradas
-  usan la prioridad del manifiesto o del registro. Si no hay prioridades se
-  conserva el orden de llegada;
+  festivos oficiales), las fases calculadas ceden ante una fuente externa, las
+  estaciones calculadas conservan su instante de Meeus frente a una fuente
+  genérica, y las fuentes propias o registradas usan la prioridad del manifiesto
+  o del registro. Si no hay prioridades se conserva el orden de llegada;
 - los eventos de varios días alimentan todos los días que abarcan (`DTEND` es
   exclusivo, como en iCalendar);
 - el analizador reconoce `DURATION`, `STATUS` (los cancelados no se publican),
@@ -803,7 +803,9 @@ minutos en 2026 y 2027, incluido el caso de que el equinoccio de septiembre de
 Los inicios de estación siguen siendo acontecimientos puntuales. La **estación
 actual** se muestra como información del día, no como un evento; sus nombres y
 los de los inicios se invierten si se activa el hemisferio sur, sin cambiar las
-fechas astronómicas.
+fechas astronómicas. Un equinoccio o solsticio que llegue en un ICS externo se
+reconoce por su nombre o su mes y se fusiona con el calculado mediante el código
+de estación.
 
 El gestor central deduplica por UID/`RECURRENCE-ID`, por clave semántica o, si no
 hay identidad fuerte, por título, inicio, fin y carácter de todo el día; dos
@@ -895,6 +897,37 @@ plasmawindowed org.daniel.relojplus
 # ver los errores de QML de verdad (el logging de Qt está silenciado por defecto)
 QT_FORCE_STDERR_LOGGING=1 plasmawindowed org.daniel.relojplus
 ```
+
+La integración continua ejecuta las suites QML, las pruebas Python de los
+generadores, la comprobación de claves de configuración y una segunda pasada de
+toda la batería QML con `QT_SCALE_FACTOR=2` para cubrir el escalado HiDPI. Las
+pruebas no usan servicios externos activos: los ICS se inyectan como texto y las
+descargas se simulan con un transporte falso.
+
+### Cobertura de los casos obligatorios
+
+| Caso | Dónde está probado |
+|---|---|
+| Una misma fuente registrada dos veces | `tst_calendario_externo` 09; `tst_gestor_eventos` 27 |
+| Festivo obtenido de tres proveedores | `tst_gestor_eventos` 26 |
+| Dos acontecimientos con el mismo título | `tst_gestor_eventos` 02 |
+| Dos citas personales a la misma hora | `tst_gestor_eventos` 12 |
+| Fase lunar desde varias fuentes | `tst_gestor_eventos` 06 y 28 |
+| Equinoccio duplicado | `tst_gestor_eventos` 25 |
+| Acontecimiento de varios días | `tst_gestor_eventos` 03 |
+| Acontecimiento de día completo | `tst_calendario_externo` 02; `tst_gestor_eventos` 03 |
+| Recurrencia anual | `tst_gestor_eventos` 09; `tst_recurrencia` 01 |
+| Excepción y sobrescritura de recurrencia | `tst_recurrencia` 04 y 09 |
+| Cambio de zona horaria | `tst_calendario_externo` 15 para UTC/local; `TZID`/`VTIMEZONE` limitado |
+| ICS malformado | `tst_calendario_externo` 04 y 13 |
+| Fuente remota no disponible | `tst_calendario_externo` 10 y 14 |
+| Actualización que conserva los últimos datos | `tst_calendario_externo` 10 y 12 |
+| Fuente deshabilitada | `tst_gestor_eventos` 17 y 29 |
+| Marcadores y detalles del día | `tst_gestor_eventos` 21 y 30; `tst_calendar_details` |
+| Migración de preferencias anteriores | `tst_eventos_config`; `tst_fuentes_config` |
+| Tema claro y oscuro | `tst_tema` 01 y 02 |
+| Escalado HiDPI | pasada de CI con `QT_SCALE_FACTOR=2` |
+| Funcionalidades meteorológicas | `tst_clima` |
 
 ### Con git y GitHub
 

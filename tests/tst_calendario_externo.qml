@@ -186,6 +186,34 @@ TestCase {
                 "sin eventos");
         compare(externo.analizar("BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20260101\r\nEND:VEVENT").length,
                 0, "un evento sin título no se lista");
+        const sinFecha = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "SUMMARY:Malformado sin fecha",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+        compare(externo.analizar(sinFecha).length, 0,
+                "un evento sin DTSTART no se lista");
+        const fechaMala = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "DTSTART:no-es-una-fecha",
+            "SUMMARY:Malformado con fecha inválida",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+        compare(externo.analizar(fechaMala).length, 0,
+                "una fecha inválida no crea un evento");
+        const sinFin = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "DTSTART;VALUE=DATE:20261120",
+            "SUMMARY:Evento cortado",
+            "END:VCALENDAR"
+        ].join("\r\n");
+        compare(externo.analizar(sinFin).length, 0,
+                "un VEVENT sin END no se publica");
     }
 
     function test_05_varios_calendarios_se_combinan_sin_perder_procedencia() {

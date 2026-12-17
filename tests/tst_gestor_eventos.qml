@@ -666,4 +666,121 @@ TestCase {
         compare(gestor.eventosDelDia(new Date(2026, 8, 16)).length, 0,
                 "el filtro se aplica sin leer la caché antigua");
     }
+
+    function test_25_equinoccio_externo_y_calculado_se_fusionan() {
+        const instante = gestor.fuenteEstaciones.instante(2026, "primavera");
+        const dia = new Date(instante.getFullYear(), instante.getMonth(), instante.getDate());
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Equinoccio de primavera", dia, {
+                origen: urlPersonal, uid: "equinoccio-externo"
+            })
+        ];
+        const estaciones = gestor.eventosDelDia(dia).filter(function (e) {
+            return e.subtipo === "estacion";
+        });
+        compare(estaciones.length, 1, "el equinoccio no se repite");
+        compare(estaciones[0].codigo, "primavera", "conserva el código de estación");
+        compare(estaciones[0].fuentes.length, 2,
+                "se conservan la fuente externa y el cálculo local");
+        compare(estaciones[0].fuenteId, "calculo:estaciones",
+                "la ficha principal conserva el instante calculado");
+    }
+
+    function test_26_un_festivo_de_tres_proveedores() {
+        const fecha = new Date(2026, 8, 16);
+        gestor.fuenteKde.entradas = [
+            { nombre: "Día de la Independencia", categoria: "festivos_oficiales",
+              tipo: "festivos", regla: "september 16" }
+        ];
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Día de la Independencia", fecha, {
+                origen: urlGoogle, uid: "g-independencia", descripcion: "Día festivo"
+            }),
+            eventoExterno("Día de la Independencia", fecha, {
+                origen: urlApple, uid: "a-independencia"
+            })
+        ];
+        const eventos = gestor.eventosDelDia(fecha);
+        compare(eventos.length, 1, "los tres proveedores producen una sola ficha");
+        compare(eventos[0].fuentes.length, 3, "se conservan las tres procedencias");
+        compare(eventos[0].categoria, "festivos_oficiales", "categoría final");
+    }
+
+    function test_27_la_misma_fuente_registrada_dos_veces_no_se_duplica() {
+        const url = "https://example.test/repetida.ics";
+        gestor.fuentesExternas = [
+            { id: "repetida-1", nombre: "Repetida 1", url: url,
+              categoria: "otros", habilitada: true, prioridad: 50 },
+            { id: "repetida-2", nombre: "Repetida 2", url: url,
+              categoria: "otros", habilitada: true, prioridad: 50 }
+        ];
+        const activas = gestor.urlsEfectivas.filter(function (u) { return u === url; });
+        compare(activas.length, 1, "solo una URL efectiva");
+        tryVerify(function () { return gestor.fuenteExterna.fuentes.length <= 1; }, 2000,
+                   "el coordinador tampoco crea dos fuentes");
+    }
+
+    function test_28_una_fase_lunar_con_varias_fuentes() {
+        const cuartos = Fases.cuartosEnRango(new Date(2026, 9, 1), new Date(2026, 10, 1));
+        const cuarto = cuartos[0];
+        const dia = new Date(cuarto.momento.getFullYear(), cuarto.momento.getMonth(),
+                             cuarto.momento.getDate());
+        gestor.fuenteExterna.eventos = [
+            eventoExterno(tituloDeFase(cuarto.codigo), dia, {
+                origen: urlLunar, uid: "fase-a"
+            }),
+            eventoExterno(tituloDeFase(cuarto.codigo), dia, {
+                origen: urlPersonal, uid: "fase-b"
+            })
+        ];
+        const fases = gestor.eventosDelDia(dia).filter(function (e) {
+            return e.subtipo === "fase_lunar";
+        });
+        compare(fases.length, 1, "una sola fase llena");
+        compare(fases[0].fuentes.length, 2, "con las dos fuentes");
+    }
+
+    function test_29_una_fuente_remota_deshabilitada_no_se_descarga() {
+        const url = "https://example.test/apagada.ics";
+        gestor.fuentesExternas = [
+            { id: "apagada", nombre: "Apagada", url: url, categoria: "otros",
+              habilitada: false, prioridad: 50, actualizacionHoras: 24 }
+        ];
+        compare(gestor.urlsEfectivas.indexOf(url), -1, "no entra en las URLs efectivas");
+        compare(gestor.eventosDelDia(new Date(2026, 8, 16)).length, 0,
+                "no aporta eventos");
+    }
+
+    function test_30_los_marcadores_corresponden_a_los_eventos_del_dia() {
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Fiesta oficial", new Date(2026, 8, 16), {
+                origen: urlGoogle, uid: "m-oficial", categoria: "festivos_oficiales"
+            }),
+            eventoExterno("Efeméride", new Date(2026, 8, 17), {
+                origen: urlGoogle, uid: "m-historica",
+                categoria: "efemerides_historicas"
+            }),
+            eventoExterno("Semana de prueba", new Date(2026, 8, 18), {
+                fin: new Date(2026, 8, 21), origen: urlGoogle,
+                uid: "m-semana", categoria: "conmemoraciones"
+            })
+        ];
+        const mapa = gestor.marcadoresDelMes(2026, 8);
+        for (const clave in mapa) {
+            if (!Object.prototype.hasOwnProperty.call(mapa, clave))
+                continue;
+            const partes = clave.split("-");
+            const fecha = new Date(parseInt(partes[0], 10),
+                                   parseInt(partes[1], 10) - 1,
+                                   parseInt(partes[2], 10));
+            const eventos = gestor.eventosDelDia(fecha);
+            verify(eventos.length > 0, "el día marcado tiene eventos: " + clave);
+            for (let i = 0; i < mapa[clave].length; ++i) {
+                const categoria = mapa[clave][i];
+                verify(eventos.some(function (e) {
+                    return e.categorias.indexOf(categoria) >= 0;
+                }), "la categoría marcada está en los detalles: " + categoria);
+            }
+        }
+    }
 }
