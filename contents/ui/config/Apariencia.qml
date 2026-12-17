@@ -44,16 +44,23 @@ ConfigPageScroll {
         description: i18n("Tipografía, colores, contorno y fondo del reloj.")
     }
 
+    ConfigPreviewCard {
+        title: i18n("Vista previa")
+
+        ConfigClockPreview {
+            fuente: pagina
+            fechaSiempreVisible: true
+        }
+    }
+
     Kirigami.FormLayout {
         Layout.fillWidth: true
 
         // ------------------------------------------------ tipografía de la hora --
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 3
+        ConfigSection {
+            first: true
             text: i18n("Tipografía de la hora")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -149,12 +156,8 @@ ConfigPageScroll {
 
         // ------------------------------------------------ tipografía de la fecha --
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Tipografía de la fecha")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -245,12 +248,8 @@ ConfigPageScroll {
 
         // ---------------------------------------------------------- colores ----
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Colores")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -299,12 +298,8 @@ ConfigPageScroll {
 
         // -------------------------------------------------------- alineación ----
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Alineación")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.ComboBox {
@@ -318,12 +313,8 @@ ConfigPageScroll {
 
         // -------------------------------------------------------------- fondo ---
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Fondo")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {

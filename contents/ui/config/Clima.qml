@@ -3,8 +3,9 @@
  *
  * Los datos se obtienen de Open-Meteo, un servicio público sin clave. La
  * ubicación se busca con el geocodificador de Open-Meteo y se guarda como
- * nombre + coordenadas. La vista previa usa los valores temporales de la página:
- * no escribe en la configuración hasta pulsar Aplicar.
+ * nombre + coordenadas. La vista previa usa los valores temporales de la página
+ * y la última lectura guardada por el widget; no escribe en la configuración ni
+ * consulta la red hasta que el propio widget actualice sus datos.
  */
 
 import QtQuick
@@ -34,8 +35,35 @@ ConfigPageScroll {
     readonly property bool anyElementVisible: cfg_weatherShowIcon
                                                || cfg_weatherShowTemperature
                                                || cfg_weatherShowDescription
-    readonly property bool previewError: cfg_weatherEnabled && hasLocation && anyElementVisible
-                                          && proveedorVista.errorCode.length > 0
+    property var climaGuardado: null
+    readonly property bool cacheValida: {
+        if (!pagina.climaGuardado || typeof pagina.climaGuardado !== "object")
+            return false;
+        if (isNaN(Number(pagina.climaGuardado.temperaturaC)))
+            return false;
+        return String(pagina.climaGuardado.condition || "").length > 0;
+    }
+    readonly property bool coincideUbicacion: {
+        if (!pagina.cacheValida || !pagina.hasLocation)
+            return false;
+        const lat = Number(pagina.climaGuardado.latitude);
+        const lon = Number(pagina.climaGuardado.longitude);
+        if (isNaN(lat) || isNaN(lon))
+            return false;
+        return Math.abs(lat - pagina.cfg_weatherLatitude) < 0.0001
+                && Math.abs(lon - pagina.cfg_weatherLongitude) < 0.0001;
+    }
+    readonly property bool hayDatosVista: cfg_weatherEnabled && hasLocation
+                                          && anyElementVisible
+                                          && pagina.cacheValida
+                                          && pagina.coincideUbicacion
+    readonly property string temperaturaVista: {
+        if (!pagina.hayDatosVista)
+            return "--";
+        const celsius = Number(pagina.climaGuardado.temperaturaC);
+        const temperatura = cfg_weatherUnit === 1 ? celsius * 9 / 5 + 32 : celsius;
+        return Math.round(temperatura) + (cfg_weatherUnit === 1 ? " °F" : " °C");
+    }
     readonly property string searchErrorText: {
         switch (geocodificador.errorCode) {
         case "network":
@@ -60,47 +88,32 @@ ConfigPageScroll {
         if (!anyElementVisible)
             return i18n("Activa al menos un elemento (icono, temperatura o descripción).");
 
-        if (proveedorVista.errorCode.length > 0 && !proveedorVista.hasData)
-            return textoErrorMeteo(proveedorVista.errorCode, proveedorVista.httpStatus);
-        if (!proveedorVista.hasData)
-            return i18n("Cargando información del clima…");
-        if (proveedorVista.errorCode.length > 0) {
-            const base = textoErrorMeteo(proveedorVista.errorCode, proveedorVista.httpStatus);
-            return i18n("%1 Se muestran los últimos datos.", base);
-        }
-        return "";
-    }
+        if (!pagina.hayDatosVista)
+            return i18n("No hay datos guardados para esta ubicación. La vista previa no consulta la red; el widget los actualizará al aplicar.");
 
-    WeatherProvider {
-        id: proveedorVista
-        enabled: cfg_weatherEnabled
-        locationName: cfg_weatherLocationName
-        latitude: cfg_weatherLatitude
-        longitude: cfg_weatherLongitude
-        unit: cfg_weatherUnit
-        refreshMinutes: cfg_weatherRefreshMinutes
-        autoRefresh: false
+        const actualizado = Number(pagina.climaGuardado.actualizado || 0);
+        if (actualizado <= 0)
+            return i18n("Datos guardados por el widget. La vista previa no consulta la red.");
+        return i18n("Última lectura: %1. La vista previa no consulta la red.",
+                    Qt.locale().toString(new Date(actualizado), Locale.ShortFormat));
     }
 
     WeatherGeocoder {
         id: geocodificador
     }
 
-    function textoErrorMeteo(codigo, estado) {
-        switch (codigo) {
-        case "network":
-            return i18n("No se pudo conectar con el servicio meteorológico. Revisa la conexión a internet.");
-        case "timeout":
-            return i18n("El servicio meteorológico tardó demasiado en responder.");
-        case "http":
-            return i18n("El servicio meteorológico respondió con un error (HTTP %1).", estado);
-        case "parse":
-            return i18n("La respuesta del servicio meteorológico no es válida.");
-        case "incomplete":
-            return i18n("El servicio meteorológico devolvió datos incompletos.");
-        default:
-            return i18n("No se pudo obtener la información del clima.");
-        }
+    CacheClima {
+        id: cacheClima
+    }
+
+    function recargarClimaGuardado() {
+        climaGuardado = cacheClima.leer();
+    }
+
+    Component.onCompleted: recargarClimaGuardado()
+    onVisibleChanged: {
+        if (visible)
+            recargarClimaGuardado();
     }
 
     function buscarUbicacion() {
@@ -127,85 +140,37 @@ ConfigPageScroll {
 
     // --------------------------------------------------------- vista previa ----
 
-    Kirigami.ShadowedRectangle {
-        id: tarjetaVistaPrevia
-        Layout.fillWidth: true
-        Layout.preferredHeight: contenidoVistaPrevia.implicitHeight
-                                 + 2 * Kirigami.Units.largeSpacing * 2
-        radius: Kirigami.Units.cornerRadius
-        color: Kirigami.Theme.alternateBackgroundColor
-        border.width: 0
-        shadow.size: 0
+    ConfigPreviewCard {
+        title: i18n("Vista previa")
+        subtitle: pagina.hasLocation ? pagina.cfg_weatherLocationName : ""
 
-        ColumnLayout {
-            id: contenidoVistaPrevia
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                margins: Kirigami.Units.largeSpacing * 2
-            }
-            spacing: Kirigami.Units.smallSpacing
+        WeatherView {
+            Layout.alignment: Qt.AlignHCenter
+            visible: pagina.hayDatosVista
+            condition: pagina.cacheValida
+                       ? String(pagina.climaGuardado.condition) : "unavailable"
+            isDay: pagina.cacheValida ? pagina.climaGuardado.isDay !== false : true
+            temperatureText: pagina.temperaturaVista
+            loading: false
+            hasData: pagina.hayDatosVista
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.largeSpacing
+            showIcon: pagina.cfg_weatherShowIcon
+            showTemperature: pagina.cfg_weatherShowTemperature
+            showDescription: pagina.cfg_weatherShowDescription
+            compact: false
 
-                Kirigami.Heading {
-                    level: 3
-                    text: i18n("Vista previa")
-                }
+            iconSizeMode: pagina.cfg_weatherIconSize
+            customIconSize: pagina.cfg_weatherIconSizeCustom
+            iconStyle: pagina.cfg_weatherIconStyle
+        }
 
-                QQC.Label {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignRight
-                    elide: Text.ElideRight
-                    opacity: 0.8
-                    text: pagina.hasLocation ? pagina.cfg_weatherLocationName : ""
-                    visible: text.length > 0
-                }
-            }
-
-            WeatherView {
-                Layout.alignment: Qt.AlignHCenter
-                visible: pagina.cfg_weatherEnabled && pagina.hasLocation
-                         && pagina.anyElementVisible
-                condition: proveedorVista.condition
-                isDay: proveedorVista.esDia
-                temperatureText: proveedorVista.temperatureText
-                loading: proveedorVista.loading
-                hasData: proveedorVista.hasData
-
-                showIcon: pagina.cfg_weatherShowIcon
-                showTemperature: pagina.cfg_weatherShowTemperature
-                showDescription: pagina.cfg_weatherShowDescription
-                compact: false
-
-                iconSizeMode: pagina.cfg_weatherIconSize
-                customIconSize: pagina.cfg_weatherIconSizeCustom
-                iconStyle: pagina.cfg_weatherIconStyle
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.largeSpacing
-
-                QQC.Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    text: pagina.previewStatus
-                    visible: text.length > 0
-                    color: pagina.previewError ? Kirigami.Theme.negativeTextColor
-                                               : Kirigami.Theme.textColor
-                }
-
-                QQC.Button {
-                    visible: pagina.previewError
-                    text: i18n("Reintentar")
-                    icon.name: "view-refresh"
-                    onClicked: proveedorVista.actualizar()
-                }
-            }
+        QQC.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: pagina.previewStatus
+            visible: text.length > 0
+            color: Kirigami.Theme.textColor
+            font: Kirigami.Theme.smallFont
         }
     }
 
@@ -214,11 +179,9 @@ ConfigPageScroll {
 
         // ------------------------------------------------------- activación ----
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 3
+        ConfigSection {
+            first: true
             text: i18n("Activación")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -229,12 +192,8 @@ ConfigPageScroll {
 
         // ---------------------------------------------------------- ubicación ---
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Ubicación")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.Label {
@@ -310,12 +269,8 @@ ConfigPageScroll {
 
         // ------------------------------------------------- unidades y refresco ---
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Unidades y actualización")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.ComboBox {
@@ -358,12 +313,8 @@ ConfigPageScroll {
 
         // ------------------------------------------------------- visualización ---
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Visualización")
-            Kirigami.FormData.isSection: true
         }
 
         RowLayout {

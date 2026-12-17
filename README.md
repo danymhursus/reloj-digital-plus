@@ -125,8 +125,10 @@ páginas nativas **Atajos de teclado** y **Acerca de** (autoría, licencia y
 créditos).
 
 Los cambios de una página son provisionales hasta pulsar **Aplicar** o
-**Aceptar**; **Cancelar** los descarta. La vista previa del clima usa los valores
-temporales de la página mientras editas, sin guardar nada.
+**Aceptar**; **Cancelar** los descarta. Las páginas General, Apariencia, Clima y
+Distribución incluyen vistas previas. Las del reloj reutilizan `ClockView`; la
+del clima usa la última lectura guardada por el widget y aplica los valores
+temporales de ubicación, unidad y aspecto sin consultar la red.
 
 ### Pestaña «General»
 
@@ -171,7 +173,7 @@ El ajuste automático al panel y el modo compacto están en **Distribución**.
 | Tamaño del icono | Automático, pequeño, mediano, grande o personalizado |
 | Posición del icono | Izquierda o derecha del reloj |
 | Estilo del icono | Predeterminado, a color o monocromático |
-| Vista previa | Se actualiza con la ubicación y opciones temporales de la página |
+| Vista previa | Última lectura guardada por el widget; refleja ubicación, unidad y aspecto temporales sin consultar la red |
 
 Los datos los suministra **Open-Meteo**, un servicio público sin clave. La
 ubicación se busca con el geocodificador de Open-Meteo. Se necesita conexión a
@@ -295,9 +297,9 @@ con un icono del tema de KDE:
 - El tooltip añade una línea con el resumen del clima (por ejemplo «Clima: 22 °C,
   Parcialmente nublado»), además de la hora y la fecha. Si está cargando o no hay
   datos, lo indica; si falla una actualización, se conservan los últimos datos y
-  se avisa en la página de configuración.
-- La vista previa de **Clima** usa los valores temporales de la configuración y se
-  actualiza sin guardar.
+  el tooltip indica que no están actualizados.
+- La vista previa de **Clima** usa la última lectura guardada por el widget y los
+  valores temporales de la página; no crea consultas de red ni guarda nada.
 
 ### Límites
 
@@ -307,6 +309,8 @@ con un icono del tema de KDE:
 - La ubicación se elige con el buscador; no hay entrada manual de coordenadas.
 - El icono y la descripción dependen de las variantes que ofrezca el tema de
   iconos activo.
+- La vista previa del clima muestra la última lectura guardada en el perfil
+  local; si todavía no existe, lo indica y no inventa datos ni consulta la red.
 
 ---
 
@@ -687,6 +691,7 @@ org.daniel.relojplus/
 │   ├── tst_calendarios_pais.qml      # calendarios que corresponden a cada país
 │   ├── tst_festivos_kde.qml          # reglas de los festivos de KDE
 │   ├── tst_config.qml                # carga de verdad las 6 páginas de configuración
+│   ├── tst_config_vistas.qml         # vista previa del reloj y valores temporales
 │   ├── tst_tema.qml                  # los roles de Material 3 siguen el tema
 │   ├── tst_estaciones.qml            # equinoccios y solsticios
 │   ├── tst_luna.qml                  # fases lunares del calendario de Google
@@ -715,6 +720,7 @@ org.daniel.relojplus/
         ├── WeatherProvider.qml       # datos actuales de Open-Meteo
         ├── WeatherGeocoder.qml       # búsqueda de ubicaciones
         ├── WeatherView.qml           # icono, temperatura y descripción
+        ├── CacheClima.qml            # última lectura meteorológica para la vista previa
         ├── CalendarPopup.qml         # popup: rejilla propia o MonthView de KDE
         ├── CalendarDetails.qml       # tarjeta Material 3 de detalles del día
         ├── MonthGrid.qml             # rejilla de mes propia
@@ -727,12 +733,16 @@ org.daniel.relojplus/
         ├── Estaciones.qml            # equinoccios y solsticios
         ├── TooltipInfo.qml           # textos del tooltip (hora+zona, fecha, pistas)
         ├── TooltipBox.qml            # contenido visual del tooltip (incluye clima)
+        ├── lib/ConfigStyle.qml       # métricas compartidas de configuración
         ├── lib/FontSelector.qml      # botón + FontDialog
         ├── lib/Material3.qml         # roles de color Material 3 del tema
         ├── lib/M3Ripple.qml          # onda animada para botones y celdas
         └── config/
             ├── ConfigPageIntro.qml   # descripción bajo la cabecera nativa
             ├── ConfigPageScroll.qml  # página Kirigami con desplazamiento y margen
+            ├── ConfigSection.qml     # encabezado de sección con separación común
+            ├── ConfigPreviewCard.qml # tarjeta reutilizable de vista previa
+            ├── ConfigClockPreview.qml # vista previa del reloj con ClockView
             ├── General.qml
             ├── Apariencia.qml
             ├── Clima.qml

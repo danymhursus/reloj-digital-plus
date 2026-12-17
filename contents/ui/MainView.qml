@@ -88,6 +88,31 @@ Item {
         refreshMinutes: Math.max(5, Math.round(root.numero(root.cfg.weatherRefreshMinutes, 30)))
     }
 
+    CacheClima {
+        id: cacheClima
+    }
+
+    Connections {
+        target: clima
+
+        function onFechaActualizacionChanged() {
+            if (!clima.hasData)
+                return;
+            const celsius = clima.unit === 1
+                            ? (clima.temperatura - 32) * 5 / 9
+                            : clima.temperatura;
+            cacheClima.guardar({
+                locationName: clima.locationName,
+                latitude: clima.latitude,
+                longitude: clima.longitude,
+                temperaturaC: celsius,
+                condition: clima.condition,
+                isDay: clima.esDia,
+                actualizado: Date.now()
+            });
+        }
+    }
+
     /*
      * El contenido se coloca centrado. En horizontal mide lo que necesita de
      * ancho y ocupa el grosor del panel de alto; en vertical gira 90° y usa el

@@ -80,11 +80,9 @@ ConfigPageScroll {
 
         // ------------------------------------------------------- el calendario ---
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 3
+        ConfigSection {
+            first: true
             text: i18n("Calendario")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -114,12 +112,8 @@ ConfigPageScroll {
 
         // -------------------------------------------------- calendarios externos --
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Calendarios de efemérides (formato ICS)")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -170,12 +164,8 @@ ConfigPageScroll {
 
         // ------------------------------------------------- tipos de efemérides ---
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Qué efemérides se despliegan en los detalles del día")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {

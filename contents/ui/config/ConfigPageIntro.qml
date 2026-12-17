@@ -9,6 +9,7 @@ import QtQuick
 import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../lib"
 
 ColumnLayout {
     id: intro
@@ -18,9 +19,13 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: Kirigami.Units.smallSpacing
 
+    ConfigStyle {
+        id: estilo
+    }
+
     QQC.Label {
         Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 36
+        Layout.maximumWidth: estilo.introMaxWidth
         wrapMode: Text.WordWrap
         font: Kirigami.Theme.smallFont
         text: intro.description

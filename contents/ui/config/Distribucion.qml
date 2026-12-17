@@ -19,14 +19,22 @@ ConfigPageScroll {
         description: i18n("Ajusta cómo se adaptan el reloj y la fecha al espacio del panel.")
     }
 
+    ConfigPreviewCard {
+        title: i18n("Vista previa")
+
+        ConfigClockPreview {
+            fuente: pagina
+            fechaSiempreVisible: false
+            usarAutoAjuste: true
+        }
+    }
+
     Kirigami.FormLayout {
         Layout.fillWidth: true
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 3
+        ConfigSection {
+            first: true
             text: i18n("Ajuste al panel")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -46,12 +54,8 @@ ConfigPageScroll {
             text: i18n("En un panel horizontal el alto útil es el grosor del panel. El ajuste automático reparte ese alto entre la hora y la fecha; el tamaño manual se configura en Apariencia.")
         }
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Modo compacto")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -72,12 +76,8 @@ ConfigPageScroll {
             text: i18n("El reloj ocupa una sola línea: se muestra la hora y, al pasar el cursor por encima, únicamente la fecha. La casilla «Mostrar la fecha» de General no se aplica en este modo.")
         }
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Ajuste de la fecha")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.ComboBox {

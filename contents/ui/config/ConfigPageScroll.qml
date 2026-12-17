@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../lib"
 
 Kirigami.ScrollablePage {
     id: raiz
@@ -18,10 +19,10 @@ Kirigami.ScrollablePage {
     default property alias contenidoDatos: contenido.data
 
     /** Separación entre bloques principales de la página. */
-    property real contentSpacing: Kirigami.Units.largeSpacing * 3
+    property real contentSpacing: estilo.pageSpacing
 
     /** Margen exterior de la página. */
-    property real contentMargin: Kirigami.Units.largeSpacing * 2
+    property real contentMargin: estilo.pageMargin
 
     leftPadding: contentMargin
     rightPadding: contentMargin
@@ -31,5 +32,9 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         id: contenido
         spacing: raiz.contentSpacing
+    }
+
+    ConfigStyle {
+        id: estilo
     }
 }

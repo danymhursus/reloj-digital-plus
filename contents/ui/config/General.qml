@@ -60,16 +60,23 @@ ConfigPageScroll {
         description: i18n("Configura la hora, la fecha y el idioma que muestra el reloj.")
     }
 
+    ConfigPreviewCard {
+        title: i18n("Vista previa")
+
+        ConfigClockPreview {
+            fuente: pagina
+            fechaSiempreVisible: true
+        }
+    }
+
     Kirigami.FormLayout {
         Layout.fillWidth: true
 
         // ------------------------------------------------------------- hora ----
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            level: 3
+        ConfigSection {
+            first: true
             text: i18n("Hora")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -118,12 +125,8 @@ ConfigPageScroll {
 
         // ------------------------------------------------------------ fecha ----
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Fecha")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
@@ -174,12 +177,8 @@ ConfigPageScroll {
 
         // ----------------------------------------------------------- idioma ----
 
-        Kirigami.Heading {
-            Layout.fillWidth: true
-            Layout.topMargin: Kirigami.Units.largeSpacing * 2 + Kirigami.Units.smallSpacing
-            level: 3
+        ConfigSection {
             text: i18n("Idioma")
-            Kirigami.FormData.isSection: true
         }
 
         QQC.CheckBox {
