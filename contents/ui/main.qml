@@ -26,6 +26,15 @@ PlasmoidItem {
     /** Resumen del clima para el tooltip; lo publica la representación compacta. */
     property string weatherTooltip: ""
 
+    /**
+     * Proveedor meteorológico de la representación compacta. Se entrega al
+     * calendario para mostrar el pronóstico sin crear otra instancia ni otra
+     * consulta de red.
+     */
+    readonly property var weatherProvider: root.compactRepresentationItem
+                                          ? root.compactRepresentationItem.weatherProvider
+                                          : null
+
     /** Configuración efectiva de las fuentes y categorías. */
     readonly property var calendariosUrls: paises.listaDeCalendarios(
         Qt.locale().name,
@@ -106,6 +115,10 @@ PlasmoidItem {
 
         // Un solo gestor para el calendario, los detalles y el tooltip.
         gestorCompartido: gestorEventosCompartido
+
+        // El pronóstico reutiliza el proveedor del reloj; WeatherForecast no
+        // crea red ni temporizadores propios.
+        weatherProvider: root.weatherProvider
     }
 
     // Evita que el containment meta márgenes del fondo del panel alrededor del

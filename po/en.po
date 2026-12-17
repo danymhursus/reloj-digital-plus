@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+ 2.0.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-17 11:37-0600\n"
+"POT-Creation-Date: 2026-12-17 17:09-0600\n"
 "PO-Revision-Date: 2026-12-16 18:07-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
@@ -50,17 +50,17 @@ msgstr "Calendar sources"
 msgid "Apoyar el proyecto"
 msgstr "Support the project"
 
-#: contents/ui/CalendarDetails.qml:123
-msgid "Información del día"
-msgstr "Day information"
-
-#: contents/ui/CalendarDetails.qml:214
+#: contents/ui/CalendarDetails.qml:272
 msgid "Ocultar detalles de %1"
 msgstr "Hide details for %1"
 
-#: contents/ui/CalendarDetails.qml:216
+#: contents/ui/CalendarDetails.qml:274
 msgid "Mostrar detalles de %1"
 msgstr "Show details for %1"
+
+#: contents/ui/CalendarDetails.qml:312
+msgid "Sin acontecimientos"
+msgstr "No events"
 
 #: contents/ui/CategoriaEvento.qml:22 contents/ui/config/Eventos.qml:49
 #: contents/ui/config/Fuentes.qml:77
@@ -481,7 +481,7 @@ msgstr "Location"
 msgid "Ubicación actual:"
 msgstr "Current location:"
 
-#: contents/ui/config/Clima.qml:204
+#: contents/ui/config/Clima.qml:204 contents/ui/WeatherForecast.qml:101
 msgid "Sin ubicación configurada"
 msgstr "No location configured"
 
@@ -1407,19 +1407,19 @@ msgstr "Choose font…"
 msgid "Seleccionar tipografía"
 msgstr "Select font"
 
-#: contents/ui/MainView.qml:59
+#: contents/ui/MainView.qml:62
 msgid "Clima: cargando…"
 msgstr "Weather: loading…"
 
-#: contents/ui/MainView.qml:61
+#: contents/ui/MainView.qml:64
 msgid "Clima: información no disponible"
 msgstr "Weather: information unavailable"
 
-#: contents/ui/MainView.qml:63 contents/ui/WeatherView.qml:132
+#: contents/ui/MainView.qml:66 contents/ui/WeatherView.qml:132
 msgid "Clima: %1, %2"
 msgstr "Weather: %1, %2"
 
-#: contents/ui/MainView.qml:64
+#: contents/ui/MainView.qml:67
 msgid "%1 (sin actualizar)"
 msgstr "%1 (not updated)"
 
@@ -1459,9 +1459,17 @@ msgstr "Today: %1"
 msgid "Próximo: %1"
 msgstr "Next: %1"
 
-#: contents/ui/WeatherView.qml:45
+#: contents/ui/WeatherForecast.qml:51 contents/ui/WeatherView.qml:45
 msgid "Cargando…"
 msgstr "Loading…"
+
+#: contents/ui/WeatherForecast.qml:52
+msgid "Pronóstico no disponible"
+msgstr "Forecast unavailable"
+
+#: contents/ui/WeatherForecast.qml:194
+msgid "Sin actualizar · %1"
+msgstr "Not updated · %1"
 
 #: contents/ui/WeatherView.qml:46 contents/ui/WeatherView.qml:67
 msgid "Información no disponible"

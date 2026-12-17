@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-17 11:37-0600\n"
+"POT-Creation-Date: 2026-12-17 17:09-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,16 +53,16 @@ msgstr ""
 msgid "Apoyar el proyecto"
 msgstr ""
 
-#: contents/ui/CalendarDetails.qml:123
-msgid "Información del día"
-msgstr ""
-
-#: contents/ui/CalendarDetails.qml:214
+#: contents/ui/CalendarDetails.qml:272
 msgid "Ocultar detalles de %1"
 msgstr ""
 
-#: contents/ui/CalendarDetails.qml:216
+#: contents/ui/CalendarDetails.qml:274
 msgid "Mostrar detalles de %1"
+msgstr ""
+
+#: contents/ui/CalendarDetails.qml:312
+msgid "Sin acontecimientos"
 msgstr ""
 
 #: contents/ui/CategoriaEvento.qml:22 contents/ui/config/Eventos.qml:49
@@ -456,7 +456,7 @@ msgstr ""
 msgid "Ubicación actual:"
 msgstr ""
 
-#: contents/ui/config/Clima.qml:204
+#: contents/ui/config/Clima.qml:204 contents/ui/WeatherForecast.qml:101
 msgid "Sin ubicación configurada"
 msgstr ""
 
@@ -1338,19 +1338,19 @@ msgstr ""
 msgid "Seleccionar tipografía"
 msgstr ""
 
-#: contents/ui/MainView.qml:59
+#: contents/ui/MainView.qml:62
 msgid "Clima: cargando…"
 msgstr ""
 
-#: contents/ui/MainView.qml:61
+#: contents/ui/MainView.qml:64
 msgid "Clima: información no disponible"
 msgstr ""
 
-#: contents/ui/MainView.qml:63 contents/ui/WeatherView.qml:132
+#: contents/ui/MainView.qml:66 contents/ui/WeatherView.qml:132
 msgid "Clima: %1, %2"
 msgstr ""
 
-#: contents/ui/MainView.qml:64
+#: contents/ui/MainView.qml:67
 msgid "%1 (sin actualizar)"
 msgstr ""
 
@@ -1390,8 +1390,16 @@ msgstr ""
 msgid "Próximo: %1"
 msgstr ""
 
-#: contents/ui/WeatherView.qml:45
+#: contents/ui/WeatherForecast.qml:51 contents/ui/WeatherView.qml:45
 msgid "Cargando…"
+msgstr ""
+
+#: contents/ui/WeatherForecast.qml:52
+msgid "Pronóstico no disponible"
+msgstr ""
+
+#: contents/ui/WeatherForecast.qml:194
+msgid "Sin actualizar · %1"
 msgstr ""
 
 #: contents/ui/WeatherView.qml:46 contents/ui/WeatherView.qml:67

@@ -47,6 +47,9 @@ Item {
                                                || (weatherShowDescription && !compact))
     readonly property bool weatherFirst: numero(cfg.weatherIconPosition, 0) !== 1
 
+    /** Instancia única del clima, compartida con el calendario emergente. */
+    readonly property var weatherProvider: clima
+
     /**
      * Resumen para el tooltip del applet. El tooltip es una superficie
      * secundaria: aquí sí se puede mostrar la condición aunque en el panel se

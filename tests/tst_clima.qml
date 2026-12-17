@@ -258,6 +258,28 @@ TestCase {
         compare(geocodificador.results.length, 0);
     }
 
+    function test_06b_pronostico_diario_parcial() {
+        const dias = proveedor.pronosticoDesdeDiario({
+            time: ["2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"],
+            weather_code: [3, 51, null, 0],
+            temperature_2m_max: [24, 22, 21, 23],
+            temperature_2m_min: [10, 11, 9, 12]
+        });
+        compare(dias.length, 2, "se omite hoy y también el día inválido");
+        compare(dias[0].date.getDate(), 18);
+        compare(dias[0].condition, "light-rain");
+        compare(dias[0].maxTemperature, 22);
+        compare(dias[0].minTemperature, 11);
+        compare(dias[1].date.getDate(), 20);
+        compare(dias[1].condition, "clear");
+
+        compare(proveedor.pronosticoDesdeDiario(null).length, 0);
+        compare(proveedor.pronosticoDesdeDiario({
+            time: ["2026-12-18"], weather_code: [0],
+            temperature_2m_max: [20], temperature_2m_min: [10]
+        }).length, 0, "sin hoy no se inventa un pronóstico");
+    }
+
     function test_07_interaccion_del_contenedor() {
         cfgMain = cfgBase;
         const reloj = findChild(vistaMain, "relojInterno");

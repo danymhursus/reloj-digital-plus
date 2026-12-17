@@ -1,25 +1,30 @@
 /*
- * Tarjeta con los detalles del día elegido en el calendario.
+ * Acontecimientos del día elegido en el calendario.
  *
- * Recibe acontecimientos estructurados del gestor central (no textos ya
- * preparados) y los agrupa por categorías. La información del día —fase lunar
- * y estación actual— se muestra aparte de los acontecimientos puntuales. Los
- * detalles adicionales de cada acontecimiento se pueden desplegar para no
- * saturar la vista principal.
+ * El panel ya no es una tarjeta de altura completa: la fecha queda arriba y los
+ * acontecimientos se presentan como tarjetas compactas con desplazamiento
+ * propio. El pronóstico meteorológico es un bloque aparte.
+ *
+ * El orden por categorías se conserva, pero no se pinta ningún rótulo de
+ * sección ni de grupo: la categoría queda representada por el marcador y la
+ * lista dispone de más altura. La información contextual se mantiene en la
+ * propiedad `informacion` por compatibilidad, aunque este panel ya no la
+ * muestra.
  */
 
 import QtQuick
 import QtQuick.Controls as QQC
 import QtQuick.Layouts
-import org.kde.kirigami as Kirigami
 import "lib"
 import "../js/eventos.js" as Eventos
 
-Rectangle {
+Item {
     id: tarjeta
 
     property string titulo: ""
+    property var hechos: []
     property var eventos: []
+    /** Se conserva por compatibilidad; el panel ya no pinta esta sección. */
     property var informacion: []
     property var extras: []
     property var fecha: null
@@ -40,12 +45,41 @@ Rectangle {
         id: categorias
     }
 
+    /** Compatibilidad con consumidores anteriores que pasaban textos planos. */
+    readonly property bool usandoHechos: {
+        const eventos = tarjeta.eventos || [];
+        const extras = tarjeta.extras || [];
+        const hechos = tarjeta.hechos || [];
+        return eventos.length === 0 && extras.length === 0 && hechos.length > 0;
+    }
+
     /**
      * Agrupa los eventos por categoría principal. Las etiquetas sueltas del
-     * calendario nativo de KDE, si existen, se incorporan al grupo «otras».
+     * calendario nativo de KDE se incorporan al grupo «otras».
      */
     readonly property var grupos: {
-        const lista = Eventos.gruposDeEventos(tarjeta.eventos);
+        const lista = tarjeta.usandoHechos
+                ? [] : Eventos.gruposDeEventos(tarjeta.eventos);
+
+        if (tarjeta.usandoHechos) {
+            const legado = [];
+            for (let i = 0; i < tarjeta.hechos.length; ++i) {
+                const texto = String(tarjeta.hechos[i] || "").trim();
+                if (texto.length > 0) {
+                    legado.push({
+                        titulo: texto,
+                        categoria: "otros",
+                        categorias: ["otros"],
+                        todoElDia: true,
+                        esHechoLegacy: true
+                    });
+                }
+            }
+            if (legado.length > 0)
+                lista.push({ clave: "otras", eventos: legado });
+            return lista;
+        }
+
         if (!tarjeta.extras || tarjeta.extras.length === 0)
             return lista;
 
@@ -78,170 +112,208 @@ Rectangle {
         return lista;
     }
 
-    // Elevación tonal: la tarjeta se separa de la superficie del popup sin
-    // divisores ni sombras.
-    radius: m3.space16
-    color: m3.surfaceContainerHigh
-    clip: true
+    readonly property bool sinAcontecimientos: grupos.length === 0
+
+    readonly property var loc: Qt.locale(String(tarjeta.localeName || "").trim().length > 0
+                                         ? tarjeta.localeName : Qt.locale().name)
+    readonly property bool fechaValida: tarjeta.fecha instanceof Date
+                                        && !isNaN(tarjeta.fecha.getTime())
+    readonly property string diaSemana: {
+        if (!tarjeta.fechaValida)
+            return "";
+        const nombre = tarjeta.loc.dayName(tarjeta.fecha.getDay(), Locale.LongFormat);
+        return nombre.length > 0
+                ? nombre.charAt(0).toUpperCase() + nombre.slice(1) : "";
+    }
+    readonly property int numeroDia: tarjeta.fechaValida ? tarjeta.fecha.getDate() : 0
+    readonly property string textoFecha: tarjeta.fechaValida
+        ? tarjeta.diaSemana + " " + tarjeta.numeroDia : tarjeta.titulo
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: m3.space16
-        spacing: m3.space8
+        spacing: m3.space16
 
         Text {
             objectName: "tituloDetalles"
-
             Layout.fillWidth: true
-            text: tarjeta.titulo
+            text: tarjeta.textoFecha
             color: m3.surfaceText
-            font: m3.title
-            wrapMode: Text.WordWrap
+            font: m3.headline
+            wrapMode: Text.NoWrap
+            maximumLineCount: 1
+            elide: Text.ElideRight
         }
 
-        QQC.ScrollView {
-            id: scroll
-
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            background: null
+            spacing: m3.space4
 
-            contentItem: ColumnLayout {
-                width: scroll.availableWidth
-                spacing: m3.space8
+            Flickable {
+                id: desplazamiento
+                objectName: "listaAcontecimientos"
 
-                // ------------------------------------ información del día ----
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentWidth: width
+                contentHeight: contenidoScroll.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+                interactive: contentHeight > height
+
+                QQC.ScrollBar.vertical: QQC.ScrollBar {
+                    id: barra
+                    objectName: "barraDesplazamiento"
+                    policy: QQC.ScrollBar.AsNeeded
+                    width: m3.space8
+                }
+
                 ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: m3.space4
-                    visible: tarjeta.informacion.length > 0
+                    id: contenidoScroll
+                    objectName: "contenidoAcontecimientos"
 
-                    Text {
-                        objectName: "seccionInformacion"
-                        Layout.fillWidth: true
-                        text: i18n("Información del día")
-                        color: m3.surfaceText
-                        font: m3.labelLarge
-                        wrapMode: Text.WordWrap
-                    }
+                    width: Math.max(0, desplazamiento.width - barra.width - m3.space16)
+                    spacing: m3.space8
 
+                    // --------------------------------------------- categorías ----
                     Repeater {
-                        model: tarjeta.informacion
+                        model: tarjeta.grupos
 
-                        delegate: RowLayout {
-                            required property string modelData
+                        delegate: ColumnLayout {
+                            required property var modelData
 
                             Layout.fillWidth: true
                             spacing: m3.space8
 
-                            Rectangle {
-                                Layout.alignment: Qt.AlignTop
-                                Layout.topMargin: m3.space4
-                                implicitWidth: m3.space4
-                                implicitHeight: implicitWidth
-                                radius: implicitWidth / 2
-                                color: m3.accentText
-                            }
+                            Repeater {
+                                model: modelData.eventos
 
-                            Text {
-                                Layout.fillWidth: true
-                                text: modelData
-                                color: m3.surfaceVariantText
-                                font: m3.body
-                                wrapMode: Text.WordWrap
+                                delegate: Rectangle {
+                                    id: tarjetaEvento
+                                    required property var modelData
+
+                                    property bool expandido: false
+
+                                    Layout.fillWidth: true
+                                    implicitHeight: contenidoEvento.implicitHeight
+                                                    + 2 * (m3.space8 + Math.round(m3.space4 / 2))
+                                    radius: m3.space8
+                                    color: m3.surfaceContainer
+
+                                    ColumnLayout {
+                                        id: contenidoEvento
+
+                                        anchors.fill: parent
+                                        anchors.margins: m3.space8 + Math.round(m3.space4 / 2)
+                                        spacing: m3.space4
+
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: m3.space8
+
+                                            Item {
+                                                readonly property string forma:
+                                                    categorias.forma(tarjetaEvento.modelData.categoria)
+
+                                                Accessible.role: Accessible.StaticText
+                                                Accessible.name: categorias.etiqueta(
+                                                    tarjetaEvento.modelData.categoria)
+                                                Layout.alignment: Qt.AlignTop
+                                                Layout.topMargin: m3.space4
+                                                implicitWidth: m3.space8
+                                                implicitHeight: implicitWidth
+
+                                                Rectangle {
+                                                    anchors.centerIn: parent
+                                                    width: parent.width
+                                                    height: parent.height
+                                                    radius: parent.forma === "circulo"
+                                                            || parent.forma === "anillo"
+                                                            ? width / 2 : 0
+                                                    color: parent.forma === "anillo"
+                                                           ? "transparent"
+                                                           : categorias.color(
+                                                               tarjetaEvento.modelData.categoria)
+                                                    border.width: parent.forma === "anillo" ? 1 : 0
+                                                    border.color: categorias.color(
+                                                        tarjetaEvento.modelData.categoria)
+                                                    rotation: parent.forma === "rombo" ? 45 : 0
+                                                }
+                                            }
+
+                                            Text {
+                                                id: textoEvento
+                                                objectName: "textoEvento"
+
+                                                Layout.fillWidth: true
+                                                text: formateador.textoEvento(tarjetaEvento.modelData)
+                                                color: m3.surfaceText
+                                                font: m3.body
+                                                wrapMode: Text.Wrap
+                                                maximumLineCount: 2
+                                                elide: Text.ElideRight
+
+                                                MouseArea {
+                                                    id: ratonTexto
+                                                    anchors.fill: parent
+                                                    acceptedButtons: Qt.NoButton
+                                                    hoverEnabled: true
+                                                }
+
+                                                QQC.ToolTip.visible: ratonTexto.containsMouse
+                                                QQC.ToolTip.text: text
+                                            }
+
+                                            QQC.ToolButton {
+                                                visible: formateador.tieneDetalle(tarjetaEvento.modelData)
+                                                text: tarjetaEvento.expandido ? "▾" : "▸"
+                                                Accessible.name: tarjetaEvento.expandido
+                                                                 ? i18n("Ocultar detalles de %1",
+                                                                        formateador.nombreEvento(tarjetaEvento.modelData))
+                                                                 : i18n("Mostrar detalles de %1",
+                                                                        formateador.nombreEvento(tarjetaEvento.modelData))
+                                                implicitWidth: m3.space16 + m3.space4
+                                                implicitHeight: implicitWidth
+                                                padding: 0
+                                                flat: true
+                                                Layout.alignment: Qt.AlignTop
+                                                onClicked: tarjetaEvento.expandido = !tarjetaEvento.expandido
+                                            }
+                                        }
+
+                                        Repeater {
+                                            model: tarjetaEvento.expandido
+                                                   ? formateador.detallesEvento(tarjetaEvento.modelData,
+                                                                                tarjeta.fecha)
+                                                   : []
+
+                                            delegate: Text {
+                                                required property string modelData
+
+                                                Layout.fillWidth: true
+                                                Layout.leftMargin: m3.space16
+                                                text: modelData
+                                                color: m3.surfaceVariantText
+                                                font: m3.label
+                                                wrapMode: Text.WordWrap
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                }
 
-                // --------------------------------------------- categorías ----
-                Repeater {
-                    model: tarjeta.grupos
-
-                    delegate: ColumnLayout {
-                        required property var modelData
-
+                    QQC.Label {
+                        objectName: "sinAcontecimientos"
                         Layout.fillWidth: true
-                        spacing: m3.space4
-
-                        Text {
-                            objectName: "grupo-" + modelData.clave
-                            Layout.fillWidth: true
-                            text: categorias.etiquetaGrupo(modelData.clave)
-                            color: m3.surfaceText
-                            font: m3.labelLarge
-                            wrapMode: Text.WordWrap
-                        }
-
-                        Repeater {
-                            model: modelData.eventos
-
-                            delegate: ColumnLayout {
-                                id: filaEvento
-                                required property var modelData
-
-                                property bool expandido: false
-
-                                Layout.fillWidth: true
-                                spacing: m3.space4
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: m3.space8
-
-                                    Rectangle {
-                                        Layout.alignment: Qt.AlignTop
-                                        Layout.topMargin: m3.space4
-                                        implicitWidth: m3.space4
-                                        implicitHeight: implicitWidth
-                                        radius: implicitWidth / 2
-                                        color: categorias.color(filaEvento.modelData.categoria)
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: formateador.textoEvento(filaEvento.modelData)
-                                        color: m3.surfaceVariantText
-                                        font: m3.body
-                                        wrapMode: Text.WordWrap
-                                    }
-
-                                    QQC.ToolButton {
-                                        visible: formateador.tieneDetalle(filaEvento.modelData)
-                                        text: filaEvento.expandido ? "▾" : "▸"
-                                        Accessible.name: filaEvento.expandido
-                                                         ? i18n("Ocultar detalles de %1",
-                                                                formateador.nombreEvento(filaEvento.modelData))
-                                                         : i18n("Mostrar detalles de %1",
-                                                                formateador.nombreEvento(filaEvento.modelData))
-                                        implicitWidth: m3.space24
-                                        implicitHeight: m3.space24
-                                        padding: 0
-                                        flat: true
-                                        onClicked: filaEvento.expandido = !filaEvento.expandido
-                                    }
-                                }
-
-                                Repeater {
-                                    model: filaEvento.expandido
-                                           ? formateador.detallesEvento(filaEvento.modelData,
-                                                                        tarjeta.fecha)
-                                           : []
-
-                                    delegate: Text {
-                                        required property string modelData
-
-                                        Layout.fillWidth: true
-                                        Layout.leftMargin: m3.space16
-                                        text: modelData
-                                        color: m3.surfaceVariantText
-                                        font: m3.label
-                                        wrapMode: Text.WordWrap
-                                    }
-                                }
-                            }
-                        }
+                        visible: tarjeta.sinAcontecimientos
+                        text: i18n("Sin acontecimientos")
+                        color: m3.surfaceVariantText
+                        font: m3.body
+                        opacity: 0.8
+                        wrapMode: Text.WordWrap
                     }
                 }
             }

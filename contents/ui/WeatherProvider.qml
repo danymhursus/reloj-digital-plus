@@ -1,10 +1,11 @@
 /*
  * Reloj Digital+ — proveedor de datos meteorológicos.
  *
- * Obtiene el tiempo actual de Open-Meteo (API pública, sin clave) y expone los
- * datos en propiedades. No dibuja nada ni conoce los iconos: la representación
- * vive en WeatherView.qml. Las coordenadas se guardan en la configuración del
- * applet y se obtienen con el buscador de ubicaciones de la página Clima.
+ * Obtiene el tiempo actual y el pronóstico diario de Open-Meteo (API pública,
+ * sin clave) y expone los datos en propiedades. No dibuja nada ni conoce los
+ * iconos: la representación vive en WeatherView.qml y WeatherForecast.qml. Las
+ * coordenadas se guardan en la configuración del applet y se obtienen con el
+ * buscador de ubicaciones de la página Clima.
  */
 
 import QtQuick
@@ -16,7 +17,7 @@ QtObject {
     /** Activar/desactivar el clima en el widget. */
     property bool enabled: false
 
-    /** Ciudad ya resuelta (nombre visible en la configuración). */
+    /** Etiqueta de ubicación resuelta: ciudad, región y país. */
     property string locationName: ""
     property real latitude: 0
     property real longitude: 0
@@ -46,6 +47,8 @@ QtObject {
     readonly property string errorCode: codigoError
     readonly property int httpStatus: estadoHttp
     readonly property date updatedAt: fechaActualizacion
+    readonly property var forecast: _forecastDias
+    readonly property bool hasForecast: forecast.length > 0
 
     /** Estado interno; el exterior solo lo lee. */
     property real temperatura: NaN
@@ -55,6 +58,7 @@ QtObject {
     property bool cargando: false
     property string codigoError: ""
     property int estadoHttp: 0
+    property var _forecastDias: []
 
     property var peticion: null
 
@@ -66,6 +70,7 @@ QtObject {
         codigoClima = -1;
         esDia = true;
         fechaActualizacion = new Date(0);
+        _forecastDias = [];
     }
 
     function abortarPeticion() {
@@ -92,6 +97,61 @@ QtObject {
         }
     }
 
+    function _numero(valor) {
+        if (valor === null || valor === undefined || valor === "")
+            return NaN;
+        return Number(valor);
+    }
+
+    function _fechaLocal(texto) {
+        if (!texto)
+            return null;
+        const partes = String(texto).split("-");
+        if (partes.length !== 3)
+            return null;
+        const anio = Number(partes[0]);
+        const mes = Number(partes[1]);
+        const dia = Number(partes[2]);
+        if (!isFinite(anio) || !isFinite(mes) || !isFinite(dia))
+            return null;
+        const fecha = new Date(anio, mes - 1, dia);
+        if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1
+                || fecha.getDate() !== dia)
+            return null;
+        return fecha;
+    }
+
+    /**
+     * Convierte el bloque daily de Open-Meteo en los tres días posteriores a
+     * hoy. El índice 0 del feed es el día actual; se omite. Si faltan días o
+     * valores, se conservan las entradas válidas que haya.
+     */
+    function pronosticoDesdeDiario(diario) {
+        const lista = [];
+        if (!diario || !Array.isArray(diario.time)
+                || !Array.isArray(diario.weather_code)
+                || !Array.isArray(diario.temperature_2m_max)
+                || !Array.isArray(diario.temperature_2m_min))
+            return lista;
+
+        for (let i = 1; i < diario.time.length && lista.length < 3; ++i) {
+            const fecha = _fechaLocal(diario.time[i]);
+            const codigo = _numero(diario.weather_code[i]);
+            const maxima = _numero(diario.temperature_2m_max[i]);
+            const minima = _numero(diario.temperature_2m_min[i]);
+            if (!fecha || isNaN(codigo) || isNaN(maxima) || isNaN(minima))
+                continue;
+            lista.push({
+                date: fecha,
+                weatherCode: codigo,
+                condition: Clima.categoria(codigo),
+                maxTemperature: maxima,
+                minTemperature: minima
+            });
+        }
+        return lista;
+    }
+
     function actualizar() {
         retraso.stop();
 
@@ -110,9 +170,10 @@ QtObject {
                   + "?latitude=" + encodeURIComponent(String(latitude))
                   + "&longitude=" + encodeURIComponent(String(longitude))
                   + "&current=temperature_2m,weather_code,is_day"
+                  + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
                   + "&temperature_unit=" + unidad
                   + "&timezone=auto"
-                  + "&forecast_days=1";
+                  + "&forecast_days=4";
 
         const xhr = new XMLHttpRequest();
         peticion = xhr;
@@ -153,6 +214,7 @@ QtObject {
             proveedor.temperatura = temperatura;
             proveedor.codigoClima = codigo;
             proveedor.esDia = Number(actual.is_day) !== 0;
+            proveedor._forecastDias = proveedor.pronosticoDesdeDiario(datos.daily);
             proveedor.fechaActualizacion = new Date();
             proveedor.codigoError = "";
         };

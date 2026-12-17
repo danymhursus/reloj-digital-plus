@@ -20,6 +20,7 @@
  */
 
 import QtQuick
+import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import "lib"
@@ -63,6 +64,9 @@ Item {
 
     /** Gestor único del reloj; si no se pasa, se crea uno local para pruebas. */
     property var gestorCompartido: null
+
+    /** Proveedor meteorológico compartido con el reloj; nunca se crea otro. */
+    property var weatherProvider: null
 
     /** Añadir además la fase lunar calculada por el reloj. */
     property bool mostrarFaseCalculada: false
@@ -117,7 +121,7 @@ Item {
     // etiqueta que publique el plugin de KDE.
 
     /** Ancho del panel de detalles. */
-    readonly property real anchoDetalles: Math.round(Kirigami.Units.gridUnit * 13)
+    readonly property real anchoDetalles: Math.round(Kirigami.Units.gridUnit * 14)
 
     readonly property date diaDetallado: {
         if (popup.usaKde && monthView.currentDate && !isNaN(monthView.currentDate.getTime()))
@@ -227,22 +231,38 @@ Item {
                                          ? popup.gestorCompartido : gestorLocal.item
 
     // ------------------------------------------- panel de detalles ----------
-    CalendarDetails {
-        id: panelDetalles
+    ColumnLayout {
+        id: columnaDetalles
 
-        objectName: "panelDetalles"
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: popup.anchoDetalles
-        titulo: popup.tituloDetalles
-        eventos: popup.eventosDia
-        informacion: popup.informacionDia
-        extras: popup.extrasDia
-        fecha: popup.diaDetallado
-        localeName: popup.localeName
-        hemisferioSur: popup.hemisferioSur
-        visible: popup.hayDetalles
+        spacing: 0
+
+        CalendarDetails {
+            id: panelDetalles
+
+            objectName: "panelDetalles"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            titulo: popup.tituloDetalles
+            eventos: popup.eventosDia
+            informacion: popup.informacionDia
+            extras: popup.extrasDia
+            fecha: popup.diaDetallado
+            localeName: popup.localeName
+            hemisferioSur: popup.hemisferioSur
+            visible: popup.hayDetalles
+        }
+
+        WeatherForecast {
+            id: pronosticoClima
+
+            Layout.fillWidth: true
+            weather: popup.weatherProvider
+            localeName: popup.localeName
+        }
     }
 
     // ------------------------------------------------ calendario de KDE -----
