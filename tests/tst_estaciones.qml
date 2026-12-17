@@ -73,6 +73,20 @@ TestCase {
         compare(estaciones.estacionDe(null), "", "sin fecha, nada");
     }
 
+    function test_05_estacion_actual() {
+        compare(estaciones.estacionActual(new Date(2026, 0, 15)), "invierno",
+                "enero sigue en el invierno que empezó el año anterior");
+        compare(estaciones.estacionActual(new Date(2026, 3, 15)), "primavera", "abril");
+        compare(estaciones.estacionActual(new Date(2026, 6, 15)), "verano", "julio");
+        compare(estaciones.estacionActual(new Date(2026, 9, 15)), "otono", "octubre");
+        compare(estaciones.estacionActual(new Date(2026, 11, 25)), "invierno",
+                "después del solsticio de diciembre");
+        const equinoccio = estaciones.instante(2026, "primavera");
+        compare(estaciones.estacionActual(new Date(equinoccio.getTime() + 3600000)),
+                "primavera", "el equinoccio abre la estación en su instante");
+        compare(estaciones.estacionActual(null), "", "sin fecha, nada");
+    }
+
     function test_04_cada_ano_tiene_sus_cuatro() {
         for (let anio = 2024; anio <= 2030; ++anio) {
             const lista = estaciones.estacionesDelAnio(anio);

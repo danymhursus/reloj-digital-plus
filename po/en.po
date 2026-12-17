@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+ 2.0.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-16 19:16-0600\n"
+"POT-Creation-Date: 2026-12-17 10:45-0600\n"
 "PO-Revision-Date: 2026-12-16 18:07-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
@@ -50,45 +50,85 @@ msgstr "Calendar sources"
 msgid "Donaciones"
 msgstr "Donations"
 
-#: contents/ui/CalendarPopup.qml:151
-msgid "Fase de la luna: %1"
-msgstr "Moon phase: %1"
+#: contents/ui/CalendarDetails.qml:123
+msgid "Información del día"
+msgstr "Day information"
 
-#: contents/ui/CalendarPopup.qml:223
-msgid "Luna nueva"
-msgstr "New moon"
+#: contents/ui/CalendarDetails.qml:214
+msgid "Ocultar detalles de %1"
+msgstr "Hide details for %1"
 
-#: contents/ui/CalendarPopup.qml:226
-msgid "Cuarto creciente"
-msgstr "First quarter"
+#: contents/ui/CalendarDetails.qml:216
+msgid "Mostrar detalles de %1"
+msgstr "Show details for %1"
 
-#: contents/ui/CalendarPopup.qml:229
-msgid "Luna llena"
-msgstr "Full moon"
+#: contents/ui/CategoriaEvento.qml:22 contents/ui/config/Eventos.qml:49
+#: contents/ui/config/Fuentes.qml:77
+msgid "Festivos oficiales"
+msgstr "Official holidays"
 
-#: contents/ui/CalendarPopup.qml:232
-msgid "Cuarto menguante"
-msgstr "Last quarter"
+#: contents/ui/CategoriaEvento.qml:24 contents/ui/config/Eventos.qml:56
+#: contents/ui/config/Fuentes.qml:78
+msgid "Conmemoraciones nacionales"
+msgstr "National commemorations"
 
-#: contents/ui/CalendarPopup.qml:251
-msgid "(día %1)"
-msgstr "(day %1)"
+#: contents/ui/CategoriaEvento.qml:26 contents/ui/config/Eventos.qml:63
+#: contents/ui/config/Fuentes.qml:78
+msgid "Celebraciones culturales"
+msgstr "Cultural celebrations"
 
-#: contents/ui/CalendarPopup.qml:261
-msgid "Inicio de la primavera (equinoccio)"
-msgstr "Start of spring (equinox)"
+#: contents/ui/CategoriaEvento.qml:28 contents/ui/config/Eventos.qml:70
+#: contents/ui/config/Fuentes.qml:79
+msgid "Celebraciones religiosas"
+msgstr "Religious celebrations"
 
-#: contents/ui/CalendarPopup.qml:263
-msgid "Inicio del verano (solsticio)"
-msgstr "Start of summer (solstice)"
+#: contents/ui/CategoriaEvento.qml:30 contents/ui/config/Eventos.qml:77
+#: contents/ui/config/Fuentes.qml:79
+msgid "Fechas internacionales"
+msgstr "International dates"
 
-#: contents/ui/CalendarPopup.qml:265
-msgid "Inicio del otoño (equinoccio)"
-msgstr "Start of autumn (equinox)"
+#: contents/ui/CategoriaEvento.qml:32 contents/ui/CategoriaEvento.qml:54
+#: contents/ui/config/Eventos.qml:108 contents/ui/config/Eventos.qml:113
+#: contents/ui/config/Fuentes.qml:80
+msgid "Efemérides históricas"
+msgstr "Historical ephemerides"
 
-#: contents/ui/CalendarPopup.qml:267
-msgid "Inicio del invierno (solsticio)"
-msgstr "Start of winter (solstice)"
+#: contents/ui/CategoriaEvento.qml:34 contents/ui/config/Eventos.qml:88
+#: contents/ui/config/Fuentes.qml:80
+msgid "Fases lunares"
+msgstr "Lunar phases"
+
+#: contents/ui/CategoriaEvento.qml:36 contents/ui/config/Eventos.qml:95
+#: contents/ui/config/Fuentes.qml:81
+msgid "Equinoccios y solsticios"
+msgstr "Equinoxes and solstices"
+
+#: contents/ui/CategoriaEvento.qml:38 contents/ui/config/Eventos.qml:102
+#: contents/ui/config/Fuentes.qml:81
+msgid "Eventos astronómicos"
+msgstr "Astronomical events"
+
+#: contents/ui/CategoriaEvento.qml:40 contents/ui/CategoriaEvento.qml:58
+#: contents/ui/config/Eventos.qml:119 contents/ui/config/Fuentes.qml:82
+msgid "Eventos personales"
+msgstr "Personal events"
+
+#: contents/ui/CategoriaEvento.qml:42 contents/ui/CategoriaEvento.qml:60
+#: contents/ui/config/Eventos.qml:139 contents/ui/config/Fuentes.qml:82
+msgid "Otras efemérides"
+msgstr "Other ephemerides"
+
+#: contents/ui/CategoriaEvento.qml:50
+msgid "Festivos"
+msgstr "Holidays"
+
+#: contents/ui/CategoriaEvento.qml:52
+msgid "Conmemoraciones y celebraciones"
+msgstr "Commemorations and celebrations"
+
+#: contents/ui/CategoriaEvento.qml:56
+msgid "Astronomía"
+msgstr "Astronomy"
 
 #: contents/ui/config/Apariencia.qml:24
 msgid "Colores, contorno y fondo del reloj."
@@ -167,19 +207,19 @@ msgstr "Background corner radius in pixels"
 msgid "px"
 msgstr "px"
 
-#: contents/ui/config/Calendario.qml:17
+#: contents/ui/config/Calendario.qml:18
 msgid "Elige cómo se representa el calendario y cómo se marcan sus días."
 msgstr "Choose how the calendar is displayed and how its days are marked."
 
-#: contents/ui/config/Calendario.qml:25
+#: contents/ui/config/Calendario.qml:26
 msgid "Tipo de calendario"
 msgstr "Calendar type"
 
-#: contents/ui/config/Calendario.qml:30
+#: contents/ui/config/Calendario.qml:31
 msgid "Usar el calendario nativo de KDE en lugar de la rejilla Material 3"
 msgstr "Use KDE's native calendar instead of the Material 3 grid"
 
-#: contents/ui/config/Calendario.qml:31
+#: contents/ui/config/Calendario.qml:32
 msgid ""
 "El calendario nativo conserva el estilo de KDE; la rejilla propia usa "
 "Material 3 y admite efemérides y selección de día."
@@ -187,7 +227,7 @@ msgstr ""
 "The native calendar keeps KDE's style; the built-in grid uses Material 3 and"
 " supports ephemerides and day selection."
 
-#: contents/ui/config/Calendario.qml:42
+#: contents/ui/config/Calendario.qml:43
 msgid ""
 "Por defecto se usa la rejilla propia con aspecto Material 3: los días con "
 "efemérides llevan un punto indicador y se puede elegir cualquier día. El "
@@ -198,15 +238,15 @@ msgstr ""
 "a dot indicator and any day can be selected. KDE's native calendar keeps its"
 " own style and only supports its marks and day selection."
 
-#: contents/ui/config/Calendario.qml:46
+#: contents/ui/config/Calendario.qml:47
 msgid "Marcadores"
 msgstr "Markers"
 
-#: contents/ui/config/Calendario.qml:51
+#: contents/ui/config/Calendario.qml:52
 msgid "Marcar los días del calendario nativo con los plugins de KDE"
 msgstr "Mark days in the native calendar with KDE plugins"
 
-#: contents/ui/config/Calendario.qml:52
+#: contents/ui/config/Calendario.qml:53
 msgid ""
 "Activa los plugins de festivos y efemérides del calendario nativo de KDE. La"
 " rejilla propia utiliza sus propios datos de KDE."
@@ -214,13 +254,38 @@ msgstr ""
 "Enables KDE's holiday and ephemeris plugins in the native calendar. The "
 "built-in grid uses its own KDE data."
 
-#: contents/ui/config/Calendario.qml:63
+#: contents/ui/config/Calendario.qml:64
 msgid ""
 "Las marcas de los plugins de KDE solo se muestran en el calendario nativo. "
 "La rejilla Material 3 usa siempre el gestor de acontecimientos del reloj."
 msgstr ""
 "KDE plugin marks are shown only in the native calendar. The Material 3 grid "
 "always uses the clock's own event manager."
+
+#: contents/ui/config/Calendario.qml:68
+msgid "Estaciones"
+msgstr "Seasons"
+
+#: contents/ui/config/Calendario.qml:73
+msgid "Usar el hemisferio sur para las estaciones"
+msgstr "Use the southern hemisphere for seasons"
+
+#: contents/ui/config/Calendario.qml:74
+msgid ""
+"Invierte los nombres de las estaciones y de los equinoccios/solsticios; no "
+"cambia las fechas astronómicas."
+msgstr ""
+"Reverses season and equinox/solstice names; astronomical dates do not "
+"change."
+
+#: contents/ui/config/Calendario.qml:85
+msgid ""
+"La estación actual y los inicios de estación se muestran con los nombres del"
+" hemisferio elegido. Las fechas de los equinoccios y solsticios son las "
+"mismas en ambos hemisferios."
+msgstr ""
+"Current season and season starts are shown with the names for the chosen "
+"hemisphere. Equinox and solstice dates are the same in both hemispheres."
 
 #: contents/ui/config/Clima.qml:69
 msgid ""
@@ -625,50 +690,9 @@ msgstr ""
 msgid "Eventos civiles"
 msgstr "Civil events"
 
-#: contents/ui/config/Eventos.qml:49 contents/ui/config/Fuentes.qml:77
-msgid "Festivos oficiales"
-msgstr "Official holidays"
-
-#: contents/ui/config/Eventos.qml:56 contents/ui/config/Fuentes.qml:78
-msgid "Conmemoraciones nacionales"
-msgstr "National commemorations"
-
-#: contents/ui/config/Eventos.qml:63 contents/ui/config/Fuentes.qml:78
-msgid "Celebraciones culturales"
-msgstr "Cultural celebrations"
-
-#: contents/ui/config/Eventos.qml:70 contents/ui/config/Fuentes.qml:79
-msgid "Celebraciones religiosas"
-msgstr "Religious celebrations"
-
-#: contents/ui/config/Eventos.qml:77 contents/ui/config/Fuentes.qml:79
-msgid "Fechas internacionales"
-msgstr "International dates"
-
 #: contents/ui/config/Eventos.qml:83
 msgid "Información astronómica"
 msgstr "Astronomical information"
-
-#: contents/ui/config/Eventos.qml:88 contents/ui/config/Fuentes.qml:80
-msgid "Fases lunares"
-msgstr "Lunar phases"
-
-#: contents/ui/config/Eventos.qml:95 contents/ui/config/Fuentes.qml:81
-msgid "Equinoccios y solsticios"
-msgstr "Equinoxes and solstices"
-
-#: contents/ui/config/Eventos.qml:102 contents/ui/config/Fuentes.qml:81
-msgid "Eventos astronómicos"
-msgstr "Astronomical events"
-
-#: contents/ui/config/Eventos.qml:108 contents/ui/config/Eventos.qml:113
-#: contents/ui/config/Fuentes.qml:80
-msgid "Efemérides históricas"
-msgstr "Historical ephemerides"
-
-#: contents/ui/config/Eventos.qml:119 contents/ui/config/Fuentes.qml:82
-msgid "Eventos personales"
-msgstr "Personal events"
 
 #: contents/ui/config/Eventos.qml:125
 msgid "Eventos personales (calendarios propios)"
@@ -681,10 +705,6 @@ msgid ""
 msgstr ""
 "The personal events category will be enabled when own calendars and their "
 "source registry are available."
-
-#: contents/ui/config/Eventos.qml:139 contents/ui/config/Fuentes.qml:82
-msgid "Otras efemérides"
-msgstr "Other ephemerides"
 
 #: contents/ui/config/Eventos.qml:144
 msgid "Otras efemérides de los calendarios añadidos"
@@ -1154,6 +1174,122 @@ msgstr ""
 " with the time (useful with the automatic panel fit); the fixed size keeps "
 "it out of that fit."
 
+#: contents/ui/EventoTexto.qml:37
+msgid "Luna nueva"
+msgstr "New moon"
+
+#: contents/ui/EventoTexto.qml:39
+msgid "Cuarto creciente"
+msgstr "First quarter"
+
+#: contents/ui/EventoTexto.qml:41
+msgid "Luna llena"
+msgstr "Full moon"
+
+#: contents/ui/EventoTexto.qml:43
+msgid "Cuarto menguante"
+msgstr "Last quarter"
+
+#: contents/ui/EventoTexto.qml:64
+msgid "(día %1)"
+msgstr "(day %1)"
+
+#: contents/ui/EventoTexto.qml:89
+msgid "primavera"
+msgstr "spring"
+
+#: contents/ui/EventoTexto.qml:91
+msgid "verano"
+msgstr "summer"
+
+#: contents/ui/EventoTexto.qml:93
+msgid "otoño"
+msgstr "autumn"
+
+#: contents/ui/EventoTexto.qml:95
+msgid "invierno"
+msgstr "winter"
+
+#: contents/ui/EventoTexto.qml:105
+msgid "Inicio de la primavera (equinoccio)"
+msgstr "Start of spring (equinox)"
+
+#: contents/ui/EventoTexto.qml:107
+msgid "Inicio del verano (solsticio)"
+msgstr "Start of summer (solstice)"
+
+#: contents/ui/EventoTexto.qml:109
+msgid "Inicio del otoño (equinoccio)"
+msgstr "Start of autumn (equinox)"
+
+#: contents/ui/EventoTexto.qml:111
+msgid "Inicio del invierno (solsticio)"
+msgstr "Start of winter (solstice)"
+
+#: contents/ui/EventoTexto.qml:121
+msgid "Estación actual: %1"
+msgstr "Current season: %1"
+
+#: contents/ui/EventoTexto.qml:130
+msgid "luna nueva"
+msgstr "new moon"
+
+#: contents/ui/EventoTexto.qml:132
+msgid "luna creciente"
+msgstr "waxing crescent"
+
+#: contents/ui/EventoTexto.qml:134
+msgid "cuarto creciente"
+msgstr "first quarter"
+
+#: contents/ui/EventoTexto.qml:136
+msgid "creciente gibosa"
+msgstr "waxing gibbous"
+
+#: contents/ui/EventoTexto.qml:138
+msgid "luna llena"
+msgstr "full moon"
+
+#: contents/ui/EventoTexto.qml:140
+msgid "menguante gibosa"
+msgstr "waning gibbous"
+
+#: contents/ui/EventoTexto.qml:142
+msgid "cuarto menguante"
+msgstr "last quarter"
+
+#: contents/ui/EventoTexto.qml:143
+msgid "luna menguante"
+msgstr "waning crescent"
+
+#: contents/ui/EventoTexto.qml:175
+msgid "En %1: %2"
+msgstr "In %1: %2"
+
+#: contents/ui/EventoTexto.qml:207
+msgid "Fase de la luna: %1"
+msgstr "Moon phase: %1"
+
+#: contents/ui/EventoTexto.qml:290
+msgid "Año original: %1"
+msgstr "Original year: %1"
+
+#: contents/ui/EventoTexto.qml:293
+msgid "Años transcurridos: %1"
+msgstr "Years elapsed: %1"
+
+#: contents/ui/EventoTexto.qml:298
+msgid "Lugar: %1"
+msgstr "Location: %1"
+
+#: contents/ui/EventoTexto.qml:310
+msgid "Fuentes: %1"
+msgstr "Sources: %1"
+
+#: contents/ui/EventoTexto.qml:315
+msgid "Enlace: %1"
+msgstr "Link: %1"
+
 #: contents/ui/lib/FontSelector.qml:19
 msgid "Cambiar tipografía (%1)"
 msgstr "Change font (%1)"
@@ -1182,57 +1318,41 @@ msgstr "Weather: %1, %2"
 msgid "%1 (sin actualizar)"
 msgstr "%1 (not updated)"
 
-#: contents/ui/MonthGrid.qml:156
-msgid "luna nueva"
-msgstr "new moon"
+#: contents/ui/MonthGrid.qml:131
+msgid "con efemérides"
+msgstr "with ephemerides"
 
-#: contents/ui/MonthGrid.qml:158
-msgid "luna creciente"
-msgstr "waxing crescent"
-
-#: contents/ui/MonthGrid.qml:160
-msgid "cuarto creciente"
-msgstr "first quarter"
-
-#: contents/ui/MonthGrid.qml:162
-msgid "creciente gibosa"
-msgstr "waxing gibbous"
-
-#: contents/ui/MonthGrid.qml:164
-msgid "luna llena"
-msgstr "full moon"
-
-#: contents/ui/MonthGrid.qml:166
-msgid "menguante gibosa"
-msgstr "waning gibbous"
-
-#: contents/ui/MonthGrid.qml:168
-msgid "cuarto menguante"
-msgstr "last quarter"
-
-#: contents/ui/MonthGrid.qml:169
-msgid "luna menguante"
-msgstr "waning crescent"
-
-#: contents/ui/MonthGrid.qml:248 contents/ui/MonthGrid.qml:281
+#: contents/ui/MonthGrid.qml:293 contents/ui/MonthGrid.qml:326
 msgid "Mes anterior"
 msgstr "Previous month"
 
-#: contents/ui/MonthGrid.qml:299
+#: contents/ui/MonthGrid.qml:344
 msgid "Hoy"
 msgstr "Today"
 
-#: contents/ui/MonthGrid.qml:338 contents/ui/MonthGrid.qml:368
+#: contents/ui/MonthGrid.qml:383 contents/ui/MonthGrid.qml:413
 msgid "Mes siguiente"
 msgstr "Next month"
 
-#: contents/ui/TooltipInfo.qml:78
+#: contents/ui/TooltipInfo.qml:94
 msgid "Clic: calendario"
 msgstr "Click: calendar"
 
-#: contents/ui/TooltipInfo.qml:80
+#: contents/ui/TooltipInfo.qml:96
 msgid "Clic central: abrir %1"
 msgstr "Middle-click: open %1"
+
+#: contents/ui/TooltipInfo.qml:156
+msgid "Festivo: %1"
+msgstr "Holiday: %1"
+
+#: contents/ui/TooltipInfo.qml:171
+msgid "Hoy: %1"
+msgstr "Today: %1"
+
+#: contents/ui/TooltipInfo.qml:179
+msgid "Próximo: %1"
+msgstr "Next: %1"
 
 #: contents/ui/WeatherView.qml:45
 msgid "Cargando…"

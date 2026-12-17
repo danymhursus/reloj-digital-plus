@@ -809,6 +809,63 @@ function categoriaActiva(evento, categorias) {
     return false;
 }
 
+/**
+ * Agrupación de presentación del panel de detalles. Cada evento va a un solo
+ * grupo (el de su categoría principal) para no repetirlo en dos secciones.
+ */
+var GRUPOS_DETALLE = [
+    { clave: "festivos", categorias: [FESTIVOS_OFICIALES] },
+    { clave: "celebraciones", categorias: [
+        CONMEMORACIONES, CELEBRACIONES_CULTURALES,
+        CELEBRACIONES_RELIGIOSAS, FECHAS_INTERNACIONALES] },
+    { clave: "historicas", categorias: [EFEMERIDES_HISTORICAS] },
+    { clave: "astronomia", categorias: [
+        FASES_LUNARES, ESTACIONES, EVENTOS_ASTRONOMICOS] },
+    { clave: "personales", categorias: [EVENTOS_PERSONALES] },
+    { clave: "otras", categorias: [OTROS] }
+];
+
+function grupoDeCategoria(categoria) {
+    const texto = normalizarCategoria(categoria);
+    for (let i = 0; i < GRUPOS_DETALLE.length; ++i) {
+        if (GRUPOS_DETALLE[i].categorias.indexOf(texto) >= 0)
+            return GRUPOS_DETALLE[i].clave;
+    }
+    return "otras";
+}
+
+function gruposDeEventos(eventos) {
+    const porGrupo = {};
+    for (let i = 0; i < GRUPOS_DETALLE.length; ++i)
+        porGrupo[GRUPOS_DETALLE[i].clave] = [];
+
+    for (let i = 0; eventos && i < eventos.length; ++i) {
+        const evento = eventos[i];
+        if (!evento)
+            continue;
+        const categoria = evento.categoria || categoriaPrincipal(evento.categorias);
+        const clave = grupoDeCategoria(categoria);
+        (porGrupo[clave] = porGrupo[clave] || []).push(evento);
+    }
+
+    const salida = [];
+    for (let i = 0; i < GRUPOS_DETALLE.length; ++i) {
+        const clave = GRUPOS_DETALLE[i].clave;
+        if (porGrupo[clave] && porGrupo[clave].length > 0)
+            salida.push({ clave: clave, eventos: porGrupo[clave] });
+    }
+    return salida;
+}
+
+/** Orden estable de categorías para los marcadores del mes. */
+function ordenarCategorias(lista) {
+    return lista.slice(0).sort(function (a, b) {
+        const ia = CATEGORIAS.indexOf(a);
+        const ib = CATEGORIAS.indexOf(b);
+        return (ia < 0 ? CATEGORIAS.length : ia) - (ib < 0 ? CATEGORIAS.length : ib);
+    });
+}
+
 /** ¿Toca ese día? Los eventos de todo el día usan DTEND exclusivo. */
 function eventoEnDia(evento, fecha) {
     if (!evento || !evento.inicio || !fecha || isNaN(fecha.getTime()))

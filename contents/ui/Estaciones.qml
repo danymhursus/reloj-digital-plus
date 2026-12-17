@@ -117,4 +117,33 @@ QtObject {
         }
         return "";
     }
+
+    /**
+     * Estación vigente ese día (código del inicio que la abrió), en el
+     * hemisferio norte. Para el sur la interfaz invierte los nombres.
+     */
+    function estacionActual(fecha) {
+        if (!fecha || isNaN(fecha.getTime()))
+            return "";
+
+        const anio = fecha.getFullYear();
+        const instantes = [];
+        for (let y = anio - 1; y <= anio; ++y) {
+            const estaciones = estacionesDelAnio(y);
+            for (let i = 0; i < estaciones.length; ++i)
+                instantes.push(estaciones[i]);
+        }
+        instantes.sort(function (a, b) {
+            return a.fecha.getTime() - b.fecha.getTime();
+        });
+
+        let actual = "";
+        for (let i = 0; i < instantes.length; ++i) {
+            if (instantes[i].fecha.getTime() <= fecha.getTime())
+                actual = instantes[i].codigo;
+            else
+                break;
+        }
+        return actual;
+    }
 }

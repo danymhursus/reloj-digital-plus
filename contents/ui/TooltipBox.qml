@@ -19,6 +19,8 @@ Item {
     property string principal: ""
     /** Fecha completa y pistas de los botones (puede llevar saltos de línea). */
     property string secundario: ""
+    /** Resumen breve de los acontecimientos del día y el próximo evento. */
+    property string eventos: ""
     /** Resumen del clima, si está configurado. */
     property string clima: ""
 
@@ -48,6 +50,18 @@ Item {
             text: caja.secundario
             color: Kirigami.Theme.textColor
             horizontalAlignment: Text.AlignHCenter
+        }
+
+        Text {
+            objectName: "tooltipEventos"
+
+            Layout.alignment: Qt.AlignHCenter
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+            visible: caja.eventos.length > 0
+            text: caja.eventos
+            color: Kirigami.Theme.textColor
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
         }
 
         Text {

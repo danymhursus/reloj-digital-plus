@@ -232,6 +232,7 @@ en el escritorio y en la vista previa se muestra.
 |---|---|
 | Usar el calendario nativo de KDE | Sustituye la rejilla propia por el `MonthView` de Plasma |
 | Marcar los días del calendario nativo con los plugins de KDE | Activa los plugins de festivos y efemérides en el calendario nativo; la rejilla propia usa sus propios datos de KDE |
+| Usar el hemisferio sur para las estaciones | Invierte los nombres de la estación actual y de los inicios de estación; las fechas astronómicas no cambian |
 
 El inicio de semana y los nombres de días/meses siguen la configuración regional.
 La rejilla propia conserva su estilo Material 3 y sus marcadores; el calendario
@@ -487,8 +488,10 @@ del día y en los marcadores del calendario:
 
 ### Gestor central de acontecimientos
 
-`GestorEventos.qml` es la única entrada para el calendario, los detalles y los
-futuros consumidores. Combina:
+`GestorEventos.qml` es la única entrada para el calendario, los detalles y el
+tooltip. Hay una sola instancia, creada en `main.qml`, y el popup y el tooltip la
+comparten; las herramientas que instancian el popup por separado usan un respaldo
+local. Combina:
 
 - los calendarios ICS, con su procedencia por URL;
 - los calendarios propios incrustados o remotos del manifiesto;
@@ -587,7 +590,7 @@ grandes y no se usan en un popup compacto.
 **Cuadrícula de 8 dp**: los tokens `space4`, `space8`, `space16`, `space24` y
 `space32` se usan en rellenos, separaciones y márgenes: 16 dp en la tarjeta de
 detalles, 8 dp entre secciones y 40 dp (5 × 8) en los botones de la cabecera.
-Los 4 dp quedan solo para ajustes finos, como el punto indicador.
+Los 4 dp quedan solo para ajustes finos, como los marcadores de categoría.
 
 La cabecera tiene botones circulares para mes anterior y siguiente, un botón de
 texto «Hoy» (deshabilitado al 38 % cuando ya estás en el mes actual) y el mes con
@@ -607,9 +610,15 @@ normales del calendario. Tanto esos botones como las celdas de día tienen un
 desvanece al soltar; el color de la onda es el del contenido del control.
 
 El panel de detalles es una **tarjeta tonal** con esquinas redondeadas
-(`CalendarDetails.qml`): superficie `surfaceContainerHigh`, título Title y una
-lista Body con un punto de acento por efeméride. El texto y las efemérides los
-sigue calculando `CalendarPopup`.
+(`CalendarDetails.qml`): superficie `surfaceContainerHigh`, título Title y un
+contenido desplazable. Recibe acontecimientos estructurados, no una lista de
+textos ya resueltos, y los agrupa en **Información del día**, **Festivos**,
+**Conmemoraciones y celebraciones**, **Efemérides históricas**, **Astronomía**,
+**Eventos personales** y **Otras efemérides**. Los encabezados vacíos no se
+muestran. La información del día (fase lunar diaria y estación actual) va aparte
+de los acontecimientos puntuales, para no confundir una fase o una estación con
+un cuarto o un equinoccio. Los detalles ampliables —descripción, año original,
+años transcurridos, lugar, fuentes y enlace— se despliegan por evento.
 
 Este es un popup de calendario, no una aplicación con destinos: por eso no se
 añade una Navigation Bar/Rail. La adaptación se resuelve con el panel lateral de
@@ -618,11 +627,23 @@ de Material 3 para Compose, Flutter, Android Views o Web en un plasmoid QML de
 Plasma; se usan los controles nativos de QtQuick/Plasma y los estados de
 Material 3 se implementan con capas de estado.
 
-### Punto indicador en los días con efemérides
+### Marcadores por categoría en los días con efemérides
 
 Los días que tienen algo —festivos, conmemoraciones, religiosos, fases lunares,
-estaciones…— llevan un **punto** pequeño bajo el número, con el color primario,
-como en Material 3. Los días sin nada no lo llevan.
+estaciones…— llevan hasta **tres marcas** pequeñas bajo el número, una por
+categoría principal, siempre que el día tenga espacio. El resto de categorías
+queda enumerado en el nombre accesible de la celda. Los días sin nada no llevan
+marcas.
+
+Los festivos oficiales usan un cuadrado, las efemérides históricas un rombo y
+los eventos personales un anillo; el resto son círculos. Los colores salen de
+los roles del tema, pero la diferencia de forma permite distinguir los grupos
+principales sin depender solo del color. El nombre accesible de cada celda
+incluye la fecha completa y las categorías presentes.
+
+Los marcadores y los detalles salen del **mismo modelo filtrado** del gestor
+central: un día marcado en la rejilla Material 3 tiene su grupo correspondiente
+en los detalles. Los eventos de varios días marcan todos los días que abarcan.
 
 **¿Por qué salen dos días de la Revolución?** Porque son dos cosas distintas, y
 las dos vienen del fichero de KDE: el **20 de noviembre** es la fecha histórica
@@ -735,13 +756,19 @@ fases lunares ni los calendarios añadidos a mano. Costó un arreglo, porque el
 calendario de la luna estaba dentro de la misma casilla y al desmarcarla
 desaparecía también (y si no había ningún calendario propio, no quedaba nada).
 
-Los detalles y los marcadores los rellena el **gestor central** con esos
-calendarios, los festivos regionales de KDE y lo que calcula el propio reloj.
-Los plugins nativos de KDE quedan aparte y **desactivados** por defecto, porque
-su modelo de eventos no se puede leer desde QML (devuelve filas, pero no se crea
-ningún delegado). Si quieres que marquen los días del calendario nativo, hay una
-casilla para activarlos; sus etiquetas se comparan con los títulos del gestor
-para no repetir el mismo festivo en los detalles.
+Los detalles, el tooltip y los marcadores de la rejilla Material 3 los rellena el
+**gestor central** con esos calendarios, los festivos regionales de KDE y lo que
+calcula el propio reloj. La rejilla Material 3 **no usa nunca los plugins
+nativos**, así que no puede duplicar sus marcadores con los del gestor.
+
+El calendario nativo de KDE es un modo aparte. Sus plugins `holidaysevents` y
+`astronomicalevents` quedan **desactivados** por defecto porque su modelo de
+eventos no se puede leer desde QML (devuelve filas, pero no se crea ningún
+delegado). Si se activan desde la casilla del calendario nativo, sus marcas
+pertenecen a ese modo y sus etiquetas se incorporan a los detalles del día en el
+grupo «Otras efemérides» solo si no coinciden con un evento del gestor. Las
+limitaciones de esa integración son las del propio `MonthView`; no se usan APIs
+privadas para forzar el gestor dentro del calendario nativo.
 
 Las estaciones se calculan porque el plugin de KDE publica «fases lunares,
 solsticios y equinoccios»: las fases ya llegaban por el calendario, pero los
@@ -751,6 +778,11 @@ días que después no aparecían en los detalles. Se usa el algoritmo de Meeus
 de estaciones del Observatorio Naval de Estados Unidos**: acierta dentro de dos
 minutos en 2026 y 2027, incluido el caso de que el equinoccio de septiembre de
 2026 cae en hora local el día 22 aunque en UTC sea el 23.
+
+Los inicios de estación siguen siendo acontecimientos puntuales. La **estación
+actual** se muestra como información del día, no como un evento; sus nombres y
+los de los inicios se invierten si se activa el hemisferio sur, sin cambiar las
+fechas astronómicas.
 
 El gestor central deduplica por UID/`RECURRENCE-ID`, por clave semántica o, si no
 hay identidad fuerte, por título, inicio, fin y carácter de todo el día; dos
@@ -783,16 +815,24 @@ automatizadas, incluye:
 12:20:41 p.m. hora estándar central
 jueves, 15 de octubre de 2026
 Clic: calendario
+Festivo: Día de la Independencia
+Hoy: Luna llena · Conmemoración de ejemplo
+Próximo: 16 oct · Otro acontecimiento
 Clima: 22 °C, Parcialmente nublado
 ```
 
 - Primera línea: la hora **con su zona horaria** (tomada del formato largo del
   idioma, que es donde Qt incluye el nombre de la zona).
 - Segunda línea: la **fecha completa** más las pistas de los botones.
-- Tercera línea opcional: el resumen del clima, si está activado y tiene
+- Línea opcional de acontecimientos: el **festivo oficial** del día, hasta dos
+  acontecimientos destacados (con prioridad para la fase, la estación o el
+  evento astronómico) y el próximo evento posterior al día actual. El texto sale
+  del mismo gestor central que el calendario y respeta los filtros de categorías.
+- Última línea opcional: el resumen del clima, si está activado y tiene
   ubicación. Muestra carga o falta de datos cuando corresponde.
 - Tiene su propio temporizador de un segundo, para que los segundos del tooltip
-  avancen aunque el reloj del panel no los muestre.
+  avancen aunque el reloj del panel no los muestre. Los acontecimientos se
+  recalculan una vez por minuto, no en cada segundo.
 - La pista del clic central solo aparece si hay una aplicación de calendario
   instalada (`ApplicationIntegration.calendarInstalled`).
 
@@ -872,6 +912,9 @@ org.daniel.relojplus/
 │   ├── tst_gestor_eventos.qml        # gestor central, taxonomía y deduplicación
 │   ├── tst_recurrencia.qml           # RRULE, EXDATE y sobrescrituras
 │   ├── tst_eventos_config.qml        # migración de los filtros de categorías
+│   ├── tst_calendar_details.qml      # agrupación y encabezados del panel de detalles
+│   ├── tst_evento_texto.qml          # formato común de eventos, fases y estaciones
+│   ├── tst_tooltip_eventos.qml       # resumen de acontecimientos del tooltip
 │   ├── tst_fuentes_config.qml        # registro de fuentes y migración de URLs
 │   ├── tst_registro.qml              # módulo puro de registro de fuentes
 │   ├── test_calendarios_propios.py   # validador y generador de calendarios
@@ -885,7 +928,7 @@ org.daniel.relojplus/
 │   └── render_tooltip.qml            # herramienta: tooltip a PNG (comprobar el centrado)
 └── contents/
     ├── config/
-    │   ├── main.xml                  # esquema KConfigXT: los 51 ajustes
+    │   ├── main.xml                  # esquema KConfigXT: los 52 ajustes
     │   └── config.qml                # declara las 9 pestañas del diálogo
     ├── js/
     │   ├── clima.js                  # clasificación de códigos WMO
@@ -908,6 +951,8 @@ org.daniel.relojplus/
         ├── CalendarPopup.qml         # popup: rejilla propia o MonthView de KDE
         ├── GestorEventos.qml         # fuente única: ICS, KDE, estaciones y fases
         ├── CalendarDetails.qml       # tarjeta Material 3 de detalles del día
+        ├── EventoTexto.qml           # formato común de eventos, fases y estaciones
+        ├── CategoriaEvento.qml       # etiquetas, colores y formas de categorías
         ├── MonthGrid.qml             # rejilla de mes propia
         ├── CalendarioExterno.qml     # coordinación de fuentes y análisis de calendarios ICS
         ├── FuenteCalendario.qml      # descarga asíncrona, estado y caché de una fuente
@@ -916,8 +961,8 @@ org.daniel.relojplus/
         ├── FestivosKde.qml           # interpreta las reglas de festivos
         ├── Luna.qml                  # fases lunares del calendario de Google
         ├── Estaciones.qml            # equinoccios y solsticios
-        ├── TooltipInfo.qml           # textos del tooltip (hora+zona, fecha, pistas)
-        ├── TooltipBox.qml            # contenido visual del tooltip (incluye clima)
+        ├── TooltipInfo.qml           # textos del tooltip (hora, fecha y acontecimientos)
+        ├── TooltipBox.qml            # contenido visual del tooltip (eventos y clima)
         ├── lib/ConfigStyle.qml       # métricas compartidas de configuración
         ├── lib/FontSelector.qml      # botón + FontDialog
         ├── lib/Material3.qml         # roles de color Material 3 del tema

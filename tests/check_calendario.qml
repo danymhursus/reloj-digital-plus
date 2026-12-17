@@ -24,7 +24,10 @@ Window {
     color: "#1b1e20"
 
     function i18n(texto) {
-        return texto;
+        let resultado = String(texto);
+        for (let i = 1; i < arguments.length; ++i)
+            resultado = resultado.replace("%" + i, arguments[i]);
+        return resultado;
     }
 
     CalendarPopup {

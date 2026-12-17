@@ -26,6 +26,25 @@ PlasmoidItem {
     /** Resumen del clima para el tooltip; lo publica la representación compacta. */
     property string weatherTooltip: ""
 
+    /** Configuración efectiva de las fuentes y categorías. */
+    readonly property var calendariosUrls: paises.listaDeCalendarios(
+        Qt.locale().name,
+        Plasmoid.configuration.usarCalendariosAutomaticos !== false,
+        Plasmoid.configuration.mostrarFasesLunares !== false,
+        Registro.urlsExternasActivas(
+            Plasmoid.configuration.fuentesCalendario,
+            Plasmoid.configuration.externalCalendarUrls).join("\n"))
+    readonly property var fuentesExternasConfig: Registro.fuentesExternas(
+        Plasmoid.configuration.fuentesCalendario,
+        Plasmoid.configuration.externalCalendarUrls)
+    readonly property var fuentesPropiasConfig: Registro.aplicarAjustesPropias(
+        Propios.calendarios,
+        Plasmoid.configuration.fuentesCalendario)
+    readonly property string categoriasConfig:
+        String(Plasmoid.configuration.tiposEfemerides || "")
+    readonly property bool hemisferioSur:
+        Plasmoid.configuration.hemisferioSur === true
+
     // En el panel se muestra la representación compacta (el reloj).
     preferredRepresentation: compactRepresentation
 
@@ -58,9 +77,9 @@ PlasmoidItem {
         // El calendario muestra meses, días y la fecha de detalles en este locale.
         localeName: root.displayLocaleName
 
-        // Por defecto se usa la rejilla propia: es la que puede poner los días
-        // con efemérides (punto indicador) y dejar elegir un día. El calendario nativo
-        // de KDE solo marca con sus propios puntos.
+        // Por defecto se usa la rejilla propia: es la que puede poner marcas por
+        // categoría y dejar elegir un día. El calendario nativo de KDE solo
+        // marca con sus propios plugins.
         preferirNativo: Plasmoid.configuration.useNativeCalendar === true
 
         // Plasma reutiliza el popup, así que hay que avisarle de cuándo se abre
@@ -69,29 +88,24 @@ PlasmoidItem {
 
         // Los calendarios: los del país del sistema (si están activados), el de
         // fases lunares (independiente del país) y los añadidos a mano.
-        urlsCalendarios: paises.listaDeCalendarios(
-                             Qt.locale().name,
-                             Plasmoid.configuration.usarCalendariosAutomaticos !== false,
-                             Plasmoid.configuration.mostrarFasesLunares !== false,
-                             Registro.urlsExternasActivas(
-                                 Plasmoid.configuration.fuentesCalendario,
-                                 Plasmoid.configuration.externalCalendarUrls).join("\n"))
+        urlsCalendarios: root.calendariosUrls
 
-        fuentesExternas: Registro.fuentesExternas(
-                             Plasmoid.configuration.fuentesCalendario,
-                             Plasmoid.configuration.externalCalendarUrls)
+        fuentesExternas: root.fuentesExternasConfig
 
-        fuentesPropias: Registro.aplicarAjustesPropias(
-                            Propios.calendarios,
-                            Plasmoid.configuration.fuentesCalendario)
+        fuentesPropias: root.fuentesPropiasConfig
 
         marcarConKde: Plasmoid.configuration.marcarConKde === true
 
         // La cadena se normaliza en el gestor central, que entiende tanto la
         // taxonomía nueva como los tokens guardados por versiones anteriores.
-        categoriasActivas: String(Plasmoid.configuration.tiposEfemerides || "")
+        categoriasActivas: root.categoriasConfig
 
         mostrarFaseCalculada: Plasmoid.configuration.mostrarFaseCalculada === true
+
+        hemisferioSur: root.hemisferioSur
+
+        // Un solo gestor para el calendario, los detalles y el tooltip.
+        gestorCompartido: gestorEventosCompartido
     }
 
     // Evita que el containment meta márgenes del fondo del panel alrededor del
@@ -109,12 +123,25 @@ PlasmoidItem {
     toolTipItem: TooltipBox {
         principal: relojInfo.textoPrincipal
         secundario: relojInfo.textoSecundario
+        eventos: relojInfo.textoEventos
         clima: root.weatherTooltip
     }
 
     TooltipInfo {
         id: relojInfo
         cfg: Plasmoid.configuration
+        gestor: gestorEventosCompartido
+    }
+
+    /** Fuente única de acontecimientos compartida por popup y tooltip. */
+    GestorEventos {
+        id: gestorEventosCompartido
+        objectName: "gestorEventosGlobal"
+        urls: root.calendariosUrls
+        fuentesExternas: root.fuentesExternasConfig
+        fuentesPropias: root.fuentesPropiasConfig
+        categoriasActivas: root.categoriasConfig
+        mostrarFaseCalculada: Plasmoid.configuration.mostrarFaseCalculada === true
     }
 
     /** Calendarios de festivos que corresponden al país del sistema. */

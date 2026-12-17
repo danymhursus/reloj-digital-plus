@@ -570,25 +570,39 @@ Item {
         return gestor.eventosEnRango(inicio, fin);
     }
 
-    /** Claves «año-mes-día» de los días del mes que tienen algún evento activo. */
-    function diasConEventos(anio, mes) {
+    /**
+     * Mapa «año-mes-día» → categorías principales presentes ese día. Se usa
+     * tanto para los marcadores del mes como para comprobar que un día marcado
+     * tiene realmente eventos en los detalles.
+     */
+    function marcadoresDelMes(anio, mes) {
         const inicio = new Date(anio, mes, 1);
         const fin = new Date(anio, mes + 1, 1);
         const eventos = gestor.eventosEnRango(inicio, fin);
+        const mapa = {};
         if (eventos.length === 0)
-            return [];
+            return mapa;
 
-        const dias = [];
         const ultimo = new Date(anio, mes + 1, 0).getDate();
         for (let dia = 1; dia <= ultimo; ++dia) {
             const fecha = new Date(anio, mes, dia);
+            const clave = Eventos.claveDia(fecha);
+            const categorias = [];
             for (let i = 0; i < eventos.length; ++i) {
-                if (Eventos.eventoEnDia(eventos[i], fecha)) {
-                    dias.push(Eventos.claveDia(fecha));
-                    break;
-                }
+                if (!Eventos.eventoEnDia(eventos[i], fecha))
+                    continue;
+                const categoria = eventos[i].categoria || Eventos.OTROS;
+                if (categorias.indexOf(categoria) < 0)
+                    categorias.push(categoria);
             }
+            if (categorias.length > 0)
+                mapa[clave] = Eventos.ordenarCategorias(categorias);
         }
-        return dias;
+        return mapa;
+    }
+
+    /** Claves «año-mes-día» de los días del mes que tienen algún evento activo. */
+    function diasConEventos(anio, mes) {
+        return Object.keys(gestor.marcadoresDelMes(anio, mes));
     }
 }

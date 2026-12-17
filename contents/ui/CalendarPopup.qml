@@ -23,7 +23,6 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import "lib"
-import "../js/eventos.js" as Eventos
 import "../js/calendariosPropios.js" as Propios
 
 Item {
@@ -62,9 +61,14 @@ Item {
     /** Usar también los plugins de KDE para marcar los días del calendario. */
     property bool marcarConKde: false
 
+    /** Gestor único del reloj; si no se pasa, se crea uno local para pruebas. */
+    property var gestorCompartido: null
 
     /** Añadir además la fase lunar calculada por el reloj. */
     property bool mostrarFaseCalculada: false
+
+    /** Los nombres de estaciones se invierten en el hemisferio sur. */
+    property bool hemisferioSur: false
 
     /**
      * Si el popup está desplegado. Plasma **reutiliza** esta representación en
@@ -78,7 +82,8 @@ Item {
             popup.irAHoy();
             // Solo descarga si alguna fuente caducó o pasó el reintento; no
             // vuelve a pedir los calendarios cada vez que se abre el popup.
-            gestorCentral.cargarSiHaceFalta();
+            if (popup.gestorCentral)
+                popup.gestorCentral.cargarSiHaceFalta();
         }
     }
 
@@ -124,150 +129,49 @@ Item {
                                              ? popup.loc.toString(popup.diaDetallado, popup.loc.dateFormat(Locale.LongFormat))
                                              : ""
 
-    /** Un dato por línea: se muestran todos los del día que estén activados. */
-    readonly property var hechosDia: {
+    /** Eventos estructurados del día seleccionado, ya filtrados por el gestor. */
+    readonly property var eventosDia: {
+        const dia = popup.diaDetallado;
+        if (!dia || isNaN(dia.getTime()) || !popup.gestorCentral)
+            return [];
+        return popup.gestorCentral.eventosDelDia(dia);
+    }
+
+    /**
+     * Fecha, fase lunar diaria y estación vigente. Son información contextual,
+     * no acontecimientos puntuales; por eso no generan marcadores.
+     */
+    readonly property var informacionDia: {
         const dia = popup.diaDetallado;
         if (!dia || isNaN(dia.getTime()))
             return [];
-
-        const lista = [];
-        const eventos = gestorCentral.eventosDelDia(dia);
-        const titulos = [];
-
-        for (let i = 0; i < eventos.length; ++i) {
-            const evento = eventos[i];
-            const texto = popup.textoEvento(evento);
-            if (texto.length === 0)
-                continue;
-            lista.push(texto);
-            titulos.push(Eventos.normalizarTexto(evento.titulo));
-        }
-
-        // La fase del día se conserva como información adicional. En los días
-        // con un cuarto concreto ya hay una línea de evento más precisa.
-        if (popup.mostrarFaseCalculada
-                && gestorCentral.categoriaVisible("fases_lunares")
-                && !popup.hayFaseLunar(eventos)) {
-            lista.push(i18n("Fase de la luna: %1",
-                            rejillaPropia.nombreFaseLunar(dia)));
-        }
-
-        // Etiqueta que publique el plugin nativo de KDE para ese día. Se
-        // compara con los títulos ya reunidos para no repetir el mismo festivo.
-        const delPlugin = popup.usaKde ? String(monthView.currentDateAuxilliaryText) : "";
-        popup.agregarEtiquetaPlugin(lista, titulos, delPlugin);
-
-        return lista;
+        return formateador.informacionDia(
+                    dia, popup.eventosDia, popup.mostrarFaseCalculada,
+                    popup.gestorCentral
+                    && popup.gestorCentral.categoriaVisible("fases_lunares"));
     }
 
     /**
-     * Días del mes que se está viendo que tienen alguna efeméride, como claves
-     * «año-mes-día». Los que no tienen nada no entran, así que no llevan punto.
+     * Etiquetas de los plugins nativos de KDE. Solo se añaden en el modo
+     * nativo, donde son las marcas visibles del calendario, y nunca repiten un
+     * evento que ya esté en el gestor central.
      */
-    readonly property var diasConEfemerides:
-        gestorCentral.diasConEventos(rejillaPropia.shownYear, rejillaPropia.shownMonth)
-
-    /** Texto visible de un evento que ya ha pasado por el gestor central. */
-    function textoEvento(evento) {
-        if (!evento)
-            return "";
-        if (evento.subtipo === "fase_lunar" && String(evento.codigo || "").length > 0)
-            return popup.textoFaseLunar(evento.codigo, evento.momento, evento.inicio);
-        if (evento.subtipo === "estacion" && String(evento.codigo || "").length > 0)
-            return popup.nombreEstacion(evento.codigo);
-        if (evento.todoElDia || !evento.inicio)
-            return String(evento.titulo || "").trim();
-        const hora = popup.loc.toString(evento.inicio, popup.loc.timeFormat(Locale.ShortFormat));
-        return hora + "  " + String(evento.titulo || "").trim();
+    readonly property var extrasDia: {
+        if (!popup.usaKde || !popup.marcarConKde || !popup.habilitarPlugins)
+            return [];
+        return formateador.etiquetasPluginNativo(
+                    String(monthView.currentDateAuxilliaryText), popup.eventosDia);
     }
 
-    function hayFaseLunar(eventos) {
-        for (let i = 0; eventos && i < eventos.length; ++i) {
-            if (eventos[i].subtipo === "fase_lunar")
-                return true;
-        }
-        return false;
+    /** Mapa de categorías presentes por día, derivado del mismo modelo filtrado. */
+    readonly property var marcadoresDia: {
+        if (!popup.gestorCentral)
+            return {};
+        return popup.gestorCentral.marcadoresDelMes(
+                    rejillaPropia.shownYear, rejillaPropia.shownMonth);
     }
 
-    /** Añade la etiqueta del plugin nativo si no repite algo ya listado. */
-    function agregarEtiquetaPlugin(lista, titulos, etiqueta) {
-        const texto = String(etiqueta || "").trim();
-        if (texto.length === 0)
-            return;
-
-        const lineas = texto.split(/\n+/);
-        const existentes = [];
-        for (let i = 0; i < lista.length; ++i)
-            existentes.push(Eventos.normalizarTexto(lista[i]));
-
-        for (let i = 0; i < lineas.length; ++i) {
-            const linea = lineas[i].trim();
-            const normalizada = Eventos.normalizarTexto(linea);
-            if (normalizada.length === 0)
-                continue;
-            if (titulos.indexOf(normalizada) >= 0 || existentes.indexOf(normalizada) >= 0)
-                continue;
-            lista.push(linea);
-            existentes.push(normalizada);
-        }
-    }
-
-    /**
-     * Texto de una fase lunar, con su icono: «🌓 Cuarto creciente (10:13)».
-     */
-    function textoFaseLunar(codigo, momento, dia) {
-        let nombre = "";
-
-        switch (codigo) {
-        case "nueva":
-            nombre = i18n("Luna nueva");
-            break;
-        case "creciente":
-            nombre = i18n("Cuarto creciente");
-            break;
-        case "llena":
-            nombre = i18n("Luna llena");
-            break;
-        case "menguante":
-            nombre = i18n("Cuarto menguante");
-            break;
-        default:
-            return "";
-        }
-
-        let texto = "";
-        const icono = luna.iconoDe(codigo);
-        if (icono.length > 0)
-            texto = icono + " ";
-        texto += nombre;
-
-        if (momento instanceof Date && !isNaN(momento.getTime())) {
-            texto += " (" + popup.loc.toString(momento, popup.loc.timeFormat(Locale.ShortFormat)) + ")";
-            // El calendario da las fechas en UTC: puede caer en otro día local.
-            if (dia && !isNaN(dia.getTime())
-                    && (momento.getDate() !== dia.getDate()
-                        || momento.getMonth() !== dia.getMonth()
-                        || momento.getFullYear() !== dia.getFullYear()))
-                texto += " " + i18n("(día %1)", momento.getDate());
-        }
-
-        return texto;
-    }
-
-    /** Nombre traducible del inicio de estación. */
-    function nombreEstacion(codigo) {
-        switch (codigo) {
-        case "primavera":
-            return i18n("Inicio de la primavera (equinoccio)");
-        case "verano":
-            return i18n("Inicio del verano (solsticio)");
-        case "otono":
-            return i18n("Inicio del otoño (equinoccio)");
-        case "invierno":
-            return i18n("Inicio del invierno (solsticio)");
-        }
-        return codigo;
-    }
+    readonly property var diasConEfemerides: Object.keys(popup.marcadoresDia)
 
 
     readonly property bool hayDetalles: popup.tituloDetalles.length > 0
@@ -287,21 +191,40 @@ Item {
         onTriggered: popup.decisionTomada = true
     }
 
-    /** Nombres e iconos de las fases lunares (ver Luna.qml). */
-    Luna {
-        id: luna
+    /** Formato común de eventos e información astronómica. */
+    EventoTexto {
+        id: formateador
+        localeName: popup.localeName
+        hemisferioSur: popup.hemisferioSur
     }
 
-    /** Fuente única de acontecimientos: ICS, KDE y cálculos locales. */
-    GestorEventos {
-        id: gestorCentral
-        objectName: "gestorEventosCentral"
-        urls: popup.urlsCalendarios
-        fuentesPropias: popup.fuentesPropias
-        fuentesExternas: popup.fuentesExternas
-        categoriasActivas: popup.categoriasActivas
-        mostrarFaseCalculada: popup.mostrarFaseCalculada
+    /**
+     * El widget comparte un solo gestor con el tooltip y el popup. Las
+     * herramientas que instancian el popup fuera de main.qml usan este respaldo.
+     */
+    Component {
+        id: componenteGestorLocal
+
+        GestorEventos {
+            objectName: "gestorEventosCentral"
+            urls: popup.urlsCalendarios
+            fuentesPropias: popup.fuentesPropias
+            fuentesExternas: popup.fuentesExternas
+            categoriasActivas: popup.categoriasActivas
+            mostrarFaseCalculada: popup.mostrarFaseCalculada
+        }
     }
+
+    Loader {
+        id: gestorLocal
+
+        visible: false
+        active: popup.gestorCompartido === null
+        sourceComponent: componenteGestorLocal
+    }
+
+    readonly property var gestorCentral: popup.gestorCompartido !== null
+                                         ? popup.gestorCompartido : gestorLocal.item
 
     // ------------------------------------------- panel de detalles ----------
     CalendarDetails {
@@ -313,7 +236,12 @@ Item {
         anchors.bottom: parent.bottom
         width: popup.anchoDetalles
         titulo: popup.tituloDetalles
-        hechos: popup.hechosDia
+        eventos: popup.eventosDia
+        informacion: popup.informacionDia
+        extras: popup.extrasDia
+        fecha: popup.diaDetallado
+        localeName: popup.localeName
+        hemisferioSur: popup.hemisferioSur
         visible: popup.hayDetalles
     }
 
@@ -330,6 +258,7 @@ Item {
     // deja el gestor bloqueado.
     PlasmaCalendar.EventPluginsManager {
         id: gestorEventos
+        // Solo modo nativo: la rejilla Material 3 usa siempre el gestor central.
         enabledPlugins: (popup.habilitarPlugins && popup.marcarConKde)
                              ? ["holidaysevents", "astronomicalevents"] : []
     }
@@ -353,6 +282,7 @@ Item {
         anchors.leftMargin: popup.margenIzquierdo
         localeName: popup.localeName
         diasMarcados: popup.diasConEfemerides
+        marcadoresDia: popup.marcadoresDia
         // Se ve cuando el nativo no es el elegido y, además, si el nativo se
         // quedara sin espacio: así nunca queda el hueco en blanco que ya nos
         // pasó con el calendario dentro de un Layout.

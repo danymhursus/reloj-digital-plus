@@ -18,6 +18,14 @@ TestCase {
     name: "Calendario"
     when: windowShown
 
+    // qmltestrunner no define i18n fuera de Plasma.
+    function i18n(texto) {
+        let resultado = String(texto);
+        for (let i = 1; i < arguments.length; ++i)
+            resultado = resultado.replace("%" + i, arguments[i]);
+        return resultado;
+    }
+
     Window {
         width: 420
         height: 420
@@ -391,5 +399,40 @@ TestCase {
         compare(cal.loc.name, Qt.locale().name,
                 "sin código personalizado vuelve al locale del sistema");
         cal.localeName = original;
+    }
+
+    function test_17_marcadores_por_categoria_y_accesibles() {
+        cal.shownYear = 2026;
+        cal.shownMonth = 9;
+        cal.diasMarcados = [];
+        cal.marcadoresDia = ({
+            "2026-10-15": ["festivos_oficiales", "eventos_astronomicos"]
+        });
+        wait(50);
+
+        compare(cal.marcado(15), true, "el día tiene marcas");
+        compare(cal.marcadoresDeDia(15).length, 2, "una marca por categoría");
+        compare(cal.marcadoresDeDia(15)[0].forma, "cuadrado",
+                "el festivo oficial usa forma propia");
+        compare(cal.marcadoresDeDia(15)[1].forma, "circulo",
+                "el evento astronómico usa otra forma");
+
+        const punto = buscar(cal, "punto-15");
+        verify(punto !== null && punto.visible, "las marcas están visibles");
+        verify(punto.children.length >= 2, "se dibujan las dos marcas");
+
+        let celda = null;
+        for (let i = 0; i < cal.monthCells.length; ++i) {
+            if (cal.monthCells[i].enMes !== false && cal.monthCells[i].day === 15)
+                celda = cal.monthCells[i];
+        }
+        const nombre = cal.nombreAccesibleDia(celda);
+        verify(nombre.indexOf("Festivos oficiales") >= 0,
+               "el nombre accesible incluye la categoría: " + nombre);
+        verify(nombre.indexOf("Eventos astronómicos") >= 0,
+               "y también la segunda categoría");
+
+        cal.marcadoresDia = ({});
+        cal.diasMarcados = [];
     }
 }

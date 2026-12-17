@@ -13,8 +13,8 @@
  *
  * El aspecto sigue el selector de fechas de Material 3: superficies tonales,
  * botones circulares, día elegido con relleno primario, día de hoy con anillo y
- * punto indicador para los días con efemérides. Los colores salen del tema de
- * KDE (ver lib/Material3.qml), no de una paleta fija.
+ * marcas por categoría para los días con efemérides. Los colores salen del tema
+ * de KDE (ver lib/Material3.qml), no de una paleta fija.
  */
 
 import QtQuick
@@ -31,6 +31,10 @@ Item {
 
     Material3 {
         id: m3
+    }
+
+    CategoriaEvento {
+        id: categorias
     }
 
     /** Locale para nombres de mes/día; vacío = locale del sistema. */
@@ -58,6 +62,12 @@ Item {
     // distinguen con un punto en la parte inferior. Los días sin nada no lo llevan.
     property var diasMarcados: []
 
+    /**
+     * Categorías presentes por día: { "año-mes-día": ["festivos_oficiales", …] }.
+     * Es el mismo modelo filtrado que alimenta los detalles del día.
+     */
+    property var marcadoresDia: ({})
+
     /** Día elegido; por defecto, hoy. */
     property date fechaSeleccionada: rejilla.today
 
@@ -70,10 +80,64 @@ Item {
 
     /** ¿Ese día del mes que se está viendo tiene efemérides? */
     function marcado(dia) {
+        return categoriasDia(dia).length > 0;
+    }
+
+    /** Categorías que marcan un día; el respaldo antiguo usa "_simple". */
+    function categoriasDia(dia) {
         if (dia <= 0)
-            return false;
+            return [];
         const clave = rejilla.shownYear + "-" + (rejilla.shownMonth + 1) + "-" + dia;
-        return rejilla.diasMarcados.indexOf(clave) >= 0;
+        if (rejilla.marcadoresDia
+                && Object.prototype.hasOwnProperty.call(rejilla.marcadoresDia, clave)) {
+            const lista = rejilla.marcadoresDia[clave];
+            if (Array.isArray(lista))
+                return lista;
+        }
+        return rejilla.diasMarcados.indexOf(clave) >= 0 ? ["_simple"] : [];
+    }
+
+    /** Hasta tres marcas visuales por día; el resto queda en el nombre accesible. */
+    function marcadoresDeDia(dia) {
+        const lista = categoriasDia(dia).slice(0, 3);
+        const salida = [];
+        for (let i = 0; i < lista.length; ++i) {
+            const simple = lista[i] === "_simple";
+            salida.push({
+                categoria: simple ? "" : lista[i],
+                color: simple ? m3.accentText : categorias.color(lista[i]),
+                forma: simple ? "circulo" : categorias.forma(lista[i]),
+                etiqueta: simple ? "" : categorias.etiqueta(lista[i])
+            });
+        }
+        return salida;
+    }
+
+    /** Texto accesible de la celda, con las categorías que representa. */
+    function nombreAccesibleDia(celda) {
+        if (!celda)
+            return "";
+        const fecha = celda.fecha instanceof Date ? celda.fecha
+                                                   : new Date(rejilla.shownYear,
+                                                              rejilla.shownMonth,
+                                                              celda.day);
+        let nombre = rejilla.loc.toString(fecha, Locale.LongFormat);
+        if (celda.enMes === false)
+            return nombre;
+        const marcas = categoriasDia(celda.day);
+        const etiquetas = [];
+        for (let i = 0; i < marcas.length; ++i) {
+            if (marcas[i] === "_simple") {
+                etiquetas.push(i18n("con efemérides"));
+                continue;
+            }
+            const etiqueta = categorias.etiqueta(marcas[i]);
+            if (etiqueta.length > 0)
+                etiquetas.push(etiqueta);
+        }
+        if (etiquetas.length > 0)
+            nombre += " — " + etiquetas.join(", ");
+        return nombre;
     }
 
     /** ¿Ese día del mes que se está viendo está elegido? */
@@ -149,26 +213,6 @@ Item {
         return Fases.fraccion(fecha);
     }
 
-    /** Nombre de la fase lunar, en cuartos. */
-    function nombreFaseLunar(fecha) {
-        const f = rejilla.faseLunar(fecha);
-        if (f < 0.0625 || f >= 0.9375)
-            return i18n("luna nueva");
-        if (f < 0.1875)
-            return i18n("luna creciente");
-        if (f < 0.3125)
-            return i18n("cuarto creciente");
-        if (f < 0.4375)
-            return i18n("creciente gibosa");
-        if (f < 0.5625)
-            return i18n("luna llena");
-        if (f < 0.6875)
-            return i18n("menguante gibosa");
-        if (f < 0.8125)
-            return i18n("cuarto menguante");
-        return i18n("luna menguante");
-    }
-
     readonly property real altoCelda: rejilla.anchoCelda
     readonly property real altoNumero: rejilla.altoCelda
 
@@ -195,6 +239,7 @@ Item {
             const fecha = new Date(rejilla.shownYear, rejilla.shownMonth, i - huecos + 1);
             celdas.push({
                 day: fecha.getDate(),
+                fecha: fecha,
                 enMes: fecha.getMonth() === rejilla.shownMonth
                        && fecha.getFullYear() === rejilla.shownYear,
                 isToday: fecha.getDate() === rejilla.today.getDate()
@@ -408,6 +453,8 @@ Item {
                     required property var modelData
 
                     objectName: "celda-" + modelData.day
+                    Accessible.role: Accessible.Button
+                    Accessible.name: rejilla.nombreAccesibleDia(modelData)
                     // Solo los días del mes que se ve pueden tener efemérides
                     // (los de los meses vecinos van atenuados y sin punto).
                     readonly property bool conEfemerides: modelData.enMes !== false
@@ -471,19 +518,41 @@ Item {
                         }
                     }
 
-                    // Punto indicador: ese día tiene efemérides. Material 3 usa
-                    // un punto pequeño bajo el número, no un banderín de esquina.
-                    Rectangle {
+                    // Marcadores: hasta tres por día, uno por categoría. La
+                    // forma distingue los grupos principales sin depender solo
+                    // del color; el nombre accesible enumera todas.
+                    Row {
                         objectName: "punto-" + modelData.day
                         visible: conEfemerides
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
                         anchors.bottomMargin: Math.max(
                             1, Math.round(Kirigami.Units.smallSpacing * 0.4))
-                        width: m3.space4
-                        height: width
-                        radius: width / 2
-                        color: m3.accentText
+                        spacing: Math.max(1, Math.round(m3.space4 / 2))
+
+                        Repeater {
+                            model: rejilla.marcadoresDeDia(modelData.day)
+
+                            delegate: Item {
+                                required property var modelData
+
+                                width: m3.space4
+                                height: width
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: parent.width
+                                    height: parent.height
+                                    radius: modelData.forma === "circulo" ? width / 2
+                                            : (modelData.forma === "anillo" ? width / 2 : 0)
+                                    color: modelData.forma === "anillo"
+                                           ? "transparent" : modelData.color
+                                    border.width: modelData.forma === "anillo" ? 1 : 0
+                                    border.color: modelData.color
+                                    rotation: modelData.forma === "rombo" ? 45 : 0
+                                }
+                            }
+                        }
                     }
 
                     MouseArea {

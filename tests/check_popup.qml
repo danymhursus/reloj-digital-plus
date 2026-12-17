@@ -24,6 +24,14 @@ Window {
     height: 460
     visible: true
 
+    // Fuera de Plasma no hay i18n; el popup carga detalles y estaciones.
+    function i18n(texto) {
+        let resultado = String(texto);
+        for (let i = 1; i < arguments.length; ++i)
+            resultado = resultado.replace("%" + i, arguments[i]);
+        return resultado;
+    }
+
     CalendarPopup {
         id: popupPrueba
 

@@ -12,6 +12,7 @@ ConfigPageScroll {
 
     property alias cfg_useNativeCalendar: useNativeCalendar.checked
     property alias cfg_marcarConKde: marcarConKde.checked
+    property alias cfg_hemisferioSur: hemisferioSur.checked
 
     ConfigPageIntro {
         description: i18n("Elige cómo se representa el calendario y cómo se marcan sus días.")
@@ -61,6 +62,27 @@ ConfigPageScroll {
             opacity: 0.8
             font: Kirigami.Theme.smallFont
             text: i18n("Las marcas de los plugins de KDE solo se muestran en el calendario nativo. La rejilla Material 3 usa siempre el gestor de acontecimientos del reloj.")
+        }
+
+        ConfigSection {
+            text: i18n("Estaciones")
+        }
+
+        QQC.CheckBox {
+            id: hemisferioSur
+            text: i18n("Usar el hemisferio sur para las estaciones")
+            Accessible.description: i18n("Invierte los nombres de las estaciones y de los equinoccios/solsticios; no cambia las fechas astronómicas.")
+            QQC.ToolTip.visible: hovered
+            QQC.ToolTip.text: Accessible.description
+        }
+
+        QQC.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+            wrapMode: Text.WordWrap
+            opacity: 0.8
+            font: Kirigami.Theme.smallFont
+            text: i18n("La estación actual y los inicios de estación se muestran con los nombres del hemisferio elegido. Las fechas de los equinoccios y solsticios son las mismas en ambos hemisferios.")
         }
     }
 }

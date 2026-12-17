@@ -9,6 +9,7 @@ import QtQuick
 import QtTest
 import "../contents/ui"
 import "../contents/js/fasesLunares.js" as Fases
+import "../contents/js/eventos.js" as Eventos
 
 TestCase {
     id: caso
@@ -584,5 +585,44 @@ TestCase {
         compare(eventos.length, 1, "mismo evento fusionado");
         compare(eventos[0].fuenteId, "alta", "gana la prioridad manual mayor");
         compare(eventos[0].prioridad, 80, "se conserva la prioridad ganadora");
+    }
+
+    function test_21_marcadores_del_mes_derivados_del_modelo() {
+        gestor.fuenteExterna.eventos = [
+            eventoExterno("Fiesta oficial", new Date(2026, 8, 16), {
+                origen: urlGoogle, uid: "oficial", categoria: "festivos_oficiales"
+            }),
+            eventoExterno("Eclipse de prueba", new Date(2026, 8, 16), {
+                origen: urlGoogle, uid: "eclipse",
+                categoria: "eventos_astronomicos"
+            }),
+            eventoExterno("Efeméride de prueba", new Date(2026, 8, 17), {
+                origen: urlGoogle, uid: "historica",
+                categoria: "efemerides_historicas"
+            })
+        ];
+        const mapa = gestor.marcadoresDelMes(2026, 8);
+        compare(mapa["2026-9-16"].length, 2, "dos categorías el mismo día");
+        compare(mapa["2026-9-16"][0], "festivos_oficiales", "orden canónico");
+        verify(mapa["2026-9-17"].indexOf("efemerides_historicas") >= 0,
+               "la efeméride del día siguiente");
+        compare(Object.keys(mapa).sort(), gestor.diasConEventos(2026, 8).sort(),
+                "marcadores y días con eventos usan el mismo modelo");
+    }
+
+    function test_22_agrupacion_para_el_panel_de_detalles() {
+        const grupos = Eventos.gruposDeEventos([
+            { categoria: "festivos_oficiales", categorias: ["festivos_oficiales"] },
+            { categoria: "celebraciones_culturales",
+              categorias: ["celebraciones_culturales"] },
+            { categoria: "fases_lunares", categorias: ["fases_lunares"] },
+            { categoria: "eventos_personales", categorias: ["eventos_personales"] }
+        ]);
+        compare(grupos.map(function (g) { return g.clave; }),
+                ["festivos", "celebraciones", "astronomia", "personales"],
+                "solo grupos con contenido y en orden de presentación");
+        compare(Eventos.grupoDeCategoria("fechas_internacionales"), "celebraciones",
+                "las fechas internacionales van con las celebraciones");
+        compare(Eventos.grupoDeCategoria("otros"), "otras", "resto");
     }
 }
