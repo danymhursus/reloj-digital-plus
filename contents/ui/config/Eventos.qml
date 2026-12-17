@@ -1,39 +1,39 @@
 /*
- * Página de configuración: tipos de acontecimientos que se muestran.
+ * Página de configuración: categorías de acontecimientos que se muestran.
  */
 
 import QtQuick
 import QtQuick.Controls as QQC
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../../js/eventos.js" as Eventos
 
 ConfigPageScroll {
     id: pagina
 
-    property string cfg_tiposEfemerides: "festivos,celebraciones,lunares,estaciones,otras"
+    property string cfg_tiposEfemerides: "civil,celebracion,astronomico,historico,otro"
     property alias cfg_mostrarFaseCalculada: mostrarFase.checked
 
-    /** ¿Está activado ese tipo de efeméride? */
+    /** ¿Está activada esa categoría canónica? */
     function tipoActivo(tipo) {
-        return String(cfg_tiposEfemerides || "").split(",").indexOf(tipo) >= 0;
+        return Eventos.expandirCategorias(cfg_tiposEfemerides).indexOf(tipo) >= 0;
     }
 
-    /** Activa o desactiva un tipo de efeméride. */
+    /** Activa o desactiva una categoría canónica. */
     function alternarTipo(tipo, activar) {
-        const partes = String(cfg_tiposEfemerides || "").split(",");
+        const actuales = Eventos.expandirCategorias(cfg_tiposEfemerides);
         const lista = [];
-        for (let i = 0; i < partes.length; ++i) {
-            const actual = partes[i].trim();
-            if (actual.length > 0 && actual !== tipo)
-                lista.push(actual);
+        for (let i = 0; i < actuales.length; ++i) {
+            if (actuales[i] !== tipo)
+                lista.push(actuales[i]);
         }
-        if (activar)
+        if (activar && lista.indexOf(tipo) < 0)
             lista.push(tipo);
         cfg_tiposEfemerides = lista.join(",");
     }
 
     ConfigPageIntro {
-        description: i18n("Elige qué tipos de acontecimientos se muestran en los detalles del día.")
+        description: i18n("Elige qué categorías de acontecimientos se muestran en los detalles del día y en los marcadores del calendario.")
     }
 
     Kirigami.FormLayout {
@@ -45,17 +45,24 @@ ConfigPageScroll {
         }
 
         QQC.CheckBox {
-            id: tipoFestivos
-            text: i18n("Festivos de los calendarios")
-            checked: pagina.tipoActivo("festivos")
-            onToggled: pagina.alternarTipo("festivos", checked)
+            id: tipoCivil
+            text: i18n("Eventos civiles y festivos")
+            checked: pagina.tipoActivo("civil")
+            onToggled: pagina.alternarTipo("civil", checked)
         }
 
         QQC.CheckBox {
-            id: tipoCelebraciones
+            id: tipoCelebracion
             text: i18n("Celebraciones y conmemoraciones")
-            checked: pagina.tipoActivo("celebraciones")
-            onToggled: pagina.alternarTipo("celebraciones", checked)
+            checked: pagina.tipoActivo("celebracion")
+            onToggled: pagina.alternarTipo("celebracion", checked)
+        }
+
+        QQC.CheckBox {
+            id: tipoHistorico
+            text: i18n("Efemérides históricas")
+            checked: pagina.tipoActivo("historico")
+            onToggled: pagina.alternarTipo("historico", checked)
         }
 
         ConfigSection {
@@ -63,17 +70,19 @@ ConfigPageScroll {
         }
 
         QQC.CheckBox {
-            id: tipoLunares
-            text: i18n("Fases lunares")
-            checked: pagina.tipoActivo("lunares")
-            onToggled: pagina.alternarTipo("lunares", checked)
+            id: tipoAstronomico
+            text: i18n("Fases lunares y estaciones")
+            checked: pagina.tipoActivo("astronomico")
+            onToggled: pagina.alternarTipo("astronomico", checked)
         }
 
-        QQC.CheckBox {
-            id: tipoEstaciones
-            text: i18n("Estaciones: solsticios y equinoccios (calculadas)")
-            checked: pagina.tipoActivo("estaciones")
-            onToggled: pagina.alternarTipo("estaciones", checked)
+        QQC.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+            wrapMode: Text.WordWrap
+            opacity: 0.8
+            font: Kirigami.Theme.smallFont
+            text: i18n("Incluye las fases lunares de los calendarios, las estaciones calculadas y los cuartos lunares calculados cuando está activada la opción de cálculo local.")
         }
 
         ConfigSection {
@@ -81,10 +90,10 @@ ConfigPageScroll {
         }
 
         QQC.CheckBox {
-            id: tipoOtras
+            id: tipoOtro
             text: i18n("Otras efemérides de los calendarios añadidos")
-            checked: pagina.tipoActivo("otras")
-            onToggled: pagina.alternarTipo("otras", checked)
+            checked: pagina.tipoActivo("otro")
+            onToggled: pagina.alternarTipo("otro", checked)
         }
 
         ConfigSection {
@@ -96,13 +105,24 @@ ConfigPageScroll {
             text: i18n("Añadir también la fase lunar calculada por el reloj")
         }
 
+        ConfigSection {
+            text: i18n("Categorías preparadas")
+        }
+
+        QQC.CheckBox {
+            id: tipoPersonal
+            enabled: false
+            text: i18n("Eventos personales (calendarios propios)")
+            checked: false
+        }
+
         QQC.Label {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             opacity: 0.8
             font: Kirigami.Theme.smallFont
-            text: i18n("Las efemérides históricas, los eventos personales y los acontecimientos astronómicos puntuales se incorporarán con el gestor central de acontecimientos.")
+            text: i18n("La categoría de eventos personales se activará cuando estén disponibles los calendarios propios y su registro de fuentes.")
         }
     }
 }

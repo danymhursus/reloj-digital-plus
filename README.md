@@ -241,17 +241,19 @@ nativo mantiene el estilo de KDE.
 
 | Ajuste | Para qué sirve |
 |---|---|
-| Festivos de los calendarios | Muestra los festivos oficiales de las fuentes activas |
+| Eventos civiles y festivos | Festivos y días civiles de los calendarios y de la región de KDE |
 | Celebraciones y conmemoraciones | Muestra las celebraciones de las fuentes activas |
-| Fases lunares | Muestra las fases de los calendarios activos |
-| Estaciones: solsticios y equinoccios | Muestra los cambios de estación calculados |
+| Efemérides históricas | Aniversarios y conmemoraciones históricas de las fuentes activas |
+| Fases lunares y estaciones | Muestra fases, solsticios y equinoccios, incluidos los cuartos calculados |
 | Otras efemérides de los calendarios añadidos | Muestra el resto de acontecimientos de las fuentes externas |
-| Añadir también la fase lunar calculada | Usa el cálculo local de fases del reloj |
+| Añadir también la fase lunar calculada | Añade los cuartos lunares calculados a marcadores y detalles; no repite la fase si una fuente externa ya la trae |
 
-La taxonomía ampliada (efemérides históricas, eventos personales y acontecimientos
-astronómicos puntuales) se incorporará con el gestor central de acontecimientos.
-Las categorías sin fuente todavía se muestran como pendientes en la página; no
-hay controles inoperantes.
+La categoría **Eventos personales** queda preparada para los calendarios propios;
+se muestra deshabilitada y no presenta datos ficticios. Las demás categorías ya
+tienen fuentes reales y alimentan tanto los detalles como los marcadores.
+Los valores antiguos de `tiposEfemerides` (`festivos`, `celebraciones`,
+`lunares`, `estaciones`, `otras`) se siguen leyendo: la página los muestra
+mapeados y, al tocar una casilla, guarda ya los tokens canónicos.
 
 ### Pestaña «Fuentes de calendarios»
 
@@ -414,7 +416,8 @@ Efemérides que muestra el panel, calculadas o combinadas por el reloj:
   de los datos generados de `libKF6Holidays.so`): las mismas entradas que el
   calendario de KDE, con su nombre en el idioma de la región.
 - **Fases lunares**: se traducen y se explican (ver más abajo); opcionalmente se
-  añade también la fase calculada por el reloj.
+  añaden los cuartos calculados por el reloj, con la misma fecha que use una
+  fuente externa si ya está disponible.
 - **Inicios de estación**: equinoccios y solsticios calculados con Meeus
   (`Estaciones.qml`).
 - **Efemérides de los calendarios ICS**: festivos, celebraciones, etc., según su
@@ -453,17 +456,55 @@ conexión se sigue teniendo lo calculado y lo que ya estaba en la caché.
 Por seguridad, de momento solo se admiten URLs `http://` y `https://`; los
 archivos ICS locales se incorporarán más adelante con un lector específico.
 
-### Qué efemérides se despliegan
+### Qué categorías se despliegan
 
-Una **lista de selección** decide qué tipos aparecen en los detalles del día:
+Una lista de casillas decide qué categorías aparecen **a la vez** en los detalles
+del día y en los marcadores del calendario:
 
-| Tipo | Origen |
+| Categoría | Origen |
 |---|---|
-| Festivos de los calendarios | ICS, por su descripción o porque el calendario es de festivos; y festivos públicos de la región de KDE |
-| Celebraciones y conmemoraciones (Día de la Raza, Fieles Difuntos…) | ICS, por su descripción («Celebración»); y conmemoraciones no públicas de la región de KDE |
-| Fases lunares | Calendario de fases (y, opcionalmente, el cálculo propio) |
-| **Estaciones: solsticios y equinoccios** | **Calculados** (Estaciones.qml) |
-| Otras efemérides de los calendarios añadidos | ICS, sin clasificar |
+| Eventos civiles y festivos | ICS de calendarios de festivos o con descripción de festivo; entradas `public`/`civil` de KDE |
+| Celebraciones y conmemoraciones | ICS con descripción de celebración; entradas culturales, religiosas y escolares de KDE |
+| Efemérides históricas | ICS con descripción histórica; entradas `commemorative` de KDE |
+| Fases lunares y estaciones | Calendario de fases, estaciones calculadas y cuartos calculados opcionales |
+| Otras efemérides | ICS que no encaja en ninguna de las categorías anteriores |
+| Eventos personales (preparada) | Calendarios propios, todavía no disponibles |
+
+### Gestor central de acontecimientos
+
+`GestorEventos.qml` es la única entrada para el calendario, los detalles y los
+futuros consumidores. Combina:
+
+- los calendarios ICS, con su procedencia por URL;
+- los festivos y conmemoraciones regionales de KDE;
+- las estaciones calculadas;
+- los cuatro cuartos lunares calculados, si se activa esa opción.
+
+Cada ficha normalizada conserva UID, `RECURRENCE-ID`, regla, zona horaria,
+duración y varias fuentes. La combinación usa `contents/js/eventos.js` y
+`contents/js/recurrencia.js`:
+
+- un mismo UID y `RECURRENCE-ID` identifican la misma ocurrencia;
+- una fase o estación tiene una clave semántica propia;
+- si no hay identidad fuerte se compara título, inicio, fin y carácter de todo el
+  día. Dos fichas con descripciones no vacías distintas no se fusionan, para no
+  esconder acontecimientos diferentes que solo comparten título y fecha;
+- las fuentes ganadoras se guardan en `fuentes` y no se pierde su procedencia;
+- los eventos de varios días alimentan todos los días que abarcan (`DTEND` es
+  exclusivo, como en iCalendar);
+- las reglas anuales, mensuales, semanales y diarias con `COUNT`, `UNTIL`,
+  `BYMONTH`, `BYMONTHDAY`, `BYDAY`, `EXDATE` y sobrescrituras
+  `RECURRENCE-ID` se expanden en el rango consultado. `BYSETPOS` no está
+  implementado; `TZID` se interpreta como hora local y solo `Z` se trata como
+  UTC, porque QML no expone `QTimeZone`.
+
+Los calendarios ICS ya no se clasifican por el mero hecho de ser añadidos a
+mano. Los patrones públicos de Google/Apple y las descripciones explícitas
+deciden la categoría; un calendario personal sin descripción cae en «Otras».
+La fase calculada se omite cuando una fuente externa ya trae esa misma fase
+cerca de la fecha estimada, de modo que marcadores y detalles usan la misma
+fecha. El texto diario de la fase (`Fase de la luna: …`) se conserva como
+información adicional cuando no hay un cuarto concreto ese día.
 
 ### Las fases lunares se traducen y se explican
 
@@ -573,8 +614,11 @@ permite consultarlos. Sus ficheros, eso sí, **van dentro de
   de región en KDE, vuelve a lanzar `./install.sh`.
 - `FestivosKde.qml` interpreta sus reglas: fechas fijas, enésimos días de la
   semana («tercer lunes de marzo»), relativas a la Pascua («easter minus 2») y
-  «<día> after <fecha>». La categoría del fichero se traduce al tipo del panel:
-  `public` → festivos; el resto → celebraciones.
+  «<día> after <fecha>». La categoría del fichero se traduce a la taxonomía del
+  panel: `public`/`civil` → eventos civiles; `commemorative` → efemérides
+  históricas; `cultural`/`religious`/`school` → celebraciones; `seasonal` se
+  descarta por ser un cambio de horario. Cada entrada conserva también el tipo
+  antiguo para no romper consumidores anteriores.
 
 Así los detalles del día incluyen lo mismo que marca el calendario de KDE, con el
 nombre completo.
@@ -609,11 +653,13 @@ fases lunares ni los calendarios añadidos a mano. Costó un arreglo, porque el
 calendario de la luna estaba dentro de la misma casilla y al desmarcarla
 desaparecía también (y si no había ningún calendario propio, no quedaba nada).
 
-Los detalles del día se llenan **solo** con esos calendarios y con lo que calcula
-el propio reloj; los plugins de KDE quedan aparte y **desactivados**, porque su
-modelo de eventos no se puede leer desde QML (devuelve filas, pero no se crea
-ningún delegado). Si aun así quieres que marquen los días del calendario, hay una
-casilla para activarlos.
+Los detalles y los marcadores los rellena el **gestor central** con esos
+calendarios, los festivos regionales de KDE y lo que calcula el propio reloj.
+Los plugins nativos de KDE quedan aparte y **desactivados** por defecto, porque
+su modelo de eventos no se puede leer desde QML (devuelve filas, pero no se crea
+ningún delegado). Si quieres que marquen los días del calendario nativo, hay una
+casilla para activarlos; sus etiquetas se comparan con los títulos del gestor
+para no repetir el mismo festivo en los detalles.
 
 Las estaciones se calculan porque el plugin de KDE publica «fases lunares,
 solsticios y equinoccios»: las fases ya llegaban por el calendario, pero los
@@ -624,8 +670,10 @@ de estaciones del Observatorio Naval de Estados Unidos**: acierta dentro de dos
 minutos en 2026 y 2027, incluido el caso de que el equinoccio de septiembre de
 2026 cae en hora local el día 22 aunque en UTC sea el 23.
 
-El panel deduplica por día y título, así que un festivo que venga en dos
-calendarios sale una sola vez.
+El gestor central deduplica por UID/`RECURRENCE-ID`, por clave semántica o, si no
+hay identidad fuerte, por título, inicio, fin y carácter de todo el día; dos
+fichas con descripciones diferentes no se fusionan. Un festivo que venga en dos
+calendarios sale una vez con ambas procedencias guardadas.
 
 La lista completa de eventos con sus títulos **no se puede leer desde QML**: el
 modelo los entrega en un contenedor C++ opaco. Para eso está el calendario del
@@ -713,7 +761,7 @@ El repositorio es <https://github.com/danymhursus/reloj-digital-plus>.
 
 ```
 org.daniel.relojplus/
-├── .github/workflows/pruebas.yml      # CI: suites de QML en cada push
+├── .github/workflows/pruebas.yml      # CI: suites QML y comprobaciones Python
 ├── .gitignore
 ├── metadata.json                     # identidad del plasmoid (Plasma/Applet)
 ├── install.sh                        # instalación/actualización
@@ -729,11 +777,15 @@ org.daniel.relojplus/
 │   ├── tst_festivos_kde.qml          # reglas de los festivos de KDE
 │   ├── tst_config.qml                # carga de verdad las 9 páginas de configuración
 │   ├── check_config_keys.py          # cada clave cfg_ tiene una sola página dueña
+│   ├── test_kde_festivos.py          # categorías del generador de KDE
 │   ├── tst_config_vistas.qml         # vista previa del reloj y valores temporales
 │   ├── tst_tema.qml                  # los roles de Material 3 siguen el tema
 │   ├── tst_estaciones.qml            # equinoccios y solsticios
 │   ├── tst_luna.qml                  # fases lunares del calendario de Google
 │   ├── tst_calendario_externo.qml    # análisis ICS, estados de fuente y caché
+│   ├── tst_gestor_eventos.qml        # gestor central, taxonomía y deduplicación
+│   ├── tst_recurrencia.qml           # RRULE, EXDATE y sobrescrituras
+│   ├── tst_eventos_config.qml        # migración de los filtros de categorías
 │   ├── check_autoajuste.qml          # comprueba que no hay ciclos de bindings
 │   ├── check_tooltip.qml             # muestra los textos exactos del tooltip
 │   ├── check_calendario.qml          # dice qué calendario usa el popup (nativo o propio)
@@ -748,7 +800,10 @@ org.daniel.relojplus/
     │   └── config.qml                # declara las 9 pestañas del diálogo
     ├── js/
     │   ├── clima.js                  # clasificación de códigos WMO
+    │   ├── eventos.js                # taxonomía, normalización y deduplicación
+    │   ├── fasesLunares.js           # cálculo local de los cuartos lunares
     │   ├── festivosKde.js            # plantilla vacía; el instalador la rellena por región
+    │   ├── recurrencia.js            # expansión de RRULE
     │   └── urlCalendario.js          # validación y normalización de URLs de calendarios
     └── ui/
         ├── main.qml                  # PlasmoidItem: representaciones panel/popup
@@ -760,6 +815,7 @@ org.daniel.relojplus/
         ├── WeatherView.qml           # icono, temperatura y descripción
         ├── CacheClima.qml            # última lectura meteorológica para la vista previa
         ├── CalendarPopup.qml         # popup: rejilla propia o MonthView de KDE
+        ├── GestorEventos.qml         # fuente única: ICS, KDE, estaciones y fases
         ├── CalendarDetails.qml       # tarjeta Material 3 de detalles del día
         ├── MonthGrid.qml             # rejilla de mes propia
         ├── CalendarioExterno.qml     # coordinación de fuentes y análisis de calendarios ICS

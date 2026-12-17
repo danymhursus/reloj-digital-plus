@@ -16,6 +16,7 @@
 
 import QtQuick
 import "../js/festivosKde.js" as DatosKde
+import "../js/eventos.js" as Eventos
 
 QtObject {
     /** Entradas: [{ nombre, tipo, regla }]. Por defecto, las de la región. */
@@ -114,7 +115,36 @@ QtObject {
         return null;
     }
 
-    /** Festivos de ese día: [{ nombre, tipo }]. */
+    /** Categoría canónica de una entrada; acepta también datos antiguos con `tipo`. */
+    function categoriaDeEntrada(entrada) {
+        if (entrada.categoria) {
+            const categoria = Eventos.normalizarCategoria(entrada.categoria);
+            if (categoria.length > 0)
+                return categoria;
+        }
+        if (entrada.tipo)
+            return Eventos.normalizarCategoria(entrada.tipo) || Eventos.OTRO;
+        return Eventos.OTRO;
+    }
+
+    /** Tipo legado que se conserva para consumidores antiguos. */
+    function tipoLegado(entrada, categoria) {
+        if (entrada.tipo)
+            return String(entrada.tipo);
+        switch (categoria) {
+        case Eventos.CIVIL:
+            return "festivos";
+        case Eventos.CELEBRACION:
+        case Eventos.HISTORICO:
+            return "celebraciones";
+        case Eventos.ASTRONOMICO:
+            return "lunares";
+        default:
+            return "otras";
+        }
+    }
+
+    /** Festivos de ese día: [{ nombre, tipo, categoria }]. */
     function festivosDe(fecha) {
         if (!fecha || isNaN(fecha.getTime()))
             return [];
@@ -129,8 +159,14 @@ QtObject {
                 continue;
             if (cuando.getFullYear() === fecha.getFullYear()
                     && cuando.getMonth() === fecha.getMonth()
-                    && cuando.getDate() === fecha.getDate())
-                lista.push({ nombre: entrada.nombre, tipo: entrada.tipo });
+                    && cuando.getDate() === fecha.getDate()) {
+                const categoria = categoriaDeEntrada(entrada);
+                lista.push({
+                    nombre: entrada.nombre,
+                    tipo: tipoLegado(entrada, categoria),
+                    categoria: categoria
+                });
+            }
         }
 
         return lista;

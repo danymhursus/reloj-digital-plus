@@ -73,27 +73,11 @@ PlasmoidItem {
                              Plasmoid.configuration.mostrarFasesLunares !== false,
                              Plasmoid.configuration.externalCalendarUrls)
 
-        // Los mismos, sin el de fases lunares: sirve para clasificar como
-        // festivos los eventos de un calendario que no lo diga en la descripción.
-        urlsFestivos: paises.listaDeCalendarios(
-                          Qt.locale().name,
-                          Plasmoid.configuration.usarCalendariosAutomaticos !== false,
-                          false,
-                          Plasmoid.configuration.externalCalendarUrls)
-
         marcarConKde: Plasmoid.configuration.marcarConKde === true
 
-        tiposEfemerides: {
-            const texto = String(Plasmoid.configuration.tiposEfemerides || "");
-            const partes = texto.split(",");
-            const lista = [];
-            for (let i = 0; i < partes.length; ++i) {
-                const tipo = partes[i].trim();
-                if (tipo.length > 0)
-                    lista.push(tipo);
-            }
-            return lista;
-        }
+        // La cadena se normaliza en el gestor central, que entiende tanto la
+        // taxonomía nueva como los tokens guardados por versiones anteriores.
+        categoriasActivas: String(Plasmoid.configuration.tiposEfemerides || "")
 
         mostrarFaseCalculada: Plasmoid.configuration.mostrarFaseCalculada === true
     }

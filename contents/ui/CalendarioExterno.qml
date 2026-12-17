@@ -30,12 +30,6 @@ Item {
     /** URLs de los calendarios ICS. Lista vacía = desactivado. */
     property var urls: []
 
-    /**
-     * Calendarios cuyos eventos son festivos aunque no lo digan en la
-     * descripción (los de Apple, por ejemplo, no la traen).
-     */
-    property var origenesFestivos: []
-
     /** Eventos combinados: [{ inicio, fin, titulo, todoElDia }]. */
     property var eventos: []
 
@@ -299,7 +293,9 @@ Item {
 
             if (linea === "BEGIN:VEVENT") {
                 actual = { inicio: undefined, fin: undefined, titulo: "", descripcion: "",
-                           todoElDia: false, origen: "" };
+                           todoElDia: false, origen: "", uid: "", recurrenceId: "",
+                           rrule: "", exdates: [], rdates: [], zonaHoraria: "",
+                           zonaHorariaFin: "", categoriasIcs: [], ubicacion: "", url: "" };
                 enAlarma = false;
                 continue;
             }
@@ -326,33 +322,87 @@ Item {
             if (corte < 0)
                 continue;
 
-            const nombre = linea.substring(0, corte).split(";")[0].toUpperCase();
+            const izquierda = linea.substring(0, corte);
+            const nombre = izquierda.split(";")[0].toUpperCase();
             const valor = linea.substring(corte + 1);
 
             if (nombre === "DTSTART") {
                 actual.todoElDia = linea.toUpperCase().indexOf("VALUE=DATE") >= 0;
+                actual.zonaHoraria = externo.parametroDeLinea(izquierda, "TZID");
+                if (/^utc$/i.test(actual.zonaHoraria))
+                    actual.zonaHoraria = "UTC";
+                else if (actual.zonaHoraria.length === 0
+                         && String(valor).trim().charAt(String(valor).trim().length - 1) === "Z")
+                    actual.zonaHoraria = "UTC";
                 actual.inicio = externo.aFecha(valor, actual.todoElDia);
             } else if (nombre === "DTEND") {
+                actual.zonaHorariaFin = externo.parametroDeLinea(izquierda, "TZID");
                 actual.fin = externo.aFecha(valor, String(valor).trim().length === 8);
             } else if (nombre === "SUMMARY") {
                 actual.titulo = externo.aTexto(valor);
             } else if (nombre === "DESCRIPTION") {
                 actual.descripcion = externo.aTexto(valor);
+            } else if (nombre === "UID") {
+                actual.uid = String(valor).trim();
+            } else if (nombre === "RECURRENCE-ID") {
+                const todoRecurrencia = linea.toUpperCase().indexOf("VALUE=DATE") >= 0
+                                         || String(valor).trim().length === 8;
+                const fechaRecurrencia = externo.aFecha(valor, todoRecurrencia);
+                actual.recurrenceId = !isNaN(fechaRecurrencia.getTime())
+                        ? fechaRecurrencia.toISOString()
+                        : String(valor).trim();
+            } else if (nombre === "RRULE") {
+                actual.rrule = String(valor).trim();
+            } else if (nombre === "EXDATE") {
+                actual.exdates = actual.exdates.concat(
+                    externo.fechasDeLista(valor, actual.todoElDia));
+            } else if (nombre === "RDATE") {
+                actual.rdates = actual.rdates.concat(
+                    externo.fechasDeLista(valor, actual.todoElDia));
+            } else if (nombre === "CATEGORIES") {
+                actual.categoriasIcs = String(valor).split(",");
+            } else if (nombre === "LOCATION") {
+                actual.ubicacion = externo.aTexto(valor);
+            } else if (nombre === "URL") {
+                actual.url = String(valor).trim();
             }
         }
 
         return lista;
     }
 
+    /** Extrae un parámetro (TZID, VALUE…) de la parte anterior a los dos puntos. */
+    function parametroDeLinea(izquierda, buscado) {
+        const partes = String(izquierda || "").split(";");
+        const prefijo = String(buscado || "").toUpperCase() + "=";
+        for (let i = 1; i < partes.length; ++i) {
+            if (partes[i].toUpperCase().indexOf(prefijo) === 0)
+                return partes[i].substring(prefijo.length);
+        }
+        return "";
+    }
+
+    /** Fechas de un EXDATE/RDATE; pueden venir varias separadas por comas. */
+    function fechasDeLista(valor, todoElDia) {
+        const salida = [];
+        const partes = String(valor || "").split(",");
+        for (let i = 0; i < partes.length; ++i) {
+            const texto = partes[i].trim();
+            if (texto.length === 0)
+                continue;
+            salida.push(externo.aFecha(texto, todoElDia || texto.length === 8));
+        }
+        return salida;
+    }
+
     /**
-     * Analiza varios ICS y los combina. Se descartan los repetidos (mismo día y
-     * mismo título), que es lo que pasa cuando dos calendarios traen el mismo
-     * festivo. `origenes` es opcional: sirve para saber de qué calendario salió
-     * cada evento.
+     * Analiza varios ICS y los concatena. No deduplica: cada evento conserva su
+     * origen y la deduplicación central se hace en GestorEventos con
+     * contents/js/eventos.js. Así se puede distinguir una fuente de otra y no
+     * se pierden acontecimientos distintos que compartan título y fecha.
      */
     function analizarVarios(textos, origenes) {
         const combinados = [];
-        const vistos = {};
 
         for (let i = 0; textos && i < textos.length; ++i) {
             const lista = externo.analizar(textos[i]);
@@ -360,44 +410,20 @@ Item {
             for (let j = 0; j < lista.length; ++j) {
                 const ev = lista[j];
                 ev.origen = origen;
-                const clave = ev.inicio.getFullYear() + "-" + ev.inicio.getMonth() + "-"
-                              + ev.inicio.getDate() + " " + ev.titulo.toLowerCase();
-                if (vistos[clave])
-                    continue;
-                vistos[clave] = true;
+                if (origen.length > 0) {
+                    ev.fuente = {
+                        id: "ics:" + origen,
+                        nombre: origen,
+                        origen: origen,
+                        tipo: "ics"
+                    };
+                    ev.fuentes = [ev.fuente];
+                }
                 combinados.push(ev);
             }
         }
 
         return combinados;
-    }
-
-    /**
-     * Tipo de efeméride, para poder elegir cuáles se muestran en el panel.
-     * Los calendarios de Google marcan los festivos con «Día festivo» y el resto
-     * con «Celebración» en la descripción; las fases lunares no traen
-     * descripción, así que se reconocen por el título.
-     */
-    function tipoDe(ev) {
-        if (!ev)
-            return "otras";
-
-        const titulo = String(ev.titulo || "").toLowerCase();
-        if (titulo.indexOf("moon") >= 0 || titulo.indexOf("luna") >= 0
-                || titulo.indexOf("quarter") >= 0 || titulo.indexOf("cuarto") >= 0)
-            return "lunares";
-
-        const descripcion = String(ev.descripcion || "").toLowerCase();
-        if (descripcion.indexOf("festivo") >= 0)
-            return "festivos";
-        if (descripcion.indexOf("celebra") >= 0)
-            return "celebraciones";
-
-        // Sin descripción: si viene de un calendario de festivos, lo es.
-        if (externo.origenesFestivos.indexOf(String(ev.origen || "")) >= 0)
-            return "festivos";
-
-        return "otras";
     }
 
     /** Eventos que empiezan ese día. */

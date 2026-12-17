@@ -25,7 +25,11 @@ TestCase {
             { nombre: "Domingo de Pascua", tipo: "celebraciones", regla: "easter" },
             { nombre: "Viernes Santo", tipo: "celebraciones", regla: "easter minus 2" },
             { nombre: "Lunes siguiente a Reyes", tipo: "celebraciones", regla: "monday after january 6" },
-            { nombre: "Regla rara", tipo: "otras", regla: "el tercer plenilunio" }
+            { nombre: "Regla rara", tipo: "otras", regla: "el tercer plenilunio" },
+            { nombre: "Conmemoración histórica", categoria: "historico",
+              tipo: "celebraciones", regla: "february 14" },
+            { nombre: "Fiesta civil", categoria: "civil",
+              tipo: "festivos", regla: "february 15" }
         ]
     }
 
@@ -81,5 +85,20 @@ TestCase {
         compare(festivos.fechaDeRegla("monday in frutero", 2026), null, "mes que no existe");
         compare(festivos.fechaDeRegla("first monday in frutero", 2026), null,
                 "mes que no existe (enésimo)");
+    }
+
+    function test_06_categorias_canonicas() {
+        compare(festivos.festivosDe(new Date(2026, 1, 14))[0].categoria,
+                "historico", "commemorative se traduce a histórico");
+        compare(festivos.festivosDe(new Date(2026, 1, 14))[0].tipo,
+                "celebraciones", "se conserva el tipo legado de la entrada");
+        compare(festivos.festivosDe(new Date(2026, 1, 15))[0].categoria,
+                "civil", "la categoría explícita se respeta");
+
+        // Las entradas antiguas solo traen `tipo`.
+        compare(festivos.festivosDe(new Date(2026, 0, 1))[0].categoria,
+                "civil", "festivos → civil");
+        compare(festivos.festivosDe(new Date(2026, 3, 5))[0].categoria,
+                "celebracion", "celebraciones → celebracion");
     }
 }

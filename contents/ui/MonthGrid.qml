@@ -23,6 +23,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 import "lib"
+import "../js/fasesLunares.js" as Fases
 
 Item {
     id: rejilla
@@ -145,13 +146,7 @@ Item {
 
     /** Fracción del ciclo lunar: 0 = luna nueva, 0.5 = luna llena. */
     function faseLunar(fecha) {
-        const referencia = Date.UTC(2000, 0, 6, 18, 14);
-        const sinodico = 29.530588853;
-        const dias = (fecha.getTime() - referencia) / 86400000;
-        let fraccion = (dias % sinodico) / sinodico;
-        if (fraccion < 0)
-            fraccion += 1;
-        return fraccion;
+        return Fases.fraccion(fecha);
     }
 
     /** Nombre de la fase lunar, en cuartos. */

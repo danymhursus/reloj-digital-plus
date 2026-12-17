@@ -31,6 +31,9 @@ jobs:
       - name: Validar claves de configuración
         run: python3 tests/check_config_keys.py
 
+      - name: Probar el generador de festivos
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+
       - name: Ejecutar las suites
         run: |
           for t in tests/tst_*.qml; do

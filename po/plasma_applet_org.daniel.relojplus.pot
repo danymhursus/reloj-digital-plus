@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-16 18:18-0600\n"
+"POT-Creation-Date: 2026-12-16 18:38-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,43 +53,43 @@ msgstr ""
 msgid "Donaciones"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:159
+#: contents/ui/CalendarPopup.qml:141
 msgid "Fase de la luna: %1"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:239
+#: contents/ui/CalendarPopup.qml:213
 msgid "Luna nueva"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:242
+#: contents/ui/CalendarPopup.qml:216
 msgid "Cuarto creciente"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:245
+#: contents/ui/CalendarPopup.qml:219
 msgid "Luna llena"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:248
+#: contents/ui/CalendarPopup.qml:222
 msgid "Cuarto menguante"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:265
+#: contents/ui/CalendarPopup.qml:241
 msgid "(día %1)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:275
+#: contents/ui/CalendarPopup.qml:251
 msgid "Inicio de la primavera (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:277
+#: contents/ui/CalendarPopup.qml:253
 msgid "Inicio del verano (solsticio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:279
+#: contents/ui/CalendarPopup.qml:255
 msgid "Inicio del otoño (equinoccio)"
 msgstr ""
 
-#: contents/ui/CalendarPopup.qml:281
+#: contents/ui/CalendarPopup.qml:257
 msgid "Inicio del invierno (solsticio)"
 msgstr ""
 
@@ -584,7 +584,9 @@ msgid ""
 msgstr ""
 
 #: contents/ui/config/Eventos.qml:36
-msgid "Elige qué tipos de acontecimientos se muestran en los detalles del día."
+msgid ""
+"Elige qué categorías de acontecimientos se muestran en los detalles del día "
+"y en los marcadores del calendario."
 msgstr ""
 
 #: contents/ui/config/Eventos.qml:44
@@ -592,46 +594,60 @@ msgid "Eventos civiles y celebraciones"
 msgstr ""
 
 #: contents/ui/config/Eventos.qml:49
-msgid "Festivos de los calendarios"
+msgid "Eventos civiles y festivos"
 msgstr ""
 
 #: contents/ui/config/Eventos.qml:56
 msgid "Celebraciones y conmemoraciones"
 msgstr ""
 
-#: contents/ui/config/Eventos.qml:62
+#: contents/ui/config/Eventos.qml:63
+msgid "Efemérides históricas"
+msgstr ""
+
+#: contents/ui/config/Eventos.qml:69
 msgid "Información astronómica"
 msgstr ""
 
-#: contents/ui/config/Eventos.qml:67
-msgid "Fases lunares"
-msgstr ""
-
 #: contents/ui/config/Eventos.qml:74
-msgid "Estaciones: solsticios y equinoccios (calculadas)"
-msgstr ""
-
-#: contents/ui/config/Eventos.qml:80
-msgid "Otras efemérides"
+msgid "Fases lunares y estaciones"
 msgstr ""
 
 #: contents/ui/config/Eventos.qml:85
+msgid ""
+"Incluye las fases lunares de los calendarios, las estaciones calculadas y "
+"los cuartos lunares calculados cuando está activada la opción de cálculo "
+"local."
+msgstr ""
+
+#: contents/ui/config/Eventos.qml:89
+msgid "Otras efemérides"
+msgstr ""
+
+#: contents/ui/config/Eventos.qml:94
 msgid "Otras efemérides de los calendarios añadidos"
 msgstr ""
 
-#: contents/ui/config/Eventos.qml:91
+#: contents/ui/config/Eventos.qml:100
 msgid "Cálculo local"
 msgstr ""
 
-#: contents/ui/config/Eventos.qml:96
+#: contents/ui/config/Eventos.qml:105
 msgid "Añadir también la fase lunar calculada por el reloj"
 msgstr ""
 
-#: contents/ui/config/Eventos.qml:105
+#: contents/ui/config/Eventos.qml:109
+msgid "Categorías preparadas"
+msgstr ""
+
+#: contents/ui/config/Eventos.qml:115
+msgid "Eventos personales (calendarios propios)"
+msgstr ""
+
+#: contents/ui/config/Eventos.qml:125
 msgid ""
-"Las efemérides históricas, los eventos personales y los acontecimientos "
-"astronómicos puntuales se incorporarán con el gestor central de "
-"acontecimientos."
+"La categoría de eventos personales se activará cuando estén disponibles los "
+"calendarios propios y su registro de fuentes."
 msgstr ""
 
 #: contents/ui/config/Fuentes.qml:48
@@ -1002,47 +1018,47 @@ msgstr ""
 msgid "%1 (sin actualizar)"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:161
+#: contents/ui/MonthGrid.qml:156
 msgid "luna nueva"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:163
+#: contents/ui/MonthGrid.qml:158
 msgid "luna creciente"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:165
+#: contents/ui/MonthGrid.qml:160
 msgid "cuarto creciente"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:167
+#: contents/ui/MonthGrid.qml:162
 msgid "creciente gibosa"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:169
+#: contents/ui/MonthGrid.qml:164
 msgid "luna llena"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:171
+#: contents/ui/MonthGrid.qml:166
 msgid "menguante gibosa"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:173
+#: contents/ui/MonthGrid.qml:168
 msgid "cuarto menguante"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:174
+#: contents/ui/MonthGrid.qml:169
 msgid "luna menguante"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:253 contents/ui/MonthGrid.qml:286
+#: contents/ui/MonthGrid.qml:248 contents/ui/MonthGrid.qml:281
 msgid "Mes anterior"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:304
+#: contents/ui/MonthGrid.qml:299
 msgid "Hoy"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:343 contents/ui/MonthGrid.qml:373
+#: contents/ui/MonthGrid.qml:338 contents/ui/MonthGrid.qml:368
 msgid "Mes siguiente"
 msgstr ""
 

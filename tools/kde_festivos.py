@@ -115,13 +115,17 @@ def analizar(lineas):
     return entradas
 
 
-def a_tipo(categorias):
-    """Tipo del panel: los públicos son festivos; el resto, celebraciones."""
-    if "seasonal" in categorias:
-        return None  # cambio de horario: no es una efeméride
-    if "public" in categorias:
-        return "festivos"
-    return "celebraciones"
+def clasificar(categorias):
+    """Devuelve (categoria, tipo_legado) para el panel."""
+    if "seasonal" in categorias and "public" not in categorias and "civil" not in categorias:
+        return None, None  # cambio de horario: no es una efeméride
+    if "public" in categorias or "civil" in categorias:
+        return "civil", "festivos"
+    if "commemorative" in categorias:
+        return "historico", "celebraciones"
+    if any(c in categorias for c in ("cultural", "religious", "school")):
+        return "celebracion", "celebraciones"
+    return "otro", "celebraciones"
 
 
 def escapar(texto):
@@ -145,17 +149,17 @@ def main():
 
     utiles = []
     for entrada in entradas:
-        tipo = a_tipo(entrada["categorias"])
-        if tipo is None:
+        categoria, tipo = clasificar(entrada["categorias"])
+        if categoria is None:
             continue
-        utiles.append((entrada["nombre"], tipo, entrada["regla"]))
+        utiles.append((entrada["nombre"], categoria, tipo, entrada["regla"]))
 
     if not utiles:
         sys.exit(f"la región {region} no tiene entradas utilizables")
 
     cuerpo = "\n".join(
-        f'    {{ nombre: "{escapar(n)}", tipo: "{t}", regla: "{escapar(r)}" }},'
-        for n, t, r in utiles)
+        f'    {{ nombre: "{escapar(n)}", categoria: "{c}", tipo: "{t}", regla: "{escapar(r)}" }},'
+        for n, c, t, r in utiles)
 
     args.salida.parent.mkdir(parents=True, exist_ok=True)
     args.salida.write_text(f'''/*
@@ -166,9 +170,10 @@ def main():
  * Región: {region}
  * Entradas: {len(utiles)} (las mismas que usa el calendario de KDE)
  *
- * La categoría del fichero se traduce al tipo del panel:
- *   public           → festivos
- *   civil/cultural/… → celebraciones
+ * La categoría del fichero se traduce a la taxonomía del reloj:
+ *   public/civil     → civil
+ *   commemorative    → historico
+ *   cultural/…       → celebracion
  *   seasonal         → se descartan (cambios de horario)
  *
  * Las reglas las interpreta FestivosKde.qml. Si cambias de región en KDE, vuelve
@@ -184,8 +189,8 @@ var entradas = [
 ''', encoding="utf-8")
 
     print(f"escrito {args.salida}: {len(utiles)} entradas de la región {region}")
-    for nombre, tipo, regla in utiles[:5]:
-        print(f"   {tipo:14s} {regla:34s} {nombre}")
+    for nombre, categoria, tipo, regla in utiles[:5]:
+        print(f"   {categoria:14s} {regla:34s} {nombre}")
 
 
 if __name__ == "__main__":

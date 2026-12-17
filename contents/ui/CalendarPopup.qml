@@ -23,6 +23,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import "lib"
+import "../js/eventos.js" as Eventos
 
 Item {
     id: popup
@@ -44,12 +45,9 @@ Item {
     /** Calendarios externos de efemérides en formato ICS (lista vacía = ninguno). */
     property var urlsCalendarios: []
 
-    /** Tipos de efeméride que se despliegan en el panel de detalles. */
-    property var tiposEfemerides: ["festivos", "celebraciones",
-                                   "lunares", "estaciones", "otras"]
-
-    /** Calendarios que cuentan como festivos (los del país), para clasificar. */
-    property var urlsFestivos: []
+    /** Categorías que se despliegan en el panel de detalles y en los marcadores. */
+    property var categoriasActivas: ["civil", "celebracion", "astronomico",
+                                     "historico", "otro"]
 
     /** Usar también los plugins de KDE para marcar los días del calendario. */
     property bool marcarConKde: false
@@ -70,7 +68,7 @@ Item {
             popup.irAHoy();
             // Solo descarga si alguna fuente caducó o pasó el reintento; no
             // vuelve a pedir los calendarios cada vez que se abre el popup.
-            externo.cargarSiHaceFalta();
+            gestorCentral.cargarSiHaceFalta();
         }
     }
 
@@ -123,45 +121,31 @@ Item {
             return [];
 
         const lista = [];
+        const eventos = gestorCentral.eventosDelDia(dia);
+        const titulos = [];
 
-        // 1) Efemérides de los calendarios externos, cada una en su tipo. Las
-        //    fases lunares se traducen y se explican (el calendario las titula en
-        //    inglés y con la hora en UTC).
-        const externos = externo.eventosDelDia(dia);
-        for (let i = 0; i < externos.length; ++i) {
-            const evento = externos[i];
-            const tipo = externo.tipoDe(evento);
-            if (tipo === "lunares") {
-                const fase = luna.desglosar(evento.titulo, evento.inicio);
-                if (fase.clave.length > 0) {
-                    popup.admitirDato(lista, tipo, popup.textoFaseLunar(fase, evento.inicio));
-                    continue;
-                }
-            }
-            popup.admitirDato(lista, tipo, externo.textoDe(evento));
+        for (let i = 0; i < eventos.length; ++i) {
+            const evento = eventos[i];
+            const texto = popup.textoEvento(evento);
+            if (texto.length === 0)
+                continue;
+            lista.push(texto);
+            titulos.push(Eventos.normalizarTexto(evento.titulo));
         }
 
-        // 2 bis) Festivos y conmemoraciones de la región de KDE, que es la
-        //        fuente más completa (civiles, culturales, religiosos, escolares).
-        const deKde = festivosKde.festivosDe(dia);
-        for (let i = 0; i < deKde.length; ++i)
-            popup.admitirDato(lista, deKde[i].tipo, deKde[i].nombre);
+        // La fase del día se conserva como información adicional. En los días
+        // con un cuarto concreto ya hay una línea de evento más precisa.
+        if (popup.mostrarFaseCalculada
+                && gestorCentral.categoriaVisible("astronomico")
+                && !popup.hayFaseLunar(eventos)) {
+            lista.push(i18n("Fase de la luna: %1",
+                            rejillaPropia.nombreFaseLunar(dia)));
+        }
 
-        // 3) Inicio de estación, calculado: es lo que el plugin de KDE marca
-        //    como «solsticios y equinoccios» y no aparecía en los detalles.
-        const estacion = estaciones.estacionDe(dia);
-        if (estacion.length > 0)
-            popup.admitirDato(lista, "estaciones", popup.nombreEstacion(estacion));
-
-        // 4) Fase lunar calculada, opcional: el calendario de fases ya la trae.
-        if (popup.mostrarFaseCalculada)
-            popup.admitirDato(lista, "lunares",
-                              i18n("Fase de la luna: %1", rejillaPropia.nombreFaseLunar(dia)));
-
-        // 5) Etiqueta que publique el plugin nativo de KDE para ese día.
+        // Etiqueta que publique el plugin nativo de KDE para ese día. Se
+        // compara con los títulos ya reunidos para no repetir el mismo festivo.
         const delPlugin = popup.usaKde ? String(monthView.currentDateAuxilliaryText) : "";
-        if (delPlugin.length > 0 && lista.indexOf(delPlugin) < 0)
-            lista.push(delPlugin);
+        popup.agregarEtiquetaPlugin(lista, titulos, delPlugin);
 
         return lista;
     }
@@ -170,71 +154,61 @@ Item {
      * Días del mes que se está viendo que tienen alguna efeméride, como claves
      * «año-mes-día». Los que no tienen nada no entran, así que no llevan punto.
      */
-    readonly property var diasConEfemerides: {
-        const lista = [];
+    readonly property var diasConEfemerides:
+        gestorCentral.diasConEventos(rejillaPropia.shownYear, rejillaPropia.shownMonth)
 
-        // Los que traen los calendarios externos, si su tipo está activo.
-        for (let i = 0; i < externo.eventos.length; ++i) {
-            const evento = externo.eventos[i];
-            if (!evento || !evento.inicio)
-                continue;
-            if (popup.tiposEfemerides.indexOf(externo.tipoDe(evento)) < 0)
-                continue;
-            const clave = rejillaPropia.claveDia(evento.inicio);
-            if (clave.length > 0 && lista.indexOf(clave) < 0)
-                lista.push(clave);
-        }
-
-        // Y los que se calculan: festivos de KDE y cambios de estación.
-        const anio = rejillaPropia.shownYear;
-        const mes = rejillaPropia.shownMonth;
-        const ultimoDia = new Date(anio, mes + 1, 0).getDate();
-
-        for (let dia = 1; dia <= ultimoDia; ++dia) {
-            const fecha = new Date(anio, mes, dia);
-            let hay = false;
-
-            if (popup.tiposEfemerides.indexOf("estaciones") >= 0
-                    && estaciones.estacionDe(fecha).length > 0)
-                hay = true;
-
-            if (!hay) {
-                const deKde = festivosKde.festivosDe(fecha);
-                for (let k = 0; k < deKde.length; ++k) {
-                    if (popup.tiposEfemerides.indexOf(deKde[k].tipo) >= 0) {
-                        hay = true;
-                        break;
-                    }
-                }
-            }
-
-            if (hay) {
-                const clave = rejillaPropia.claveDia(fecha);
-                if (lista.indexOf(clave) < 0)
-                    lista.push(clave);
-            }
-        }
-
-        return lista;
+    /** Texto visible de un evento que ya ha pasado por el gestor central. */
+    function textoEvento(evento) {
+        if (!evento)
+            return "";
+        if (evento.subtipo === "fase_lunar" && String(evento.codigo || "").length > 0)
+            return popup.textoFaseLunar(evento.codigo, evento.momento, evento.inicio);
+        if (evento.subtipo === "estacion" && String(evento.codigo || "").length > 0)
+            return popup.nombreEstacion(evento.codigo);
+        if (evento.todoElDia || !evento.inicio)
+            return String(evento.titulo || "").trim();
+        const hora = popup.loc.toString(evento.inicio, popup.loc.timeFormat(Locale.ShortFormat));
+        return hora + "  " + String(evento.titulo || "").trim();
     }
 
-    /** Añade un dato si su tipo está activo y no estaba ya en la lista. */
-    function admitirDato(lista, tipo, texto) {
-        if (popup.tiposEfemerides.indexOf(tipo) < 0)
+    function hayFaseLunar(eventos) {
+        for (let i = 0; eventos && i < eventos.length; ++i) {
+            if (eventos[i].subtipo === "fase_lunar")
+                return true;
+        }
+        return false;
+    }
+
+    /** Añade la etiqueta del plugin nativo si no repite algo ya listado. */
+    function agregarEtiquetaPlugin(lista, titulos, etiqueta) {
+        const texto = String(etiqueta || "").trim();
+        if (texto.length === 0)
             return;
-        const limpio = String(texto).trim();
-        if (limpio.length === 0 || lista.indexOf(limpio) >= 0)
-            return;
-        lista.push(limpio);
+
+        const lineas = texto.split(/\n+/);
+        const existentes = [];
+        for (let i = 0; i < lista.length; ++i)
+            existentes.push(Eventos.normalizarTexto(lista[i]));
+
+        for (let i = 0; i < lineas.length; ++i) {
+            const linea = lineas[i].trim();
+            const normalizada = Eventos.normalizarTexto(linea);
+            if (normalizada.length === 0)
+                continue;
+            if (titulos.indexOf(normalizada) >= 0 || existentes.indexOf(normalizada) >= 0)
+                continue;
+            lista.push(linea);
+            existentes.push(normalizada);
+        }
     }
 
     /**
      * Texto de una fase lunar, con su icono: «🌓 Cuarto creciente (10:13)».
      */
-    function textoFaseLunar(fase, dia) {
+    function textoFaseLunar(codigo, momento, dia) {
         let nombre = "";
 
-        switch (fase.clave) {
+        switch (codigo) {
         case "nueva":
             nombre = i18n("Luna nueva");
             break;
@@ -252,16 +226,18 @@ Item {
         }
 
         let texto = "";
-        const icono = luna.iconoDe(fase.clave);
+        const icono = luna.iconoDe(codigo);
         if (icono.length > 0)
             texto = icono + " ";
         texto += nombre;
 
-        const momento = fase.momento;
-        if (momento && !isNaN(momento.getTime())) {
+        if (momento instanceof Date && !isNaN(momento.getTime())) {
             texto += " (" + popup.loc.toString(momento, popup.loc.timeFormat(Locale.ShortFormat)) + ")";
             // El calendario da las fechas en UTC: puede caer en otro día local.
-            if (dia && !isNaN(dia.getTime()) && momento.getDate() !== dia.getDate())
+            if (dia && !isNaN(dia.getTime())
+                    && (momento.getDate() !== dia.getDate()
+                        || momento.getMonth() !== dia.getMonth()
+                        || momento.getFullYear() !== dia.getFullYear()))
                 texto += " " + i18n("(día %1)", momento.getDate());
         }
 
@@ -301,28 +277,18 @@ Item {
         onTriggered: popup.decisionTomada = true
     }
 
-    /** Inicios de estación (calculados, ver Estaciones.qml). */
-    Estaciones {
-        id: estaciones
-    }
-
-    /** Fases lunares del calendario de Google (ver Luna.qml). */
+    /** Nombres e iconos de las fases lunares (ver Luna.qml). */
     Luna {
         id: luna
     }
 
-    /** Festivos de la región de KDE (ver FestivosKde.qml). */
-    FestivosKde {
-        id: festivosKde
-    }
-
-    /** Efemérides de los calendarios externos en ICS (ver CalendarioExterno.qml). */
-    CalendarioExterno {
-        id: externo
-
+    /** Fuente única de acontecimientos: ICS, KDE y cálculos locales. */
+    GestorEventos {
+        id: gestorCentral
+        objectName: "gestorEventosCentral"
         urls: popup.urlsCalendarios
-        origenesFestivos: popup.urlsFestivos
-        Component.onCompleted: externo.cargarSiHaceFalta()
+        categoriasActivas: popup.categoriasActivas
+        mostrarFaseCalculada: popup.mostrarFaseCalculada
     }
 
     // ------------------------------------------- panel de detalles ----------

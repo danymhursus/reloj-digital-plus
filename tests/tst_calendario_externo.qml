@@ -188,7 +188,7 @@ TestCase {
                 0, "un evento sin título no se lista");
     }
 
-    function test_05_varios_calendarios_se_combinan() {
+    function test_05_varios_calendarios_se_combinan_sin_perder_procedencia() {
         // Segundo calendario: un festivo propio y uno que repite el primero.
         const otro = [
             "BEGIN:VCALENDAR",
@@ -203,15 +203,23 @@ TestCase {
             "END:VCALENDAR"
         ].join("\r\n");
 
-        const combinados = externo.analizarVarios([ics, otro]);
-        compare(combinados.length, 4, "tres del primero y uno nuevo del segundo");
+        const combinados = externo.analizarVarios(
+            [ics, otro], ["https://example.test/primero.ics",
+                          "https://example.test/segundo.ics"]);
+        compare(combinados.length, 5,
+                "se conservan los tres del primero y los dos del segundo");
 
         // eventosDelDia consulta la lista combinada, así que hay que dejarla puesta.
         const guardados = externo.eventos;
         externo.eventos = combinados;
 
         const repetidos = externo.eventosDelDia(new Date(2026, 8, 16));
-        compare(repetidos.length, 1, "el festivo que está en los dos sale una sola vez");
+        compare(repetidos.length, 2,
+                "el parser conserva las dos fuentes; la fusión es del gestor central");
+        compare(repetidos[0].fuentes[0].origen,
+                "https://example.test/primero.ics", "origen de la primera");
+        compare(repetidos[1].fuentes[0].origen,
+                "https://example.test/segundo.ics", "origen de la segunda");
 
         const difuntos = externo.eventosDelDia(new Date(2026, 9, 2));
         compare(difuntos.length, 1, "el del segundo calendario sí aparece");
@@ -433,6 +441,52 @@ TestCase {
             return externo.fuentes[0].estado === "error"
                    && externo.fuentes[0].codigoError === "redirect";
         }, 3000, "se rechaza la caída de HTTPS a HTTP");
+    }
+
+    function test_15_metadatos_de_recurrencia_y_zona_horaria() {
+        const conMetadatos = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "UID:evento-1@example.test",
+            "RECURRENCE-ID;TZID=America/Mexico_City:20261120T090000",
+            "DTSTART;TZID=America/Mexico_City:20261120T093000",
+            "DTEND;TZID=America/Mexico_City:20261120T110000",
+            "RRULE:FREQ=WEEKLY;BYDAY=FR;COUNT=3",
+            "EXDATE;TZID=America/Mexico_City:20261127T093000,20261204T093000",
+            "RDATE;TZID=America/Mexico_City:20261211T093000",
+            "SUMMARY;LANGUAGE=es:Prueba de metadatos",
+            "DESCRIPTION:Línea uno\\nLínea dos",
+            "CATEGORIES:Reunión,Personal",
+            "LOCATION:Sala 1",
+            "URL:https://example.test/evento",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+        const eventos = externo.analizar(conMetadatos);
+        compare(eventos.length, 1, "un evento");
+        compare(eventos[0].uid, "evento-1@example.test", "UID");
+        compare(eventos[0].recurrenceId, new Date(2026, 10, 20, 9, 0).toISOString(),
+                "RECURRENCE-ID normalizado a ISO");
+        compare(eventos[0].zonaHoraria, "America/Mexico_City", "TZID de inicio");
+        compare(eventos[0].zonaHorariaFin, "America/Mexico_City", "TZID de fin");
+        compare(eventos[0].rrule, "FREQ=WEEKLY;BYDAY=FR;COUNT=3", "RRULE");
+        compare(eventos[0].exdates.length, 2, "dos EXDATE");
+        compare(eventos[0].rdates.length, 1, "un RDATE");
+        compare(eventos[0].categoriasIcs, ["Reunión", "Personal"], "categorías");
+        compare(eventos[0].ubicacion, "Sala 1", "ubicación");
+        compare(eventos[0].url, "https://example.test/evento", "URL");
+
+        const enUtc = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "DTSTART:20261120T090000Z",
+            "SUMMARY:En UTC",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+        const utc = externo.analizar(enUtc);
+        compare(utc[0].zonaHoraria, "UTC", "la Z se marca como UTC");
+        compare(utc[0].inicio.getUTCHours(), 9, "hora UTC");
     }
 
 }
