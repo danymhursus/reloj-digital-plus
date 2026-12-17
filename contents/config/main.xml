@@ -83,7 +83,7 @@
             <default>false</default>
         </entry>
         <entry name="tiposEfemerides" type="String">
-            <default>festivos_oficiales,conmemoraciones,celebraciones_culturales,celebraciones_religiosas,fechas_internacionales,efemerides_historicas,fases_lunares,estaciones,eventos_astronomicos,otros</default>
+            <default>festivos_oficiales,conmemoraciones,celebraciones_culturales,celebraciones_religiosas,fechas_internacionales,efemerides_historicas,fases_lunares,estaciones,eventos_astronomicos,eventos_personales,otros</default>
         </entry>
         <entry name="mostrarFaseCalculada" type="Bool">
             <default>false</default>

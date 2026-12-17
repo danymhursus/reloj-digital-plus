@@ -56,7 +56,7 @@ Item {
         ["festivos_oficiales", "conmemoraciones", "celebraciones_culturales",
          "celebraciones_religiosas", "fechas_internacionales",
          "efemerides_historicas", "fases_lunares", "estaciones",
-         "eventos_astronomicos", "otros"]
+         "eventos_astronomicos", "eventos_personales", "otros"]
 
     /** Usar también los plugins de KDE para marcar los días del calendario. */
     property bool marcarConKde: false

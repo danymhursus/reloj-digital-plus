@@ -19,6 +19,8 @@ TestCase {
     function test_01_migra_los_tokens_antiguos_al_mostrar() {
         tryVerify(function () { return cargador.item !== null; }, 2000);
         const pagina = cargador.item;
+        verify(pagina.tipoActivo("eventos_personales"),
+               "la categoría personal está activa por defecto");
         pagina.cfg_tiposEfemerides
                 = "festivos,celebraciones,lunares,estaciones,otras";
 

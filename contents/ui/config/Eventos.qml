@@ -11,7 +11,7 @@ import "../../js/eventos.js" as Eventos
 ConfigPageScroll {
     id: pagina
 
-    property string cfg_tiposEfemerides: "festivos_oficiales,conmemoraciones,celebraciones_culturales,celebraciones_religiosas,fechas_internacionales,efemerides_historicas,fases_lunares,estaciones,eventos_astronomicos,otros"
+    property string cfg_tiposEfemerides: "festivos_oficiales,conmemoraciones,celebraciones_culturales,celebraciones_religiosas,fechas_internacionales,efemerides_historicas,fases_lunares,estaciones,eventos_astronomicos,eventos_personales,otros"
     property alias cfg_mostrarFaseCalculada: mostrarFase.checked
 
     /** ¿Está activada esa categoría canónica? */
@@ -121,9 +121,9 @@ ConfigPageScroll {
 
         QQC.CheckBox {
             id: tipoPersonales
-            enabled: false
-            text: i18n("Eventos personales (calendarios propios)")
-            checked: false
+            text: i18n("Eventos personales (calendarios propios y fuentes externas)")
+            checked: pagina.tipoActivo("eventos_personales")
+            onToggled: pagina.alternarTipo("eventos_personales", checked)
         }
 
         QQC.Label {
@@ -132,7 +132,7 @@ ConfigPageScroll {
             wrapMode: Text.WordWrap
             opacity: 0.8
             font: Kirigami.Theme.smallFont
-            text: i18n("La categoría de eventos personales se activará cuando estén disponibles los calendarios propios y su registro de fuentes.")
+            text: i18n("Activa esta categoría si tienes un calendario personal, propio o externo, clasificado como tal en el registro de fuentes.")
         }
 
         ConfigSection {

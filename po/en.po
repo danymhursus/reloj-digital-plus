@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+ 2.0.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-17 10:45-0600\n"
+"POT-Creation-Date: 2026-12-17 11:03-0600\n"
 "PO-Revision-Date: 2026-12-16 18:07-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
@@ -694,17 +694,17 @@ msgstr "Civil events"
 msgid "Información astronómica"
 msgstr "Astronomical information"
 
-#: contents/ui/config/Eventos.qml:125
-msgid "Eventos personales (calendarios propios)"
-msgstr "Personal events (own calendars)"
+#: contents/ui/config/Eventos.qml:124
+msgid "Eventos personales (calendarios propios y fuentes externas)"
+msgstr "Personal events (own calendars and external sources)"
 
 #: contents/ui/config/Eventos.qml:135
 msgid ""
-"La categoría de eventos personales se activará cuando estén disponibles los "
-"calendarios propios y su registro de fuentes."
+"Activa esta categoría si tienes un calendario personal, propio o externo, "
+"clasificado como tal en el registro de fuentes."
 msgstr ""
-"The personal events category will be enabled when own calendars and their "
-"source registry are available."
+"Enable this category if you have a personal calendar, own or external, "
+"classified as such in the source registry."
 
 #: contents/ui/config/Eventos.qml:144
 msgid "Otras efemérides de los calendarios añadidos"

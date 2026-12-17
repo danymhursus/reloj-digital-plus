@@ -36,15 +36,12 @@ var CATEGORIAS = [FESTIVOS_OFICIALES, CONMEMORACIONES,
                   FASES_LUNARES, ESTACIONES, EVENTOS_ASTRONOMICOS,
                   EVENTOS_PERSONALES, OTROS];
 
-/**
- * Categorías activas por defecto. «eventos_personales» no tiene todavía una
- * fuente, así que se deja fuera hasta que existan los calendarios propios.
- */
+/** Categorías activas por defecto. */
 var CATEGORIAS_POR_DEFECTO = [FESTIVOS_OFICIALES, CONMEMORACIONES,
                               CELEBRACIONES_CULTURALES, CELEBRACIONES_RELIGIOSAS,
                               FECHAS_INTERNACIONALES, EFEMERIDES_HISTORICAS,
                               FASES_LUNARES, ESTACIONES, EVENTOS_ASTRONOMICOS,
-                              OTROS];
+                              EVENTOS_PERSONALES, OTROS];
 
 /**
  * Orden de preferencia para la categoría principal de una ficha fusionada. Las
