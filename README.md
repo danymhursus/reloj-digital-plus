@@ -251,13 +251,14 @@ nativo mantiene el estilo de KDE.
 | Equinoccios y solsticios | Cambios de estación y fenómenos astronómicos puntuales |
 | Eventos astronómicos | Eclipses, meteoros y otros eventos astronómicos puntuales |
 | Efemérides históricas | Aniversarios y conmemoraciones históricas de las fuentes activas |
-| Eventos personales (preparada) | Calendarios propios, todavía no disponibles |
+| Eventos personales | Calendarios propios o fuentes externas clasificadas como personales |
 | Otras efemérides de los calendarios añadidos | Muestra el resto de acontecimientos de las fuentes externas |
 | Añadir también la fase lunar calculada | Añade los cuartos lunares calculados a marcadores y detalles; no repite la fase si una fuente externa ya la trae |
 
-La categoría **Eventos personales** queda preparada para los calendarios propios;
-se muestra deshabilitada y no presenta datos ficticios. Las demás categorías ya
-tienen fuentes reales y alimentan tanto los detalles como los marcadores.
+La categoría **Eventos personales** está disponible para calendarios propios o
+fuentes externas clasificadas como tales; no presenta datos ficticios y se puede
+activar o desactivar como el resto. Todas las categorías alimentan tanto los
+detalles como los marcadores.
 Los valores antiguos de `tiposEfemerides` (`festivos`, `celebraciones`,
 `lunares`, `estaciones`, `otras`) y los intermedios de la Fase 4 (`civil`,
 `celebracion`, `astronomico`, `historico`, `personal`, `otro`) se siguen
@@ -483,7 +484,7 @@ del día y en los marcadores del calendario:
 | Fases lunares | Calendario de fases y cuartos calculados opcionales |
 | Equinoccios y solsticios | Estaciones calculadas; ICS con equinoccio/solsticio en el título |
 | Eventos astronómicos | ICS con eclipses, meteoros u otros fenómenos astronómicos puntuales |
-| Eventos personales (preparada) | Calendarios propios, todavía no disponibles |
+| Eventos personales | Calendarios propios o fuentes externas con categoría personal |
 | Otras efemérides | ICS que no encaja en ninguna de las categorías anteriores |
 
 ### Gestor central de acontecimientos
@@ -878,6 +879,92 @@ La integración con la aplicación de calendario viene del módulo **privado**
 `org.kde.plasma.private.digitalclock` (el mismo que usa el reloj de KDE) y se
 carga de forma tolerante a fallos: si algún día desaparece, el reloj sigue
 funcionando sin esa acción y sin la pista en el tooltip.
+
+---
+
+## Arquitectura, dependencias y límites
+
+### Flujo de datos
+
+`main.qml` resuelve la configuración con `registro.js` y el manifiesto de
+`calendariosPropios.js`, y crea **una sola instancia de `GestorEventos`**. Esa
+instancia alimenta el popup y el tooltip. El gestor combina, en este orden,
+`CalendarioExterno` (con `FuenteCalendario`), `FestivosKde`, `Estaciones` y
+`Luna`; después aplica la taxonomía de `eventos.js`, las recurrencias de
+`recurrencia.js` y la deduplicación. La presentación se reparte entre
+`CalendarPopup`, `MonthGrid`, `CalendarDetails`, `EventoTexto`,
+`CategoriaEvento`, `TooltipInfo` y `TooltipBox`. Ningún componente visual
+descarga, clasifica ni fusiona eventos por su cuenta.
+
+### Configuración
+
+`contents/config/main.xml` declara **52 claves** y `config.qml` las organiza en
+9 categorías. `tests/check_config_keys.py` comprueba que cada clave tenga una
+sola página dueña. Las preferencias antiguas se migran:
+
+- `tiposEfemerides` acepta los tokens antiguos y los intermedios de la Fase 4.
+- `externalCalendarUrls` se convierte de forma idempotente en la lista de fuentes
+  del nuevo registro `fuentesCalendario`.
+- La lista de URLs antigua se mantiene sincronizada con las fuentes activas.
+
+### Modelo y deduplicación
+
+El modelo común está documentado en la sección del gestor: UID, recurrencia,
+título, descripción, categoría, fechas, zona horaria, país, región, idioma,
+fuente, prioridad, estado, metadatos propios, año histórico y procedencias. La
+deduplicación prioriza identidades fuertes (UID y `RECURRENCE-ID`, fase lunar o
+estación) y solo después el parecido de título y fechas; dos descripciones
+distintas o dos eventos personales con UID distinto impiden la fusión. La
+prioridad se evalúa para la categoría final y la procedencia completa se
+conserva en `fuentes`.
+
+### ICS y calendarios propios
+
+El analizador cubre los campos de la Fase 5, recurrencias, excepciones, eventos
+cancelados y metadatos `X-RELOJPLUS-*`. Los calendarios propios se incorporan con
+`calendarios/manifiesto.json` y `tools/generar_calendarios.py`; los ICS se
+incrustan en la instalación y nunca se leen como archivos locales desde QML. Las
+características no cubiertas están detalladas en la sección de compatibilidad y
+en el apartado siguiente.
+
+### Dependencias
+
+- Plasma 6, Qt 6 / Qt Quick y KDE Frameworks 6 (Kirigami, Plasma Workspace).
+- `kholidays`/`libKF6Holidays` para generar los festivos regionales de KDE.
+- Python 3 para `tools/kde_festivos.py` y `tools/generar_calendarios.py`.
+- `gettext` (`msgfmt`) para las traducciones.
+- `qmltestrunner` y `qmllint` para las suites y la validación.
+- Red para los calendarios ICS y Open-Meteo; el widget puede funcionar con la
+  caché o sin esas fuentes.
+- `org.kde.plasma.private.digitalclock` es una dependencia opcional y tolerante a
+  fallos para abrir la aplicación de calendario.
+
+No se ha añadido una biblioteca iCalendar externa; el analizador propio está
+cubierto por pruebas y sus límites están documentados.
+
+### Limitaciones conocidas
+
+- `TZID`/`VTIMEZONE` no se convierten completamente: las fechas `Z` se tratan
+  como UTC y el resto como hora local; no se implementan todos los cambios de
+  horario de un VTIMEZONE.
+- `BYSETPOS` no está implementado. `SEQUENCE` y `LAST-MODIFIED` se conservan,
+  pero no resuelven aún dos sobrescrituras del mismo evento.
+- La caché de intervalos es de memoria y se reconstruye al iniciar la sesión;
+  no persiste entre sesiones. Los cambios de zona horaria del sistema no
+  invalidan explícitamente esa caché.
+- Los calendarios propios locales requieren regenerar e instalar; no se leen
+  archivos locales arbitrarios en tiempo de ejecución.
+- Los plugins nativos del calendario de KDE son un modo aparte y sus etiquetas
+  solo se incorporan a los detalles como información adicional.
+- La colección de calendarios propios está vacía a propósito para no inventar
+  efemérides.
+
+### Resultados de pruebas
+
+Actualmente pasan **188 pruebas QML**, también con `QT_SCALE_FACTOR=2`, y
+**12 pruebas Python**; `qmllint` no informa errores y las traducciones no tienen
+cadenas pendientes. La integración continua ejecuta todo ello en cada push o
+pull request.
 
 ---
 
