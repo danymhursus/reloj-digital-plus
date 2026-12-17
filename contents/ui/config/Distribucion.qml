@@ -1,6 +1,5 @@
 /*
- * Página de configuración: cómo se adapta el reloj al panel y cómo se
- * comporta la fecha cuando no cabe.
+ * Página de configuración: alineación, ajuste de la fecha y posición del clima.
  */
 
 import QtQuick
@@ -11,12 +10,12 @@ import org.kde.kirigami as Kirigami
 ConfigPageScroll {
     id: pagina
 
-    property alias cfg_autoFit: autoFit.checked
-    property alias cfg_hoverShowsDate: hoverShowsDate.checked
+    property int cfg_textAlignment: 1
     property int cfg_dateFitMode: 0
+    property int cfg_weatherIconPosition: 0
 
     ConfigPageIntro {
-        description: i18n("Ajusta cómo se adaptan el reloj y la fecha al espacio del panel.")
+        description: i18n("Alineación, ajuste de la fecha y posición del clima. El autoajuste tipográfico está en Tipografía y el modo compacto en Hora y fecha.")
     }
 
     ConfigPreviewCard {
@@ -24,8 +23,8 @@ ConfigPageScroll {
 
         ConfigClockPreview {
             fuente: pagina
-            fechaSiempreVisible: false
-            usarAutoAjuste: true
+            fechaSiempreVisible: true
+            usarAutoAjuste: false
         }
     }
 
@@ -34,46 +33,16 @@ ConfigPageScroll {
 
         ConfigSection {
             first: true
-            text: i18n("Ajuste al panel")
+            text: i18n("Alineación")
         }
 
-        QQC.CheckBox {
-            id: autoFit
-            text: i18n("Ajustar el tamaño automáticamente al grosor del panel")
-            Accessible.description: i18n("Calcula el tamaño de la letra según el alto disponible del panel.")
-            QQC.ToolTip.visible: hovered
-            QQC.ToolTip.text: Accessible.description
-        }
-
-        QQC.Label {
-            Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-            wrapMode: Text.WordWrap
-            opacity: 0.8
-            font: Kirigami.Theme.smallFont
-            text: i18n("En un panel horizontal el alto útil es el grosor del panel. El ajuste automático reparte ese alto entre la hora y la fecha; el tamaño manual se configura en Apariencia.")
-        }
-
-        ConfigSection {
-            text: i18n("Modo compacto")
-        }
-
-        QQC.CheckBox {
-            id: hoverShowsDate
-            text: i18n("Mostrar solo la hora y, al pasar el cursor, la fecha")
-            Accessible.description: i18n("El reloj ocupa una sola línea y la fecha sustituye a la hora mientras el cursor está encima.")
-            QQC.ToolTip.visible: hovered
-            QQC.ToolTip.text: Accessible.description
-        }
-
-        QQC.Label {
-            Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
-            wrapMode: Text.WordWrap
-            opacity: 0.8
-            font: Kirigami.Theme.smallFont
-            visible: cfg_hoverShowsDate
-            text: i18n("El reloj ocupa una sola línea: se muestra la hora y, al pasar el cursor por encima, únicamente la fecha. La casilla «Mostrar la fecha» de General no se aplica en este modo.")
+        QQC.ComboBox {
+            Kirigami.FormData.label: i18n("Alineación del texto:")
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 10
+            model: [i18n("Izquierda"), i18n("Centro"), i18n("Derecha")]
+            currentIndex: cfg_textAlignment
+            Accessible.name: i18n("Alineación del texto")
+            onActivated: cfg_textAlignment = currentIndex
         }
 
         ConfigSection {
@@ -101,6 +70,33 @@ ConfigPageScroll {
             opacity: 0.8
             font: Kirigami.Theme.smallFont
             text: i18n("Con «Mostrar la fecha» activado y el desplazamiento elegido, se reserva el ancho de la línea más larga, porque la fecha está siempre a la vista. Si eliges encoger o repartir, el ancho lo fija la hora y la fecha se adapta a él.")
+        }
+
+        ConfigSection {
+            text: i18n("Módulo de clima")
+        }
+
+        QQC.ComboBox {
+            id: iconPositionBox
+
+            Kirigami.FormData.label: i18n("Posición del bloque de clima:")
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+            model: [i18n("Izquierda del reloj"), i18n("Derecha del reloj")]
+            currentIndex: cfg_weatherIconPosition
+            Accessible.name: i18n("Posición del bloque de clima respecto al reloj")
+            Accessible.description: i18n("El bloque de clima se coloca a la izquierda o a la derecha del reloj.")
+            QQC.ToolTip.visible: hovered
+            QQC.ToolTip.text: Accessible.description
+            onActivated: cfg_weatherIconPosition = currentIndex
+        }
+
+        QQC.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 24
+            wrapMode: Text.WordWrap
+            opacity: 0.8
+            font: Kirigami.Theme.smallFont
+            text: i18n("La posición del bloque de clima se aplica cuando la información meteorológica está activada en Clima.")
         }
     }
 }

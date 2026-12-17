@@ -26,10 +26,12 @@ TestCase {
         return resultado;
     }
 
-    readonly property var nombres: ["General", "Apariencia", "Clima", "Distribucion", "Avanzado",
-                                    "Donaciones"]
-    readonly property var cargadores: [cargaGeneral, cargaApariencia, cargaClima,
-                                       cargaDistribucion, cargaAvanzado, cargaDonaciones]
+    readonly property var nombres: ["Hora y fecha", "Tipografía", "Apariencia", "Distribución",
+                                    "Clima", "Calendario", "Eventos y efemérides",
+                                    "Fuentes de calendarios", "Donaciones"]
+    readonly property var cargadores: [cargaHoraFecha, cargaTipografia, cargaApariencia,
+                                       cargaDistribucion, cargaClima, cargaCalendario,
+                                       cargaEventos, cargaFuentes, cargaDonaciones]
 
     function test_01_todas_las_paginas_cargan() {
         for (let i = 0; i < cargadores.length; ++i) {
@@ -48,11 +50,14 @@ TestCase {
         width: 400
         height: 300
 
-        Loader { id: cargaGeneral; source: "../contents/ui/config/General.qml" }
+        Loader { id: cargaHoraFecha; source: "../contents/ui/config/HoraFecha.qml" }
+        Loader { id: cargaTipografia; source: "../contents/ui/config/Tipografia.qml" }
         Loader { id: cargaApariencia; source: "../contents/ui/config/Apariencia.qml" }
         Loader { id: cargaClima; source: "../contents/ui/config/Clima.qml" }
         Loader { id: cargaDistribucion; source: "../contents/ui/config/Distribucion.qml" }
-        Loader { id: cargaAvanzado; source: "../contents/ui/config/Avanzado.qml" }
+        Loader { id: cargaCalendario; source: "../contents/ui/config/Calendario.qml" }
+        Loader { id: cargaEventos; source: "../contents/ui/config/Eventos.qml" }
+        Loader { id: cargaFuentes; source: "../contents/ui/config/Fuentes.qml" }
         Loader { id: cargaDonaciones; source: "../contents/ui/config/Donaciones.qml" }
     }
 }

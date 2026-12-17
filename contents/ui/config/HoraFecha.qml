@@ -53,8 +53,7 @@ ConfigPageScroll {
     property string cfg_localeName: ""
     property alias cfg_useSystemLocale: useSystemLocale.checked
 
-    // Se lee el modo compacto (Distribución) para deshabilitar «Mostrar la fecha».
-    property bool cfg_hoverShowsDate: false
+    property alias cfg_hoverShowsDate: hoverShowsDate.checked
 
     ConfigPageIntro {
         description: i18n("Configura la hora, la fecha y el idioma que muestra el reloj.")
@@ -62,10 +61,12 @@ ConfigPageScroll {
 
     ConfigPreviewCard {
         title: i18n("Vista previa")
+        subtitle: pagina.cfg_hoverShowsDate
+                  ? i18n("Pasa el cursor por la vista previa para ver la fecha") : ""
 
         ConfigClockPreview {
             fuente: pagina
-            fechaSiempreVisible: true
+            fechaSiempreVisible: false
         }
     }
 
@@ -136,6 +137,14 @@ ConfigPageScroll {
             Accessible.description: i18n("Muestra la fecha debajo de la hora. En modo compacto solo aparece al pasar el cursor.")
         }
 
+        QQC.CheckBox {
+            id: hoverShowsDate
+            text: i18n("Mostrar solo la hora y, al pasar el cursor, la fecha")
+            Accessible.description: i18n("El reloj ocupa una sola línea y la fecha sustituye a la hora mientras el cursor está encima.")
+            QQC.ToolTip.visible: hovered
+            QQC.ToolTip.text: Accessible.description
+        }
+
         QQC.Label {
             visible: cfg_hoverShowsDate
             Layout.fillWidth: true
@@ -143,7 +152,7 @@ ConfigPageScroll {
             wrapMode: Text.WordWrap
             opacity: 0.8
             font: Kirigami.Theme.smallFont
-            text: i18n("El modo compacto está activo en Distribución: la fecha solo se ve al pasar el cursor.")
+            text: i18n("El modo compacto está activo: el reloj ocupa una sola línea y la fecha solo se ve al pasar el cursor.")
         }
 
         QQC.ComboBox {

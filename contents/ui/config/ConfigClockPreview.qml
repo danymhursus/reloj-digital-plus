@@ -6,7 +6,7 @@
  * cfg_*) y no escribe ninguna preferencia ni hace consultas de red.
  *
  * En las páginas de formato, tipografía y apariencia se fuerza la fecha visible
- * para poder comparar ambas líneas. En Distribución se respeta el modo compacto.
+ * para poder comparar ambas líneas. En Hora y fecha se respeta el modo compacto.
  */
 
 import QtQuick

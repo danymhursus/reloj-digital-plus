@@ -22,10 +22,14 @@ jobs:
             kirigami \
             kdeclarative \
             qqc2-desktop-style \
+            python \
             ttf-dejavu \
             noto-fonts
 
       - uses: actions/checkout@v4
+
+      - name: Validar claves de configuración
+        run: python3 tests/check_config_keys.py
 
       - name: Ejecutar las suites
         run: |

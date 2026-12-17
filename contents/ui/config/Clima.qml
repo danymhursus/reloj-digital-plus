@@ -28,7 +28,6 @@ ConfigPageScroll {
     property int cfg_weatherRefreshMinutes: 30
     property int cfg_weatherIconSize: 0
     property int cfg_weatherIconSizeCustom: 24
-    property int cfg_weatherIconPosition: 0
     property int cfg_weatherIconStyle: 0
 
     readonly property bool hasLocation: String(cfg_weatherLocationName || "").trim().length > 0
@@ -375,20 +374,6 @@ ConfigPageScroll {
                 visible: cfg_weatherIconSize === 4
                 text: i18n("px")
             }
-        }
-
-        QQC.ComboBox {
-            id: iconPositionBox
-            Kirigami.FormData.label: i18n("Posición del icono:")
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 14
-            enabled: cfg_weatherEnabled
-            model: [i18n("Izquierda"), i18n("Derecha")]
-            currentIndex: cfg_weatherIconPosition
-            Accessible.name: i18n("Posición del bloque de clima respecto al reloj")
-            Accessible.description: i18n("El bloque de clima se coloca a la izquierda o a la derecha del reloj.")
-            QQC.ToolTip.visible: hovered
-            QQC.ToolTip.text: Accessible.description
-            onActivated: cfg_weatherIconPosition = currentIndex
         }
 
         QQC.ComboBox {
