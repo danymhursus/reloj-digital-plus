@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-17 17:09-0600\n"
+"POT-Creation-Date: 2026-12-17 17:47-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -456,7 +456,7 @@ msgstr ""
 msgid "Ubicación actual:"
 msgstr ""
 
-#: contents/ui/config/Clima.qml:204 contents/ui/WeatherForecast.qml:101
+#: contents/ui/config/Clima.qml:204 contents/ui/WeatherForecast.qml:94
 msgid "Sin ubicación configurada"
 msgstr ""
 
@@ -1362,7 +1362,7 @@ msgstr ""
 msgid "Mes anterior"
 msgstr ""
 
-#: contents/ui/MonthGrid.qml:344
+#: contents/ui/MonthGrid.qml:344 contents/ui/TooltipBox.qml:363
 msgid "Hoy"
 msgstr ""
 
@@ -1370,23 +1370,27 @@ msgstr ""
 msgid "Mes siguiente"
 msgstr ""
 
-#: contents/ui/TooltipInfo.qml:94
-msgid "Clic: calendario"
+#: contents/ui/TooltipBox.qml:513
+msgid "Próximo evento"
 msgstr ""
 
-#: contents/ui/TooltipInfo.qml:96
+#: contents/ui/TooltipInfo.qml:77
+msgid "Clic: abrir calendario"
+msgstr ""
+
+#: contents/ui/TooltipInfo.qml:79
 msgid "Clic central: abrir %1"
 msgstr ""
 
-#: contents/ui/TooltipInfo.qml:156
+#: contents/ui/TooltipInfo.qml:350
 msgid "Festivo: %1"
 msgstr ""
 
-#: contents/ui/TooltipInfo.qml:171
+#: contents/ui/TooltipInfo.qml:357
 msgid "Hoy: %1"
 msgstr ""
 
-#: contents/ui/TooltipInfo.qml:179
+#: contents/ui/TooltipInfo.qml:364
 msgid "Próximo: %1"
 msgstr ""
 
@@ -1398,7 +1402,7 @@ msgstr ""
 msgid "Pronóstico no disponible"
 msgstr ""
 
-#: contents/ui/WeatherForecast.qml:194
+#: contents/ui/WeatherForecast.qml:197
 msgid "Sin actualizar · %1"
 msgstr ""
 

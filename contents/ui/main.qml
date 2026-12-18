@@ -128,16 +128,31 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
 
     // ------------------------------------------------------------- tooltip ----
-    // Como el reloj de KDE: al pasar el ratón, una ventana de aviso con la hora
-    // y su zona horaria, la fecha completa y las pistas de los botones. Se usa
-    // un item propio para poder centrar el texto: con el texto principal y
-    // secundario del PlasmoidItem, Plasma lo pinta en texto plano (y el HTML
-    // aparecía literal).
+    // Como el reloj de KDE: al pasar el ratón, una ventana de aviso con hora,
+    // fecha, clima, acontecimientos y pistas de los botones. Se usa un item
+    // propio porque el texto principal/secundario de PlasmoidItem es plano y
+    // no permite componer las secciones.
     toolTipItem: TooltipBox {
         principal: relojInfo.textoPrincipal
         secundario: relojInfo.textoSecundario
         eventos: relojInfo.textoEventos
         clima: root.weatherTooltip
+        horaPrincipal: relojInfo.horaPrincipal
+        segundos: relojInfo.segundos
+        sufijoHora: relojInfo.sufijoHora
+        fecha: relojInfo.fecha
+        fechaCompleta: relojInfo.fechaCompleta
+        anio: relojInfo.anio
+        zonaHoraria: relojInfo.zonaHoraria
+        zonaHorariaCompacta: relojInfo.zonaHorariaCompacta
+        eventosHoy: relojInfo.eventosHoy
+        siguienteEvento: relojInfo.siguienteEvento
+        pistaCalendario: relojInfo.pistaCalendario
+        pistaCalendarioCentral: relojInfo.pistaCalendarioCentral
+        formateador: relojInfo.formateador
+        localeName: relojInfo.nombreLocale
+        weatherProvider: root.weatherProvider
+        weatherIconStyle: Math.round(Number(Plasmoid.configuration.weatherIconStyle) || 0)
     }
 
     TooltipInfo {

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reloj Digital+ 2.0.0\n"
 "Report-Msgid-Bugs-To: daniel@example.org\n"
-"POT-Creation-Date: 2026-12-17 17:09-0600\n"
+"POT-Creation-Date: 2026-12-17 17:47-0600\n"
 "PO-Revision-Date: 2026-12-16 18:07-0600\n"
 "Last-Translator: Daniel Miranda\n"
 "Language-Team: English\n"
@@ -481,7 +481,7 @@ msgstr "Location"
 msgid "Ubicación actual:"
 msgstr "Current location:"
 
-#: contents/ui/config/Clima.qml:204 contents/ui/WeatherForecast.qml:101
+#: contents/ui/config/Clima.qml:204 contents/ui/WeatherForecast.qml:94
 msgid "Sin ubicación configurada"
 msgstr "No location configured"
 
@@ -1431,7 +1431,7 @@ msgstr "with ephemerides"
 msgid "Mes anterior"
 msgstr "Previous month"
 
-#: contents/ui/MonthGrid.qml:344
+#: contents/ui/MonthGrid.qml:344 contents/ui/TooltipBox.qml:363
 msgid "Hoy"
 msgstr "Today"
 
@@ -1439,23 +1439,27 @@ msgstr "Today"
 msgid "Mes siguiente"
 msgstr "Next month"
 
-#: contents/ui/TooltipInfo.qml:94
-msgid "Clic: calendario"
-msgstr "Click: calendar"
+#: contents/ui/TooltipBox.qml:513
+msgid "Próximo evento"
+msgstr "Next event"
 
-#: contents/ui/TooltipInfo.qml:96
+#: contents/ui/TooltipInfo.qml:77
+msgid "Clic: abrir calendario"
+msgstr "Click: open calendar"
+
+#: contents/ui/TooltipInfo.qml:79
 msgid "Clic central: abrir %1"
 msgstr "Middle-click: open %1"
 
-#: contents/ui/TooltipInfo.qml:156
+#: contents/ui/TooltipInfo.qml:350
 msgid "Festivo: %1"
 msgstr "Holiday: %1"
 
-#: contents/ui/TooltipInfo.qml:171
+#: contents/ui/TooltipInfo.qml:357
 msgid "Hoy: %1"
 msgstr "Today: %1"
 
-#: contents/ui/TooltipInfo.qml:179
+#: contents/ui/TooltipInfo.qml:364
 msgid "Próximo: %1"
 msgstr "Next: %1"
 
@@ -1467,7 +1471,7 @@ msgstr "Loading…"
 msgid "Pronóstico no disponible"
 msgstr "Forecast unavailable"
 
-#: contents/ui/WeatherForecast.qml:194
+#: contents/ui/WeatherForecast.qml:197
 msgid "Sin actualizar · %1"
 msgstr "Not updated · %1"
 
