@@ -28,6 +28,18 @@ funcionalidades exclusivas para quienes aportan.
 
 ## Cambios recientes
 
+### 2.1.1 — tooltip compacto
+
+- **Tooltip del reloj**: hora destacada con segundos más pequeños, fecha completa
+  en una línea y zona horaria compacta. El clima ocupa una sola fila con icono,
+  temperatura, ciudad y condición; los acontecimientos conservan sus categorías.
+- **Paquete actualizado**: incorpora el rediseño del tooltip de la rama principal,
+  sin cambiar la configuración del usuario ni el proveedor meteorológico.
+
+![Vista del tooltip compacto en tema claro (datos de ejemplo)](tooltip.png)
+
+![Vista del tooltip compacto en tema oscuro (datos de ejemplo)](tooltip_oscuro.png)
+
 ### 2.1.0 — eventos, fuentes propias y pronóstico
 
 - **Gestor central de acontecimientos**: calendarios ICS externos, festivos de

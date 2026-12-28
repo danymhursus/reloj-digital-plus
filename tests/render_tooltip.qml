@@ -1,40 +1,64 @@
 /*
- * Herramienta: dibuja el contenido del tooltip en tooltip.png para revisar que
- * el texto queda centrado.
- *
- *   QT_QPA_PLATFORM=offscreen qml6 tests/render_tooltip.qml
+ * Render del tooltip estructurado con datos de ejemplo, sin red.
+ * QT_QPA_PLATFORM=offscreen qml6 tests/render_tooltip.qml
  */
-
 import QtQuick
 import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import "../contents/ui"
 
 Window {
-    width: 320
-    height: 120
+    width: caja.implicitWidth
+    height: caja.implicitHeight
     visible: true
     color: Kirigami.Theme.backgroundColor
 
-    Item {
-        id: contenedor
-        anchors.fill: parent
+    function i18n(texto) {
+        let resultado = String(texto);
+        for (let i = 1; i < arguments.length; ++i)
+            resultado = resultado.replace("%" + i, arguments[i]);
+        return resultado;
+    }
 
+    QtObject {
+        id: climaFalso
+        property bool enabled: true
+        property bool hasLocation: true
+        property bool hasData: true
+        property bool loading: false
+        property bool esDia: true
+        property string locationName: "Ciudad de México, México"
+        property string condition: "clear"
+        property string temperatureText: "21 °C"
+    }
+
+    Rectangle {
+        id: superficie
+        anchors.fill: parent
+        color: Kirigami.Theme.backgroundColor
         TooltipBox {
-            anchors.centerIn: parent
-            principal: "5:20:40 p.m. hora estándar central"
-            secundario: "jueves, 15 de octubre de 2026\nClic: calendario"
+            id: caja
+            width: implicitWidth
+            height: implicitHeight
+            localeName: "es_MX"
+            horaPrincipal: "13:45"
+            segundos: "32"
+            fechaCompleta: "Jueves, 17 de diciembre"
+            zonaHorariaCompacta: "2026 · CST (UTC−6)"
+            weatherProvider: climaFalso
+            eventosHoy: [{titulo: "Ejemplo de acontecimiento", categoria: "eventos_personales"}]
+            siguienteEvento: ({titulo: "Reunión de ejemplo", inicio: new Date(2026, 11, 18)})
+            pistaCalendario: "Clic: calendario"
         }
     }
 
-    // La ventana aún no tiene tamaño al completarse el componente.
     Timer {
         interval: 400
         running: true
-        onTriggered: contenedor.grabToImage(function (resultado) {
-            resultado.saveToFile("tooltip.png");
-            console.warn("TOOLTIP guardado");
-            Qt.quit();
+        onTriggered: superficie.grabToImage(function (resultado) {
+            const ok = resultado.saveToFile("tooltip.png");
+            console.warn("render_tooltip: guardado=" + ok);
+            Qt.exit(ok ? 0 : 1);
         })
     }
 }
